@@ -628,6 +628,8 @@ Generators: `tools/art/make_batch14.py` (everything but the player poses; the du
 
 Integrated in stage 51: the flooded and fire covers, wall details, wall lights (flooded_lantern, fire_brazier) and door seals (`level/flooded_theme.tres`, `level/fire_theme.tres`).
 
+Integrated in stage 53: fx/death_poof.png, the puff an enemy's corpse goes up in when it fades (`ActorSpriteAnimator.corpse_effect`; 1x up to 48 px bodies, 2x for 64 px, 3x for 96 px bosses).
+
 ## Batch 15 (boss chest, elemental Wardens)
 
 Drawn in code: `tools/art/make_batch15.py` (chest and effects), `tools/art/make_elemental_wardens.py` (the two Wardens, recoloured from warden_* so the silhouette, the frame counts and the wind-up / strike frames are the same as in the Warden table above; extra colours in docs/art-style.md "Elemental Wardens"). Parts 3-5 (fungal and sand styles, sound): see "Batch 15, parts 3-5" below.

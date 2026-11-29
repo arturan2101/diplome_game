@@ -4,7 +4,8 @@ extends AnimatedSprite2D
 ## velocity and plays one-shot actions over them: "attack_<dir>" (an enemy's attack,
 ## or a player's attack), "hurt_<dir>" when the parent's
 ## Health takes damage, and "death" when it dies. An enemy is freed when it dies, so its
-## death plays on a copy left on the ground (a heap of bones for the skeleton).
+## death plays on a copy left on the ground (a heap of bones for the skeleton), which
+## goes up in a puff (corpse_effect) when its time is over.
 ## A player's attack plays the weapon's own animation (WeaponData.attack_animation).
 ## The player also shows lasting actions: "dash_<dir>" during a dash, "block_<dir>"
 ## while the shield is up (it rises and holds), and "bow_<dir>" while drawing the bow
@@ -20,6 +21,9 @@ extends AnimatedSprite2D
 
 ## Frames of the bow strip: drawing (0 .. BOW_DRAW_FRAMES - 1), then the release.
 const BOW_DRAW_FRAMES: int = 4
+## The corpse's puff is drawn once bigger per this many pixels of the corpse's frame
+## width (1x up to a 48 px golem, 2x for the 64 px Warden, 3x for the 96 px bosses).
+const CORPSE_EFFECT_STEP: int = 32
 
 ## Below this speed (pixels per second) the actor counts as standing.
 @export var walk_threshold: float = 5.0
@@ -28,7 +32,12 @@ const BOW_DRAW_FRAMES: int = 4
 @export var hurt_time: float = 0.18
 ## Seconds a corpse stays on the ground after its death animation, then fades.
 @export var corpse_time: float = 4.0
-@export var corpse_fade_time: float = 1.0
+@export var corpse_fade_time: float = 0.3
+## Puff the corpse goes up in when it fades (a strip played once), or null. Drawn
+## bigger over a big body: one size per CORPSE_EFFECT_STEP pixels of its frame.
+@export var corpse_effect: Texture2D = preload("res://assets/art/fx/death_poof.png")
+@export var corpse_effect_frames: int = 4
+@export var corpse_effect_fps: float = 12.0
 ## Spark over the actor when it takes damage (a strip played once), or null.
 @export var hit_effect: Texture2D = preload("res://assets/art/fx/hit_spark.png")
 @export var hit_effect_frames: int = 3
@@ -323,7 +332,37 @@ func _leave_corpse() -> void:
 	bits.finished.connect(bits.queue_free)
 	corpse.ready.connect(func() -> void:
 		corpse.play(&"death")
+		# Made now, hidden, and set off by the corpse's own tween: this animator is freed
+		# with its enemy long before then.
+		var puff: StripSprite = make_corpse_effect(corpse, corpse_effect, corpse_effect_frames, corpse_effect_fps)
 		var fade: Tween = corpse.create_tween()
 		fade.tween_interval(corpse_time)
+		if puff != null:
+			fade.tween_callback(puff.show)
+			fade.tween_callback(puff.play_range.bind(0))
 		fade.tween_property(corpse, "modulate:a", 0.0, corpse_fade_time)
 		fade.tween_callback(corpse.queue_free))
+
+
+## The puff a corpse goes up in: put over its middle, bigger over a big body, hidden
+## and still until play_range(0) (then it frees itself). Null without a picture.
+static func make_corpse_effect(corpse: AnimatedSprite2D, strip: Texture2D, frames: int, fps: float) -> StripSprite:
+	if strip == null or corpse.get_parent() == null:
+		return null
+	var width: float = 0.0
+	var texture: Texture2D = corpse.sprite_frames.get_frame_texture(corpse.animation, corpse.frame)
+	if texture != null:
+		width = texture.get_width() * absf(corpse.scale.x)
+	var size: float = float(maxi(1, floori(width / CORPSE_EFFECT_STEP)))
+	var puff: StripSprite = StripSprite.new()
+	puff.texture = strip
+	puff.hframes = maxi(frames, 1)
+	puff.fps = fps
+	puff.looping = false
+	puff.autoplay = false
+	puff.free_when_done = true
+	puff.visible = false
+	puff.scale = Vector2(size, size)
+	corpse.get_parent().add_child(puff)
+	puff.global_position = corpse.global_position + corpse.offset * corpse.scale * 0.5
+	return puff
