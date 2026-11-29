@@ -8,6 +8,9 @@ extends Node2D
 
 enum State { BREATHING, BURSTING, SPENT }
 
+## Every puffball of the level (stage 52: the bot looks them up to walk round them).
+const GROUP: StringName = &"spore_puffs"
+
 var data: SporeTrapData = null
 var state: State = State.BREATHING
 var _sprite: AnimatedSprite2D = null
@@ -70,6 +73,7 @@ static func _near_any(cell: Vector2i, others: Array[Vector2i], distance: int) ->
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if data.frames != null and data.frames.has_animation(data.breathe_animation):
 		_sprite = AnimatedSprite2D.new()
 		_sprite.sprite_frames = data.frames

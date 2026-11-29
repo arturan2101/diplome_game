@@ -117,6 +117,18 @@ func is_falling() -> bool:
 	return _fall_left > 0.0
 
 
+## True if the patch hurts (or slows) what is on these physics layers (stage 52: the
+## bot keeps off the patches aimed at the player).
+func aims_at(layers: int) -> bool:
+	return _target_mask & layers != 0
+
+
+## How far from its centre the patch reaches: while a rock is still falling, the larger
+## of its landing blast and the patch it leaves (stage 52).
+func reach() -> float:
+	return maxf(radius(), _stats.impact_radius) if is_falling() else radius()
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	queue_redraw()

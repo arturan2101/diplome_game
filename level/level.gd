@@ -222,7 +222,10 @@ func cell_type_at(world_position: Vector2) -> LevelGrid.Cell:
 
 ## World-space waypoints from one position to another over plain floor, or an empty
 ## array if there is no way. Ends that are not on floor snap to the nearest floor cell.
-func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+## avoid (stage 52): cells kept off as if they were solid, for this one path only (the
+## bot walking round lava and puffballs); the start and the goal cell are never avoided.
+## Empty if there is no way round them.
+func find_path(from: Vector2, to: Vector2, avoid: Array[Vector2i] = []) -> PackedVector2Array:
 	var path: PackedVector2Array = PackedVector2Array()
 	if grid == null:
 		return path
@@ -230,7 +233,15 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var to_cell: Vector2i = nearest_floor_cell(cell_at(to))
 	if not grid.in_bounds(from_cell) or not grid.in_bounds(to_cell):
 		return path
-	for point: Vector2 in _astar.get_point_path(from_cell, to_cell):
+	var blocked: Array[Vector2i] = []
+	for cell: Vector2i in avoid:
+		if cell != from_cell and cell != to_cell and grid.in_bounds(cell) and not _astar.is_point_solid(cell):
+			_astar.set_point_solid(cell, true)
+			blocked.append(cell)
+	var points: PackedVector2Array = _astar.get_point_path(from_cell, to_cell)
+	for cell: Vector2i in blocked:
+		_astar.set_point_solid(cell, false)
+	for point: Vector2 in points:
 		path.append(to_global(point))
 	return path
 

@@ -4,7 +4,8 @@ extends Node
 ## learned director. It "presses" the same Input Map actions as the keyboard and the
 ## touch controls, so the player script does not know the difference.
 ## Behaviour: walk along the grid path to the nearest enemy and attack it; get out of
-## the way of telegraphed attacks (step aside, dash or raise the shield); pick up a
+## the way of telegraphed attacks (step aside, dash or raise the shield); walk out of
+## and round lava, spore clouds and puffballs (BotFloorDangers); pick up a
 ## health pack when hurt; take a weapon from the floor while a slot is free; when no
 ## enemies are left, walk to the gate. How well it does all this comes from a
 ## BotProfile (weak, mid, strong); its random choices come from GameManager.make_bot_rng().
@@ -109,6 +110,8 @@ var _hazard_seen: Dictionary = {}
 var _hazard_known: Array[BossHazard] = []
 var _escape_spot: Vector2 = Vector2.INF
 var _escape_check_left: float = 0.0
+## Lava, clouds and puffballs on the floor (stage 52).
+var _floor_dangers: BotFloorDangers = BotFloorDangers.new()
 
 
 ## The profile asked for on the command line, or null if no bot was asked for.
@@ -147,6 +150,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_target(player, delta)
 	_read_hazards(delta)
+	if _floor_dangers.update(get_tree(), player.hurtbox.collision_layer, delta, profile.reaction_time,
+			profile.pattern_read_chance, _rng):
+		_repath_time_left = 0.0
 	_handle_skill(player, delta)
 	var noticed: Enemy = _target if _target_time >= profile.reaction_time else null
 	var stand_still: bool = _handle_attack(player, noticed, delta)
@@ -192,6 +198,9 @@ func _movement_direction(player: Player, enemy: Enemy, delta: float, stand_still
 	var escape: Vector2 = _hazard_escape(player, delta)
 	if escape != Vector2.INF:
 		return escape
+	var out: Vector2 = _floor_dangers.way_out(game.level, player.global_position, player.hurtbox.collision_layer)
+	if out != Vector2.INF:
+		return out
 	if _dodge_time_left > 0.0:
 		_dodge_time_left -= delta
 		if is_instance_valid(_dodge_from) and player.global_position.distance_to(_dodge_from.global_position) >= _dodge_clear_distance:
@@ -209,8 +218,8 @@ func _movement_direction(player: Player, enemy: Enemy, delta: float, stand_still
 	# A bow user that likes distance steps back from a close enemy.
 	if enemy != null and not enemy.is_dormant and player.weapon != null and player.weapon.is_ranged() and profile.bow_keep_distance > 0.0 \
 			and player.global_position.distance_to(enemy.global_position) < profile.bow_keep_distance:
-		return enemy.global_position.direction_to(player.global_position)
-	return _keep_off_hazards(player, _jitter(_direction_along_path(player, goal, delta), delta))
+		return _keep_off_floor_dangers(player, enemy.global_position.direction_to(player.global_position))
+	return _keep_off_floor_dangers(player, _keep_off_hazards(player, _jitter(_direction_along_path(player, goal, delta), delta)))
 
 
 # --- boss patterns -------------------------------------------------------
@@ -278,6 +287,14 @@ func _keep_off_hazards(player: Player, direction: Vector2) -> Vector2:
 	if BossHazard.threat_at(get_tree(), ahead, HAZARD_MARGIN, 0.0, HAZARD_AHEAD_TIME, _hazard_known):
 		return Vector2.ZERO
 	return direction
+
+
+## Stops before stepping into lava, a cloud or a puffball it has read (stage 52),
+## unless the bot is not looking where it goes this time (hazard_blind_chance).
+func _keep_off_floor_dangers(player: Player, direction: Vector2) -> Vector2:
+	if _walk_straight:
+		return direction
+	return _floor_dangers.hold(player.global_position, direction, player.hurtbox.collision_layer)
 
 
 func _check_progress(player: Player, goal: Vector2, delta: float) -> void:
@@ -497,7 +514,7 @@ func _direction_along_path(player: Player, goal: Vector2, delta: float) -> Vecto
 		_repath_time_left = repath_interval
 		# Not looking where it goes: straight at the goal, over whatever lies there.
 		_walk_straight = _rng.randf() < profile.hazard_blind_chance
-		_path = PackedVector2Array() if _walk_straight else game.level.find_path(player.global_position, goal)
+		_path = PackedVector2Array() if _walk_straight else _find_path(player, goal)
 		_path_index = 1
 	while _path_index < _path.size() and player.global_position.distance_to(_path[_path_index]) <= waypoint_reach:
 		_path_index += 1
@@ -516,6 +533,17 @@ func _direction_along_path(player: Player, goal: Vector2, delta: float) -> Vecto
 			return Vector2.ZERO
 		return direction
 	return Vector2.ZERO
+
+
+## The grid path to the goal round the floor dangers it has read (stage 52); the plain
+## path if there is no way round them (the goal stands in one: it waits at the edge).
+func _find_path(player: Player, goal: Vector2) -> PackedVector2Array:
+	var avoid: Array[Vector2i] = _floor_dangers.avoid_cells(game.level, player.hurtbox.collision_layer)
+	if not avoid.is_empty():
+		var round_them: PackedVector2Array = game.level.find_path(player.global_position, goal, avoid)
+		if not round_them.is_empty():
+			return round_them
+	return game.level.find_path(player.global_position, goal)
 
 
 ## Before stepping onto timed spikes the bot waits until every spiked cell ahead on its
