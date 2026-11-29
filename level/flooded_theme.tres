@@ -1,10 +1,16 @@
-[gd_resource type="Resource" script_class="TileTheme" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="TileTheme" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://level/tile_theme.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_tiles_atlas.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_hazards.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_decals.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_backdrop.png" id="backdrop"]
+[ext_resource type="Texture2D" path="res://assets/art/level/flooded_obstacle_coral_column.png" id="p0"]
+[ext_resource type="Texture2D" path="res://assets/art/level/flooded_obstacle_barrel.png" id="p1"]
+[ext_resource type="Texture2D" path="res://assets/art/level/flooded_obstacle_boat.png" id="p2"]
+[ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_wall_details.png" id="p3"]
+[ext_resource type="Texture2D" path="res://assets/art/level/flooded_lantern.png" id="p4"]
+[ext_resource type="Texture2D" path="res://assets/art/tiles/flooded_door_seal.png" id="p5"]
 
 [resource]
 script = ExtResource("1")
@@ -25,6 +31,14 @@ cracked_wall_top_tile = Vector2i(7, 0)
 pit_tile = Vector2i(0, 0)
 pit_inner_tile = Vector2i(7, 0)
 spikes_tile = Vector2i(1, 0)
+cover_pieces = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2")])
+cover_piece_chance = 0.6
+wall_details = ExtResource("p3")
+wall_detail_chance = 0.07
 floor_decals = ExtResource("4")
+wall_light = ExtResource("p4")
+wall_light_frames = 4
+wall_light_color = Color(0.16, 0.66, 0.63, 0.18)
+door_seal = ExtResource("p5")
 solid_collision_layer = 1
 backdrop = ExtResource("backdrop")

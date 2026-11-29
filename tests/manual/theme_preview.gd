@@ -1,16 +1,24 @@
 extends Node2D
 ## Manual preview of a tile theme: a small room drawn by the real Level code with the
-## theme given as the first argument (default: the nature theme), saved 3x.
+## theme given as the first argument (default: the nature theme), saved 3x. With its
+## decor (stage 51): the theme's obstacles on the cover cells (tall ones against the top
+## wall, a wide one on the pair), wall details and wall lights, and the rubble of a
+## sealed doorway at the bottom.
 ## Usage: godot --path . res://tests/manual/theme_preview.tscn -- <theme.tres> <out.png>
 
-const MAP: String = """##############
-#............#
-#...%........#
-#.......%....#
-#............#
-#............#
-##############"""
+const MAP: String = """####################
+#%%.%.....%%.%.....#
+#..................#
+#...%%.......%.....#
+#..................#
+#.......%%.....%...#
+#..................#
+#########..#########"""
 const SCALE: int = 3
+## More lights than in the game, so the preview shows them.
+const PREVIEW_LIGHT_CHANCE: float = 0.3
+## The doorway at the bottom that gets sealed.
+const DOOR: Array[Vector2i] = [Vector2i(9, 7), Vector2i(10, 7)]
 
 
 func _ready() -> void:
@@ -26,6 +34,12 @@ func _ready() -> void:
 	level.theme = load(theme_path) as TileTheme
 	view.add_child(level)
 	level.build(grid)
+	var decor: LevelDecor = LevelDecor.new()
+	decor.torch_chance = PREVIEW_LIGHT_CHANCE
+	level.add_child(decor)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	level.set_cells(DOOR, LevelGrid.Cell.WALL)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = view.get_texture().get_image()

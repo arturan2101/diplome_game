@@ -626,6 +626,8 @@ Generators: `tools/art/make_batch14.py` (everything but the player poses; the du
 | C | HUD status icons: 0 slowed (a boot wrapped in weed), 1 rune key held, 2 lucky charm active, 3 sure critical hit ready (sword with gold sparks) | assets/art/ui/status_icons.png | 12x12 x 4 (48x12) | region x = index * 12 | generated |
 | C | Training dummy: idle, then two hit frames that wobble on the post (top bent 2 px away from the blow, then swinging 1 px back past the middle) while straw flies off | assets/art/enemies/training_dummy.png | 24x24, 3 frames (72x24): idle, hit, hit | hit = frames 1-2 at 12 fps, then back to frame 0 | generated |
 
+Integrated in stage 51: the flooded and fire covers, wall details, wall lights (flooded_lantern, fire_brazier) and door seals (`level/flooded_theme.tres`, `level/fire_theme.tres`).
+
 ## Batch 15 (boss chest, elemental Wardens)
 
 Drawn in code: `tools/art/make_batch15.py` (chest and effects), `tools/art/make_elemental_wardens.py` (the two Wardens, recoloured from warden_* so the silhouette, the frame counts and the wind-up / strike frames are the same as in the Warden table above; extra colours in docs/art-style.md "Elemental Wardens"). Parts 3-5 (fungal and sand styles, sound): see "Batch 15, parts 3-5" below.
@@ -787,7 +789,7 @@ The CC0 packs have no bowstring sample: the old bow and crossbow sounds were bui
 | C | assets/audio/sfx/crossbow_shot.ogg | 0.33 s | trigger click, a low plucked-string twang (98 Hz) with a wooden thump, the bolt's whoosh | generated (v2) |
 | C | assets/audio/sfx/crossbow_reload.ogg | 0.58 s | a ratchet of six dry clicks speeding up, then the latch: metal clack over a wooden knock | generated (v2) |
 
-## Batch 18 (boss attack patterns: Mycelium Mother)
+## Batch 18 (boss attack patterns: Mycelium Mother, Sand Pharaoh's sun cells)
 
 Drawn in code: `tools/art/make_boss_patterns.py` (`python tools/art/make_boss_patterns.py`). The Mother's colours: bark #7a4a2c / #4a2f22 / #b07040, moss #5a8a4a / #3b5a45 / #8ac060, violet #9a5ae0 / #d0a0f0, mint glow #6ae0c0 / #9af0e0. All strips are 16x16 frames in a row. The Sand Pharaoh's pieces (quicksand cell, rotating beam segment and end) come later in the same file.
 
@@ -798,3 +800,5 @@ Drawn in code: `tools/art/make_boss_patterns.py` (`python tools/art/make_boss_pa
 | C | Line warning: a glowing mint crack in a black rim with earth lips and small side cracks, dashed mint lane edges, glow motes; frame 1 brighter, the dashes move | assets/art/fx/line_warn.png | 16x16, 2, loop | seamless left-right; crack on rows 7-8, lane edges rows 1 and 14; checked on the fungal and the sand floor | generated |
 | C | Field cell warning: the floor of the cell lights up green from the centre (#3b5a45), spores grow on it (#5a8a4a / #8ac060 / #b8e050), violet sparks and bright corner marks on the last frame | assets/art/fx/spore_cell_warn.png | 16x16, 3, once | hold frame 2 until the burst; neighbouring cells tile into a field with the corners marking the grid | generated |
 | C | Spore burst: a puff of toxic spores rising out of the cell, thinning into loose puffs, violet sparks | assets/art/fx/spore_burst.png | 16x16, 4, once | centre (8, 8), the cloud rises about 2 px | generated |
+| N | Sun cell warning (Sand Pharaoh's sun rings): a golden glow kindles on the sand from the centre, dark amber edge #8a4a10, gold #e09a20 / #ffd860, a white-gold heart #f4f0e0, a shimmering wavy edge, glinting grains; on the last frame the whole cell glows, with short rays and gold corner marks (like spore_cell_warn) | assets/art/fx/sun_cell_warn.png | 16x16, 3, once | hold frame 2 until the burst; replaces the sand ripple with a colour fill | generated |
+| N | Sun cell burst: a sun flash out of the cell, a white core with long rays (four, then eight), a burning ring spreading out, embers; sun_beam / sun_beam_hit colours | assets/art/fx/sun_cell_burst.png | 16x16, 4, once | centre (8, 8); replaces the beam flash | generated |

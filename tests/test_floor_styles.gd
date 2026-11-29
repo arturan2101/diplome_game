@@ -17,9 +17,51 @@ const MAP: String = """########
 ########"""
 
 
+const COVER_MAP: String = """##########
+#%%%%%%%%#
+#........#
+#.%%.%%..#
+#........#
+##########"""
+
+
 func run() -> void:
 	await _test_level_themes()
+	await _test_style_props()
 	await _test_game()
+
+
+## Stage 51: every floor style past the ruins dresses its rooms with its own props:
+## obstacles on cover cells, wall details, a light on the walls, rubble in the doors.
+func _test_style_props() -> void:
+	var dressed: Array[String] = []
+	var bare: Array[String] = []
+	for theme: TileTheme in GameManager.floor_style_table().themes:
+		if theme.style_id == &"ruins":
+			continue
+		var pieces_fit: bool = not theme.cover_pieces.is_empty()
+		for piece: Texture2D in theme.cover_pieces:
+			pieces_fit = pieces_fit and piece != null and piece.get_width() in [16, 32] and piece.get_height() in [16, 24, 32]
+		if pieces_fit and theme.cover_piece_chance > 0.0 and theme.wall_details != null and theme.wall_detail_chance > 0.0 \
+				and theme.wall_light != null and theme.wall_light.get_width() == theme.wall_light_frames * theme.tile_size \
+				and theme.door_seal != null:
+			dressed.append(String(theme.style_id))
+		else:
+			bare.append(String(theme.style_id))
+	check(bare.is_empty() and dressed.size() >= 4, "every style past the ruins has its props (dressed %s, bare %s)" % [dressed, bare])
+	for path: String in [FLOODED, FIRE]:
+		var theme: TileTheme = load(path) as TileTheme
+		var level: Level = Level.new()
+		add_child(level)
+		level.set_theme(theme)
+		level.build(LevelGrid.from_text(COVER_MAP))
+		var own: bool = true
+		var obstacles: Array[Dictionary] = level.obstacles()
+		for obstacle: Dictionary in obstacles:
+			own = own and theme.cover_pieces.has(obstacle["piece"])
+		check(not obstacles.is_empty() and own, "the %s rooms stand their own obstacles on cover (%d)" % [theme.style_id, obstacles.size()])
+		level.queue_free()
+		await physics_frames(1)
 
 
 func _test_level_themes() -> void:
