@@ -82,11 +82,13 @@ func depth_floor(depth: int, phase: StringName) -> int:
 	return roundi((settings.depth_floor_base + settings.depth_floor_step * depth) * multiplier)
 
 
-## The full game's tuning of what lies on the floor: fewer health packs and coins.
+## The full game's tuning of what lies on the floor: fewer health packs, and coins
+## scaled and growing with depth. Draws no random numbers.
 func apply_floor_tuning(plan: SectionPlan) -> void:
 	plan.health_packs = maxi(0, plan.health_packs - settings.health_packs_fewer)
-	if settings.coin_scale != 1.0:
-		plan.coins = roundi(plan.coins * settings.coin_scale)
+	var scale: float = settings.coin_scale * (1.0 + settings.coin_growth_per_depth * plan.depth)
+	if scale != 1.0:
+		plan.coins = roundi(plan.coins * scale)
 
 
 ## Raises the plan's budget to the depth floor (call before the budget is spent), then

@@ -36,6 +36,10 @@ extends Resource
 ## this, and cover moved off its template slot by up to one cell.
 @export var health_packs_fewer: int = 0
 @export var coin_scale: float = 1.0
+## After stage 54: coins on the floor grow by this share per depth (0.2 = +20% a depth),
+## as the merchant's prices do (ShopData.price_growth_per_depth), so a section buys as
+## much deep down as at the start.
+@export var coin_growth_per_depth: float = 0.0
 @export var cover_jitter: bool = false
 ## Denser sections (ExperimentConfig.denser_sections, after stage 49): the danger budget
 ## of every section but an arena times this (after the depth floor)...

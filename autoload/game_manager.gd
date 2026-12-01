@@ -41,8 +41,11 @@ const DEFAULT_SKILL: SkillData = preload("res://combat/skills/dash.tres")
 const FLOOR_STYLES: FloorStyleTable = preload("res://level/floor_styles.tres")
 ## The full game's tuning after the playtest (ExperimentConfig.full_game_tuning).
 const FULL_GAME_FEWER_PACKS: int = 1
-## Stage 44: 0.5 -> 0.575, 15% more coins than after the playtest of stage 38.
-const FULL_GAME_COIN_SCALE: float = 0.575
+## Stage 44: 0.5 -> 0.575, 15% more coins than after the playtest of stage 38. After
+## stage 54 (the author's playtest: an element was out of reach for several shops):
+## x1.5, 0.8625, and the coins grow with depth like the merchant's prices.
+const FULL_GAME_COIN_SCALE: float = 0.8625
+const FULL_GAME_COIN_GROWTH: float = 0.2
 ## After stage 49 (ExperimentConfig.denser_sections): the budget of every section but
 ## an arena times this, and the rest section's share of the budget (the full game's
 ## one fewer health pack is given back with it).
@@ -139,6 +142,7 @@ func _apply_config(director: Director) -> void:
 	if config.full_game_tuning:
 		director.settings.health_packs_fewer = FULL_GAME_FEWER_PACKS
 		director.settings.coin_scale = FULL_GAME_COIN_SCALE
+		director.settings.coin_growth_per_depth = FULL_GAME_COIN_GROWTH
 		director.settings.cover_jitter = true
 	if config.denser_sections:
 		director.settings.section_budget_multiplier = DENSE_SECTION_BUDGET

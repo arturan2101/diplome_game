@@ -114,10 +114,13 @@ const DEBUG_ZOOM_SCRIPT: String = "res://tools/debug/debug_camera_zoom.gd"
 ## The merchant's glade between depths. Empty = generation/glade.tres.
 @export var glade_data: GladeData
 ## The full game's tuning (ExperimentConfig.full_game_tuning): shop prices times this,
-## chest coins times this, and a chest stays shut while an enemy chasing the player is
-## within chest_lock_radius pixels.
+## chest coins times this (after stage 54 x1.5 more than before, and the boss chest's
+## too), growing by tuned_coin_growth_per_depth a depth like the prices, and a chest
+## stays shut while an enemy chasing the player is within chest_lock_radius pixels.
 @export var tuned_shop_price: float = 1.5
-@export var tuned_chest_coin_scale: float = 0.575
+@export var tuned_chest_coin_scale: float = 0.8625
+@export var tuned_boss_chest_coin_scale: float = 1.5
+@export var tuned_coin_growth_per_depth: float = 0.2
 @export var chest_lock_radius: float = 80.0
 ## With the glade (spells are bought there), a secret room's chest holds a spell
 ## scroll with this chance, as a reward for finding it; other chests hold none.
@@ -516,7 +519,7 @@ func _spawn_item(entry: Dictionary, shop_rng: RandomNumberGenerator = null) -> v
 		chest.loot_weapon = _roll_chest_weapon()
 		chest.loot_coins = _loot_rng.randi_range(chest_coins_min, chest_coins_max)
 		if GameManager.config.full_game_tuning:
-			chest.loot_coins = maxi(1, roundi(chest.loot_coins * tuned_chest_coin_scale))
+			chest.loot_coins = tuned_coins(chest.loot_coins, tuned_chest_coin_scale)
 			chest.lock_check = _enemies_chasing_near
 			chest.locked_touch.connect(func(_chest: Chest) -> void: hud.show_banner("Enemies nearby"))
 		if GameManager.config.spells_enabled and _loot_rng.randf() < _chest_spell_chance(entry):
@@ -580,6 +583,12 @@ func _spawn_floor_traps() -> void:
 	if stones != null and GameManager.config.falling_stones:
 		for cell: Vector2i in FallingStone.pick_cells(layout, stones, rng):
 			FallingStone.spawn(_contents, level.cell_center(cell), stones)
+
+
+## Coins of a chest in the full game: times scale and growing with the depth (no
+## random numbers drawn), at least one.
+func tuned_coins(amount: int, scale: float) -> int:
+	return maxi(1, roundi(amount * scale * (1.0 + tuned_coin_growth_per_depth * GameManager.depth)))
 
 
 func _on_cover_broken(cover: BreakableCover) -> void:
@@ -1056,6 +1065,8 @@ func spawn_boss_chest(at: Vector2) -> Chest:
 	chest.loot_weapon = _with_found_level(base.with_rarity(rarity) if base != null and rarity != null else base,
 			GameManager.depth)
 	chest.loot_coins = roundi(_loot_rng.randi_range(chest_coins_min, chest_coins_max) * boss_chest_coin_scale)
+	if GameManager.config.full_game_tuning:
+		chest.loot_coins = tuned_coins(chest.loot_coins, tuned_boss_chest_coin_scale)
 	chest.collect_sound = boss_chest_sound
 	chest.opened.connect(_on_chest_opened)
 	# Deferred: the boss falls inside a physics callback.
