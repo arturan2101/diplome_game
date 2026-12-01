@@ -46,6 +46,8 @@ var _trail_animation: StringName = &""
 var _trail_spacing: float = 0.0
 var _trail_time: float = 0.0
 var _trail_left: float = 0.0
+## Hurtboxes it flies through without a hit (a see-through ghost).
+var _see_through: Array[RID] = []
 ## Hurtboxes the piercing ball went through, and the damage it dealt on the way.
 var _passed: Array = []
 var _pierce_dealt: int = 0
@@ -128,10 +130,15 @@ func _physics_process(delta: float) -> void:
 	var exclude: Array[RID] = []
 	for passed: Hurtbox in _passed:
 		exclude.append(passed.get_rid())
+	exclude.append_array(_see_through)
 	ray.exclude = exclude
 	var result: Dictionary = get_world_2d().direct_space_state.intersect_ray(ray)
 	if not result.is_empty():
 		var hurtbox: Hurtbox = result["collider"] as Hurtbox
+		if hurtbox != null and hurtbox.lets_projectiles_through:
+			# A see-through ghost: fly on past it (after stage 54).
+			_see_through.append(hurtbox.get_rid())
+			return
 		if pierce and hurtbox != null:
 			_pierce(hurtbox)
 			return

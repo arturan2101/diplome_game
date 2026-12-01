@@ -18,6 +18,10 @@ signal hit_blocked(info: DamageInfo)
 ## rect of that solid thing. A melee blow's line of sight may end on it (the first wall
 ## it meets is the obstacle itself). Empty = an ordinary hurtbox.
 var solid_rect: Rect2 = Rect2()
+## Arrows, bolts and fireballs fly through it instead of being spent on it (a ghost
+## while it is see-through and cannot be hurt, after stage 54). Melee and areas still
+## reach it (and are absorbed while its Health is invulnerable).
+var lets_projectiles_through: bool = false
 
 ## Callables (info: DamageInfo) -> bool; true means "I blocked this hit".
 var _guards: Array[Callable] = []

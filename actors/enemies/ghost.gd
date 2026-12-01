@@ -62,6 +62,9 @@ func _set_vulnerable(vulnerable: bool) -> void:
 		health.end_invulnerability()
 	else:
 		health.make_invulnerable(INF)
+	# See-through, arrows and fireballs pass it by (after stage 54: they were spent on it).
+	if hurtbox != null:
+		hurtbox.lets_projectiles_through = not vulnerable
 
 
 ## True if the ghost floats inside a wall (or over anything but open ground).

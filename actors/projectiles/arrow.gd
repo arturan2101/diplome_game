@@ -71,6 +71,15 @@ func _physics_process(delta: float) -> void:
 	var result: Dictionary = get_world_2d().direct_space_state.intersect_ray(ray)
 	if not result.is_empty():
 		var hurtbox: Hurtbox = result["collider"] as Hurtbox
+		if hurtbox != null and hurtbox.lets_projectiles_through:
+			# A see-through ghost: fly on past it (from where it was met, next frame).
+			_passed.append(hurtbox.get_rid())
+			var met: Vector2 = result["position"]
+			_distance_left -= from.distance_to(met)
+			global_position = met
+			if _distance_left <= 0.0:
+				_land(_has_hit)
+			return
 		# A wall or an absorbed hit (invulnerable target) is a miss; the arrow is spent either way.
 		if hurtbox != null and hurtbox.receive_hit(_info if _passed.is_empty() else _info.copy()):
 			_has_hit = true

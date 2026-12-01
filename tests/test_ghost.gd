@@ -5,6 +5,14 @@ extends TestCase
 
 const GHOST: String = "res://actors/enemies/ghost.tres"
 const SEEDS: int = 300
+const ARROW_SCENE: String = "res://actors/projectiles/arrow.tscn"
+const SKELETON: String = "res://actors/enemies/skeleton.tres"
+const ENEMY_SCENE: String = "res://actors/enemies/enemy.tscn"
+const OPEN: String = """##############
+#............#
+#............#
+#............#
+##############"""
 ## A wall column (x = 6) between the ghost (left) and the player (right), a pit at 3,1.
 const MAP: String = """############
 #..~..#....#
@@ -17,6 +25,7 @@ const MAP: String = """############
 func run() -> void:
 	_test_buying()
 	await _test_through_wall()
+	await _test_arrows_pass_see_through()
 
 
 func _test_buying() -> void:
@@ -90,3 +99,45 @@ func _rng(rng_seed: int) -> RandomNumberGenerator:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	return rng
+
+
+## After stage 54 (the author's playtest): an arrow flies through the see-through ghost
+## (which it cannot hurt) and hits what is behind; a visible ghost stops it.
+func _test_arrows_pass_see_through() -> void:
+	var level: Level = Level.new()
+	add_child(level)
+	level.build(LevelGrid.from_text(OPEN))
+	var data: GhostData = load(GHOST) as GhostData
+	var ghost: Ghost = data.scene.instantiate() as Ghost
+	ghost.data = data
+	ghost.position = level.cell_center(Vector2i(6, 2))
+	level.add_child(ghost)
+	var skeleton: Enemy = (load(ENEMY_SCENE) as PackedScene).instantiate() as Enemy
+	skeleton.data = load(SKELETON) as EnemyData
+	skeleton.position = level.cell_center(Vector2i(10, 2))
+	level.add_child(skeleton)
+	await physics_frames(3)
+	var ghost_hp: int = ghost.health.hp
+	var skeleton_hp: int = skeleton.health.hp
+	check(not ghost.is_vulnerable() and ghost.hurtbox.lets_projectiles_through, "the drifting ghost is see-through")
+	await _shoot(level, Vector2i(2, 2))
+	check(ghost.health.hp == ghost_hp and skeleton.health.hp < skeleton_hp,
+			"an arrow flies through it and hits the skeleton behind (ghost %d -> %d, skeleton %d -> %d)"
+			% [ghost_hp, ghost.health.hp, skeleton_hp, skeleton.health.hp])
+	ghost._set_vulnerable(true)
+	skeleton_hp = skeleton.health.hp
+	await _shoot(level, Vector2i(2, 2))
+	check(ghost.health.hp < ghost_hp and skeleton.health.hp == skeleton_hp, "a visible ghost takes the arrow")
+	level.queue_free()
+	await physics_frames(2)
+
+
+func _shoot(level: Level, from: Vector2i) -> void:
+	var arrow: Arrow = (load(ARROW_SCENE) as PackedScene).instantiate() as Arrow
+	arrow.setup(DamageInfo.new(5, null, &"bow"), Vector2.RIGHT, 300.0, 200.0)
+	level.add_child(arrow)
+	arrow.global_position = level.cell_center(from)
+	var frames: int = 0
+	while is_instance_valid(arrow) and frames < 120:
+		await physics_frames(1)
+		frames += 1
