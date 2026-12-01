@@ -14,6 +14,10 @@ Output (all strips of frames in a row, assets/art/fx/):
   spore_cell_warn.png  16x16 x 3, once (hold the last frame): spores light up on the floor
                        cell, sparse -> dense, corner marks on frame 2.
   spore_burst.png      16x16 x 4, once: the spores burst out of the cell, centre (8, 8).
+Sand Pharaoh (sun-beam golds #8a4a10 / #e09a20 / #ffd860 / #f4f0e0, orange #e85a3a):
+  sun_cell_warn.png    16x16 x 3, once (hold the last frame): a golden glow kindles on the
+                       sand of the cell, centre out; rays and corner marks on frame 2.
+  sun_cell_burst.png   16x16 x 4, once: a sun flash out of the cell, centre (8, 8).
 Run from the project root: python tools/art/make_boss_patterns.py
 """
 import math
@@ -248,6 +252,87 @@ def spore_burst(frame):
     return c.img
 
 
+# --- sun field cell (Sand Pharaoh) -----------------------------------------------------
+
+def sun_cell_warn(frame):
+    """Golden glow kindling on the sand: a warm patch from the centre (dark amber edge,
+    gold inside, a white-gold heart), the whole cell on frame 2 with short rays and corner
+    marks like spore_cell_warn, and a few glinting sand grains."""
+    c = Canvas(T, T)
+    rings = ((2.6, "y"), (1.4, "Y")) if frame == 0 else             ((4.8, "y"), (3.0, "Y"), (1.4, "Z")) if frame == 1 else             ((99, "y"), (5.2, "Y"), (3.4, "Z"), (1.6, "W"))
+    for y in range(1, T - 1):
+        for x in range(1, T - 1):
+            d = math.hypot(x - 7.5, y - 7.5)
+            # a slightly wavy edge, like heat shimmer
+            d += 0.45 * math.sin(math.atan2(y - 7.5, x - 7.5) * 6 + frame)
+            for r, k in rings:
+                if d <= r:
+                    c.set(x, y, k)
+    if frame == 2:
+        for a in range(8):                       # short rays over the amber
+            t = a * math.tau / 8
+            for rr in (5.5, 6.3):
+                c.set(7.5 + math.cos(t) * rr, 7.5 + math.sin(t) * rr, "Y")
+        for cx, cy, sx, sy in ((0, 0, 1, 1), (15, 0, -1, 1), (0, 15, 1, -1), (15, 15, -1, -1)):
+            for i in range(3):                   # corner marks: where the cell ends
+                c.set(cx + sx * i, cy, "Y")
+                c.set(cx, cy + sy * i, "Y")
+            c.set(cx, cy, "Z")
+    rnd = random.Random(53)
+    for i in range(3 + 2 * frame):               # glinting grains
+        x, y = rnd.randint(2, 13), rnd.randint(2, 13)
+        if c.get(x, y) in ("y", "."):
+            c.set(x, y, "D" if (i + frame) % 2 else "Z")
+    return c.img
+
+
+def sun_cell_burst(frame):
+    """A sun flash out of the cell, centre (8, 8): a white core with long rays (cardinal on
+    frame 0, all eight on frame 1), a burning ring spreading on frame 2, embers on frame 3."""
+    c = Canvas(T, T)
+    rnd = random.Random(61 + frame)
+    cx = cy = 7.5
+    if frame < 2:
+        core = (3.0, 5.2)[frame]
+        for y in range(T):
+            for x in range(T):
+                d = math.hypot(x - cx, y - cy)
+                if d <= core:
+                    c.set(x, y, "W" if d < core - 2.2 else "Z" if d < core - 1 else "Y")
+                elif frame == 1 and d <= core + 1.3:
+                    c.set(x, y, "q")
+        rays = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        if frame == 1:
+            rays += [(1, 1), (-1, -1), (1, -1), (-1, 1)]
+        for dx, dy in rays:
+            reach = 8 if dx == 0 or dy == 0 else 6
+            for t in range(int(core), reach + 1):
+                c.set(cx + dx * t + 0.5, cy + dy * t + 0.5, "Z" if t < reach - 1 else "q")
+    elif frame == 2:
+        for y in range(T):
+            for x in range(T):
+                d0 = math.hypot(x - cx, y - cy)
+                d = d0 + 0.5 * math.sin(math.atan2(y - cy, x - cx) * 7)
+                if 4.6 <= d <= 7.4:
+                    c.set(x, y, "Z" if d < 5.6 else "Y" if d < 6.6 else "q")
+                elif d0 < 1.6:
+                    c.set(x, y, "Z")
+    else:
+        for y in range(T):
+            for x in range(T):
+                d = math.hypot(x - cx, y - cy)
+                if 6.0 <= d <= 7.4 and rnd.random() < 0.45:
+                    c.set(x, y, "q" if rnd.random() < 0.5 else "y")
+        c.set(7, 7, "y")
+        c.set(8, 8, "y")
+    for i in range(2 + frame * 2):               # sparks thrown out
+        a = rnd.uniform(0, math.tau)
+        rr = (4, 6.5, 7.2, 7.5)[frame] + rnd.uniform(-1, 0.5)
+        c.set(cx + math.cos(a) * rr + 0.5, cy + math.sin(a) * rr + 0.5,
+              "W" if frame < 2 else "Z" if i % 2 else "D")
+    return c.img
+
+
 def main():
     seg, tip = vine_frames()
     seg.save(f"{FX}/mother_vine.png")
@@ -255,7 +340,10 @@ def main():
     strip([line_warn(i) for i in range(2)]).save(f"{FX}/line_warn.png")
     strip([spore_cell_warn(i) for i in range(3)]).save(f"{FX}/spore_cell_warn.png")
     strip([spore_burst(i) for i in range(4)]).save(f"{FX}/spore_burst.png")
-    print("batch 18: mother_vine, mother_vine_tip, line_warn, spore_cell_warn, spore_burst")
+    strip([sun_cell_warn(i) for i in range(3)]).save(f"{FX}/sun_cell_warn.png")
+    strip([sun_cell_burst(i) for i in range(4)]).save(f"{FX}/sun_cell_burst.png")
+    print("batch 18: mother_vine, mother_vine_tip, line_warn, spore_cell_warn, spore_burst, "
+          "sun_cell_warn, sun_cell_burst")
 
 
 if __name__ == "__main__":
