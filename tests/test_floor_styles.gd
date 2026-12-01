@@ -69,7 +69,9 @@ func _test_level_themes() -> void:
 	add_child(level)
 	level.build(LevelGrid.from_text(MAP))
 	var ground: TileMapLayer = level.get_node("Ground") as TileMapLayer
-	check(ground.get_cell_source_id(Vector2i(3, 2)) == Level.HAZARD_SOURCE, "the ruins draw still pit tiles")
+	# The corner cell takes a pit edge tile since stage 54; still tiles either way, no lava.
+	check(ground.get_cell_source_id(Vector2i(3, 2)) in [Level.HAZARD_SOURCE, Level.PIT_EDGE_SOURCE]
+			and ground.get_cell_source_id(Vector2i(3, 2)) != Level.LAVA_SOURCE, "the ruins draw still pit tiles")
 	level.set_theme(load(FIRE) as TileTheme)
 	level.build(LevelGrid.from_text(MAP))
 	# Tile collision is built over the next frames.
