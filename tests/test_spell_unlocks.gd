@@ -66,6 +66,8 @@ func _test_third_slot() -> void:
 	check(book.slot_count == 3 and book.get_spell(2) != null and not book.has_free_slot(), "the camp's skill gives a third spell slot")
 	check(game.hud.spell_icons.size() == 3 and game.hud.spell_icons[2].visible and game.hud.spell_buttons[2].action == &"spell_3",
 			"the HUD shows the third slot with its own touch button")
+	check(game.hud.spell_buttons[2].get_index() < game.hud.fade.get_index(),
+			"the third button lies under the fade (it does not show through a portal's fade)")
 	await _stop(game)
 	Progress.from_dictionary({})
 

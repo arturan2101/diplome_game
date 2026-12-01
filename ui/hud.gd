@@ -347,6 +347,10 @@ func _ensure_spell_slots() -> void:
 		if extra >= 0 and extra < extra_spell_button_positions.size():
 			button.position = extra_spell_button_positions[extra]
 		last_button.get_parent().add_child(button)
+		# Next to the button it copies, not at the end: the Fade rect is the HUD's last
+		# child and must stay over every button (the third one showed through the fade
+		# of a portal).
+		button.get_parent().move_child(button, last_button.get_index() + 1)
 		spell_buttons.append(button)
 		spell_button_icons.append(button.get_node("Icon") as Sprite2D)
 
