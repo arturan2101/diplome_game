@@ -36,6 +36,13 @@ func run() -> void:
 
 func _test_data() -> void:
 	var stats: GuardianData = load(PHARAOH) as GuardianData
+	# After stage 54: the sun fields kindle and burst with their own cell art.
+	var cells_ok: bool = true
+	for path: String in ["res://actors/enemies/boss_patterns/pharaoh_sun_rings.tres",
+			"res://actors/enemies/boss_patterns/pharaoh_sun_checker.tres"]:
+		var field: FieldPattern = load(path) as FieldPattern
+		cells_ok = cells_ok and field.warn_texture == load("res://assets/art/fx/sun_cell_warn.png") 				and field.warn_frames == 3 and field.strike_texture == load("res://assets/art/fx/sun_cell_burst.png") 				and field.strike_frames == 4 and not field.fill_warning
+	check(cells_ok, "the sun fields use the sun cell art (warning 3 frames, burst 4)")
 	var complete: bool = stats.sprite_frames.has_animation(&"death")
 	for pose: String in POSES:
 		for dir: String in DIRECTIONS:
