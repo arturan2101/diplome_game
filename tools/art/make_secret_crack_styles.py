@@ -1,4 +1,4 @@
-"""Readable secret-wall cracks for the fungal, flooded and fire floor styles.
+"""Readable secret-wall cracks for every floor style: ruins, flooded, fire, fungal, sand.
 
 The cracked tiles (slot 6 wall front, slot 7 wall top) of these styles were the ruins
 crack recoloured: a thin dark zig-zag on dark bricks. There it gets lost among the
@@ -15,15 +15,18 @@ New crack, drawn over the style's plain wall (slot 3 front, slot 4 top):
 The top tile gets a matching wide crack with loose chips around it.
 Only the PNG atlases change; slot numbers and the code stay the same.
 
-Run from the project root AFTER make_depth_styles.py (flooded, fire) and
-make_biome_tiles.py (fungal), which rebuild these atlases with the old crack:
+The sand temple uses its own sandstone colours for the lips and the rubble (SAND), so the
+crack is not grey on yellow stone.
+The generators that write the atlases call main() for their styles at the end
+(make_secret_wall.py: ruins, make_depth_styles.py: flooded and fire,
+make_biome_tiles.py: fungal and sand), so the thin old crack never comes back. Alone:
     python tools/art/make_secret_crack_styles.py
 """
 from PIL import Image
 
 T = 16
 TILES = "assets/art/tiles"
-STYLES = ("fungal", "flooded", "fire")
+STYLES = ("ruins", "flooded", "fire", "fungal", "sand")
 
 COL = {
     "K": (8, 7, 11, 255),        # #08070b crack core
@@ -32,6 +35,9 @@ COL = {
     "M": (154, 162, 173, 255),   # #9aa2ad grey lip / stone
     "S": (76, 78, 95, 255),      # #4c4e5f stone side in shadow
 }
+
+# Sand temple: lit lip #d8bc84, shaded lip #8a7048, stone side #4a3c2c (theme colours)
+SAND = {"L": (216, 188, 132, 255), "M": (138, 112, 72, 255), "S": (74, 60, 44, 255)}
 
 # Wall front: rows 0-4 are the wall cap, 5 its edge, 6-14 bricks, 15 the base line.
 FRONT = [
@@ -74,26 +80,27 @@ TOP = [
 ]
 
 
-def overlay(tile, pattern):
+def overlay(tile, pattern, colours):
     out = tile.copy()
     px = out.load()
     for y, row in enumerate(pattern):
         for x, ch in enumerate(row):
             if ch != ".":
-                px[x, y] = COL[ch]
+                px[x, y] = colours[ch]
     return out
 
 
-def main():
-    for style in STYLES:
+def main(styles=STYLES):
+    for style in styles:
+        colours = dict(COL, **SAND) if style == "sand" else COL
         path = f"{TILES}/{style}_tiles_atlas.png"
         atlas = Image.open(path).convert("RGBA")
         front = atlas.crop((3 * T, 0, 4 * T, T))
         top = atlas.crop((4 * T, 0, 5 * T, T))
-        atlas.paste(overlay(front, FRONT), (6 * T, 0))
-        atlas.paste(overlay(top, TOP), (7 * T, 0))
+        atlas.paste(overlay(front, FRONT, colours), (6 * T, 0))
+        atlas.paste(overlay(top, TOP, colours), (7 * T, 0))
         atlas.save(path)
-    print("secret cracks redrawn:", ", ".join(STYLES))
+    print("secret cracks redrawn:", ", ".join(styles))
 
 
 if __name__ == "__main__":

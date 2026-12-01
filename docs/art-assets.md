@@ -228,7 +228,7 @@ Tiles (hand-drawn in Aseprite, no AI):
 - Cracked wall tiles in `assets/art/tiles/ruins_tiles_atlas.png`: slot (6, 0) brick front with a thin crack, slot (7, 0) wall top with a crack. They look like ordinary walls from afar; up close the dark zig-zag with a lit lip is visible. To use: the level draws a secret wall cell with these instead of `wall_tiles` / `wall_top_tiles` (needs a theme field and a line in the level code, mechanics session).
 - Collapse: `actors/effects/wall_collapse.tscn` (`WallCollapse`): put it at the centre of the wall cell when the wall opens; it plays `assets/art/fx/wall_collapse.png` (6 frames 16x24: crack spreads, blocks fall, rubble), throws dust and stone chips, leaves the rubble about 3 s and frees itself.
 - Generator: `tools/art/make_secret_wall.py`.
-- Fungal, flooded and fire styles (2026-12-01): slots (6, 0) and (7, 0) of `<style>_tiles_atlas.png` redrawn to be readable among the style's wall details (roots, water trickle, lava crack): a pale wide crack with a black core and rubble at the base of the front. Generator `tools/art/make_secret_crack_styles.py`; run it after `make_depth_styles.py` and `make_biome_tiles.py`, which write the old thin crack.
+- All styles (2026-12-01): slots (6, 0) and (7, 0) of `<style>_tiles_atlas.png` (ruins, flooded, fire, fungal, sand) use one readable crack: a pale wide crack with a black core and rubble at the base of the front (the sand temple with sandstone lips #d8bc84 / #8a7048). Generator `tools/art/make_secret_crack_styles.py`; the atlas generators (`make_secret_wall.py`, `make_depth_styles.py`, `make_biome_tiles.py`) call it at the end, so a rerun keeps it. Run `make_wall_side.py` after them as before (slot 9).
 
 ## Nature theme (art, 2026-11-14)
 

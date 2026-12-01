@@ -905,6 +905,8 @@ def main():
     urn.img.save(f"{LEVEL}/sand_obstacle_urn.png")
     statue.img.save(f"{LEVEL}/sand_obstacle_fallen_statue.png")
     floor_plates()
+    import make_secret_crack_styles
+    make_secret_crack_styles.main(("fungal", "sand"))   # readable secret-wall crack, slots 6-7
     print("biome tiles done")
 
 

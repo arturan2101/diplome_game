@@ -34,6 +34,7 @@ import make_elemental_wardens as ew  # noqa: E402
 F = 96
 SRC = "assets/art/enemies"
 SHADOW = (15, 14, 20)
+SHADOW_TOP = 89          # the floor shadow ellipse lies on rows 89-93
 LEG_TOP = 84             # rows 84-92: shins and feet, below the sash and the fists
 FILL_TOP = 82            # rows 82-83 of the thighs are copied under the body too, so a
                          # body raised by 1 px does not open a gap above the knees
@@ -71,7 +72,9 @@ def split(frame):
     for y in range(F):
         for x in range(F):
             p = src[x, y]
-            if not p[3] or p[:3] == SHADOW:
+            # the floor shadow (rows 89-93) is redrawn; the same colour higher up is the
+            # body's darkest shading and stays
+            if not p[3] or (p[:3] == SHADOW and y >= SHADOW_TOP):
                 continue
             side = leg_of(x, y)
             if side:
@@ -114,7 +117,7 @@ def fill_pinholes(cell, top=76):
             if px[x, y][3]:
                 continue
             around = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-            if all(p[3] and p[:3] != SHADOW for p in around):
+            if all(p[3] for p in around):
                 px[x, y] = min(around, key=sum)
 
 
@@ -149,13 +152,18 @@ def already_fixed(strip_path):
 
 def main():
     if already_fixed(f"{SRC}/warden_walk_down.png"):
-        print("warden_walk_down.png already has steps; rerun finish_warden.py first to start over")
-        return
-    build(f"{SRC}/warden_walk_down.png").save(f"{SRC}/warden_walk_down.png")
+        print("warden_walk_down.png already has steps (rerun finish_warden.py to start over);"
+              " rebuilding the tide and molten strips only")
+    else:
+        build(f"{SRC}/warden_walk_down.png").save(f"{SRC}/warden_walk_down.png")
     frames = ew.load_frames(f"{SRC}/warden_walk_down.png")
     for kind in ("tide", "molten"):
-        ew.save_strip([ew.variant_frame(kind, f, "walk", "down", i) for i, f in enumerate(frames)],
-                      f"{SRC}/{kind}_warden_walk_down.png")
+        out = []
+        for i, f in enumerate(frames):
+            v = ew.variant_frame(kind, f, "walk", "down", i)
+            fill_pinholes(v)      # the recolour's drops / lava can leave a lone hole
+            out.append(v)
+        ew.save_strip(out, f"{SRC}/{kind}_warden_walk_down.png")
     print("warden walk_down rebuilt (warden, tide, molten)")
 
 

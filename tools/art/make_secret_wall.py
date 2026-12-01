@@ -87,4 +87,10 @@ for i, f in enumerate(collapse_frames(front, top)):
     strip.paste(f, (i * T, 0))
 os.makedirs("assets/art/fx", exist_ok=True)
 strip.save("assets/art/fx/wall_collapse.png")
+# the readable crack of make_secret_crack_styles.py replaces the thin one in the atlas
+# (wall_collapse.png above is still built from the plain wall)
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(__file__))
+import make_secret_crack_styles  # noqa: E402
+make_secret_crack_styles.main(("ruins",))
 print("secret wall art written")

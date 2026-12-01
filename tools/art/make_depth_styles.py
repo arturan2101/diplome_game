@@ -304,6 +304,11 @@ def main():
         lava.paste(lava_inner(k * math.tau / 4), (k * T, T))
     lava.save(f"{TILES}/fire_lava.png")
     fire_decals().save(f"{TILES}/fire_decals.png")
+    # readable secret-wall crack over slots 6-7 (the recoloured ruins crack is too thin)
+    import sys
+    sys.path.insert(0, os.path.dirname(__file__))
+    import make_secret_crack_styles
+    make_secret_crack_styles.main(("flooded", "fire"))
 
 
 if __name__ == "__main__":
