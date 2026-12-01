@@ -17,6 +17,9 @@ signal broken(cover: BreakableCover)
 @export var hurtbox_margin: float = 3.0
 ## The stones falling where it stood.
 @export var collapse_scene: PackedScene = preload("res://actors/effects/wall_collapse.tscn")
+## Its first frame is a whole wall block (for a secret wall): a broken obstacle starts
+## past it, or a grey square flashes where the column or barrel stood.
+@export var collapse_first_frame: int = 1
 ## A puff on every blow (a strip played once).
 @export var hit_effect: Texture2D = preload("res://assets/art/fx/dust_puff.png")
 @export var hit_effect_frames: int = 4
@@ -80,5 +83,7 @@ func _on_died(_info: DamageInfo) -> void:
 	if collapse_scene != null and get_parent() != null:
 		var collapse: Node2D = collapse_scene.instantiate() as Node2D
 		collapse.position = position
+		if collapse is WallCollapse:
+			(collapse as WallCollapse).first_frame = collapse_first_frame
 		get_parent().add_child.call_deferred(collapse)
 	queue_free()

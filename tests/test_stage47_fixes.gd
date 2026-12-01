@@ -21,6 +21,9 @@ const COVER_MAP: String = """############
 ############"""
 
 
+const COLLAPSE_SCENE: String = "res://actors/effects/wall_collapse.tscn"
+
+
 func run() -> void:
 	_test_config()
 	await _test_obstacles_break()
@@ -79,6 +82,19 @@ func _test_obstacles_break() -> void:
 		if level.cover_piece(cell) != before[cell]:
 			same = false
 	check(same, "the obstacles around keep their pictures")
+	var collapse: WallCollapse = null
+	for child: Node in level.get_children():
+		if child is WallCollapse:
+			collapse = child as WallCollapse
+	check(collapse != null and collapse.first_frame == 1,
+			"its collapse starts past the whole wall block (no grey square where it stood)")
+	var fresh: WallCollapse = (load(COLLAPSE_SCENE) as PackedScene).instantiate() as WallCollapse
+	fresh.first_frame = 1
+	level.add_child(fresh)
+	# The process_frame signal comes before the nodes' _process: wait for two.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check((fresh.get_node("Sprite") as Sprite2D).frame >= 1, "and its first frame shown is the crumbling one")
 	player.queue_free()
 	level.queue_free()
 	await physics_frames(2)
