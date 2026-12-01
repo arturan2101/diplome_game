@@ -86,6 +86,9 @@ extends Resource
 ## Quicksand patches the style lays after a section is built (stage 49: the sand
 ## temple, Quicksand); null = none.
 @export var quicksand: QuicksandData
+## Loose stones in the ceiling the style hides after a section is built (stage 54: the
+## ruins, FallingStone; only with ExperimentConfig.falling_stones); null = none.
+@export var falling_stones: FallingStoneData
 ## The rock behind the walls (stage 48, batch 16): a seamless texture repeated under the
 ## whole level, seen where no tile is drawn; tint multiplies it. Null = the plain
 ## clear colour.

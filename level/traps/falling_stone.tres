@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FallingStoneData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://level/falling_stone_data.gd" id="1"]
+[ext_resource type="Resource" path="res://level/traps/falling_stone_drop.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/art/level/falling_stone_frames.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+drop = ExtResource("2")
+frames = ExtResource("3")

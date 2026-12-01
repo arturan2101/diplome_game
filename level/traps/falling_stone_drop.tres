@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ZoneData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/spells/zone_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/art/level/falling_stone_frames.tres" id="frames"]
+
+[resource]
+script = ExtResource("1")
+impact_sound = &"secret_wall_break"
+id = &"falling_stone"
+display_name = "Falling stone"
+color = Color(0.6, 0.6, 0.65, 1)
+tick_damage = PackedInt32Array(0, 0, 0)
+duration = PackedFloat32Array(0, 0, 0)
+radius = PackedFloat32Array(0, 0, 0)
+impact_delay = 0.8
+impact_damage = PackedInt32Array(10, 10, 10)
+impact_radius = 8.0
+impact_knockback = 60.0
+frames = ExtResource("frames")
+shadow_animation = &"falling_stone_drop"

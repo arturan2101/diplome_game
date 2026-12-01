@@ -628,6 +628,8 @@ Generators: `tools/art/make_batch14.py` (everything but the player poses; the du
 
 Integrated in stage 51: the flooded and fire covers, wall details, wall lights (flooded_lantern, fire_brazier) and door seals (`level/flooded_theme.tres`, `level/fire_theme.tres`).
 
+Integrated in stage 54: level/falling_stone.png, the falling-stone trap of the ruins (`assets/art/level/falling_stone_frames.tres`: falling_stone_drop = frames 0,1,0,1,2,3,4 over the 0.8 s warning, falling_stone_rubble = frame 5).
+
 Integrated in stage 53: fx/death_poof.png, the puff an enemy's corpse goes up in when it fades (`ActorSpriteAnimator.corpse_effect`; 1x up to 48 px bodies, 2x for 64 px, 3x for 96 px bosses).
 
 ## Batch 15 (boss chest, elemental Wardens)

@@ -561,8 +561,9 @@ func _spawn_breakable_cover() -> void:
 		_contents.add_child(cover)
 
 
-## The floor style's own traps (stage 48: the fungal puffballs; stage 49: the sand temple's quicksand), placed after the
-## section is built from its own random stream (GameManager.make_hazard_rng).
+## The floor style's own traps (stage 48: the fungal puffballs; stage 49: the sand temple's quicksand; stage 54: the
+## falling stones of the ruins), placed after the section is built from its own random stream
+## (GameManager.make_hazard_rng); the stones are drawn last, so the other traps stay where they were.
 func _spawn_floor_traps() -> void:
 	if level.theme == null:
 		return
@@ -575,6 +576,10 @@ func _spawn_floor_traps() -> void:
 	if sand != null:
 		for rect: Rect2i in Quicksand.pick_patches(layout, sand, rng):
 			Quicksand.spawn(_contents, level, Quicksand.rect_cells(rect), sand)
+	var stones: FallingStoneData = level.theme.falling_stones
+	if stones != null and GameManager.config.falling_stones:
+		for cell: Vector2i in FallingStone.pick_cells(layout, stones, rng):
+			FallingStone.spawn(_contents, level.cell_center(cell), stones)
 
 
 func _on_cover_broken(cover: BreakableCover) -> void:

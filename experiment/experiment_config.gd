@@ -94,6 +94,11 @@ extends Resource
 ## (DirectorSettings.soft_peak_multiplier, soft_rest_multiplier) instead of x1.3 and
 ## x0.3. The other modes have no wave and do not change.
 @export var soft_waves: bool = false
+## Stage 54: loose stones in the ceiling of the ruins floors (TileTheme.falling_stones):
+## the player coming close sets one off, it falls on its spot after a warning shadow.
+## Placed from their own random stream, so the sections do not change. Off in the
+## clean series and the playtest.
+@export var falling_stones: bool = true
 
 
 ## The switches as plain data for the log.
@@ -105,4 +110,5 @@ func to_dictionary() -> Dictionary:
 			"full_game_tuning": full_game_tuning, "arsenal": arsenal, "floor_styles": floor_styles, "shop_goods": shop_goods,
 			"boss_chest": boss_chest, "elemental_bosses": elemental_bosses,
 			"breakable_cover": breakable_cover, "extra_floor_styles": extra_floor_styles,
-			"boss_escort_on_seal": boss_escort_on_seal, "denser_sections": denser_sections}
+			"boss_escort_on_seal": boss_escort_on_seal, "denser_sections": denser_sections,
+			"falling_stones": falling_stones}
