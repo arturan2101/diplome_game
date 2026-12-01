@@ -161,7 +161,7 @@ def main():
         out = []
         for i, f in enumerate(frames):
             v = ew.variant_frame(kind, f, "walk", "down", i)
-            fill_pinholes(v)      # the recolour's drops / lava can leave a lone hole
+            fill_pinholes(v, top=1)   # the recolour can leave a lone hole anywhere on the body
             out.append(v)
         ew.save_strip(out, f"{SRC}/{kind}_warden_walk_down.png")
     print("warden walk_down rebuilt (warden, tide, molten)")
