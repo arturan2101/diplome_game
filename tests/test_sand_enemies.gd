@@ -29,6 +29,7 @@ func run() -> void:
 	await _test_mummy()
 	await _test_scarab()
 	await _test_serpent()
+	await _test_serpent_stun()
 
 
 func _test_buying() -> void:
@@ -225,5 +226,35 @@ func _test_serpent() -> void:
 		frames += 1
 		sank = sank or String(sprite.animation).begins_with("sink_")
 	check(sank and serpent.is_hidden() and ripple.visible, "then it sinks back under the sand")
+	level.queue_free()
+	await physics_frames(2)
+
+
+## After stage 54 (the author's playtest): a parry stuns the serpent out of the sand,
+## where it stands, and its bite is lost; under the sand it is not stunned.
+func _test_serpent_stun() -> void:
+	var level: Level = _open_level()
+	var player: Player = _player(level.cell_center(Vector2i(9, 2)), level)
+	var serpent: SandSerpent = _spawn(&"sand_serpent", level.cell_center(Vector2i(3, 2)), true, level) as SandSerpent
+	await physics_frames(5)
+	serpent.stun(1.0, Vector2(200.0, 0.0))
+	check(not serpent.is_stunned() and serpent.is_hidden(), "under the sand it is not stunned")
+	var hits: Array[DamageInfo] = []
+	player.health.damaged.connect(func(info: DamageInfo) -> void: hits.append(info))
+	var frames: int = 0
+	while serpent.state != Enemy.State.WINDUP and frames < TIMEOUT_FRAMES:
+		await physics_frames(1)
+		frames += 1
+	check(serpent.state == Enemy.State.WINDUP, "it bursts out to bite")
+	var at: Vector2 = serpent.global_position
+	serpent.stun(1.0, Vector2(200.0, 0.0))
+	await physics_frames(10)
+	check(serpent.is_stunned() and serpent.global_position.distance_to(at) < 0.5,
+			"a parry stuns it where it stands")
+	frames = 0
+	while serpent.is_stunned() and frames < TIMEOUT_FRAMES:
+		await physics_frames(1)
+		frames += 1
+	check(hits.is_empty(), "and its bite is lost")
 	level.queue_free()
 	await physics_frames(2)

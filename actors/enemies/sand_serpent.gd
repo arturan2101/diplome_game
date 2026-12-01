@@ -6,7 +6,7 @@ extends Enemy
 ## player is within emerge_range it bursts out: the emerge strip is its attack, the
 ## head rearing back is the wind-up and the bite lands on its strike frame. It then
 ## stands upright for its recovery (the moment to hit it), sinks again (the sink strip)
-## and creeps to its next ambush. Nothing pushes it.
+## and creeps to its next ambush. Nothing pushes it; a parry stuns it where it stands.
 
 var _stats: SandSerpentData = null
 var _sink_left: float = 0.0
@@ -78,6 +78,20 @@ func _update_chase(delta: float) -> void:
 ## Rooted in the sand: no blow pushes it or breaks its bite.
 func apply_knockback(_knockback_velocity: Vector2) -> void:
 	pass
+
+
+## A parry (or the earth's spikes) stuns it where it stands: nothing pushes it, but out
+## of the sand it reels like any enemy and its bite is lost (after stage 54: Enemy.stun()
+## only stuns an enemy its push staggered, so the serpent was never stunned). Under the
+## sand it is out of reach.
+func stun(seconds: float, _push: Vector2 = Vector2.ZERO) -> void:
+	if is_buried() or is_dormant or data == null:
+		return
+	if weapon != null:
+		weapon.cancel_attack()
+	_enter(State.STAGGER)
+	velocity = Vector2.ZERO
+	super(seconds, Vector2.ZERO)
 
 
 func _hide_in_sand() -> void:
