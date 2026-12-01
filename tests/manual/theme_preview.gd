@@ -3,14 +3,14 @@ extends Node2D
 ## theme given as the first argument (default: the nature theme), saved 3x. With its
 ## decor (stage 51): the theme's obstacles on the cover cells (tall ones against the top
 ## wall, a wide one on the pair), wall details and wall lights, and the rubble of a
-## sealed doorway at the bottom.
+## sealed doorway at the bottom; pits for the pit tiles and edges (after stage 54).
 ## Usage: godot --path . res://tests/manual/theme_preview.tscn -- <theme.tres> <out.png>
 
 const MAP: String = """####################
 #%%.%.....%%.%.....#
-#..................#
-#...%%.......%.....#
-#..................#
+#..~~~.............#
+#..~~~%%.....%.....#
+#..~~~.....~~~~....#
 #.......%%.....%...#
 #..................#
 #########..#########"""

@@ -48,6 +48,12 @@ extends Resource
 ## top edge of a pit; pit_inner_tile is used below another pit cell.
 @export var pit_tile: Vector2i = Vector2i.ZERO
 @export var pit_inner_tile: Vector2i = Vector2i.ZERO
+## A pit's side and corner edges (after stage 54, the ruins): a strip of 8 tiles where
+## the floor lies 0 west, 1 east, 2 south, 3 north and west, 4 north and east, 5 south
+## and west, 6 south and east, 7 north and south of the pit cell. A pit cell with no
+## pit beside it on those sides gets one of them instead of pit_tile / pit_inner_tile.
+## Null = only pit_tile and pit_inner_tile. Main theme only (not region themes, not lava).
+@export var pit_edges: Texture2D
 @export var spikes_tile: Vector2i = Vector2i.ZERO
 ## Pits drawn as an animation (the fire ruins' lava): a strip with the edge on row 0
 ## and the inside on row 1, lava_frames frames each at lava_fps. Null = still pit tiles.

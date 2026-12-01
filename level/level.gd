@@ -27,6 +27,14 @@ const LAVA_SOURCE: int = 1000
 ## Atlas id of an invisible solid tile: a cover cell drawn as an obstacle picture
 ## (TileTheme.cover_pieces) keeps its collision through it.
 const BLOCKER_SOURCE: int = 1001
+## Atlas id of the pit side and corner edges (TileTheme.pit_edges) of the main theme.
+const PIT_EDGE_SOURCE: int = 1002
+## TileTheme.pit_edges slot by the sides where the pit ends, keyed N + 2E + 4S + 8W
+## (a bit set where that neighbour is not pit). The art has no three-sided pieces: the
+## end of a one-cell-high strip (and a single pit cell) takes the north-and-south one,
+## the bottom of a one-cell-wide column the south one. Missing keys keep the plain tiles.
+const PIT_EDGE_SLOTS: Dictionary = {8: 0, 2: 1, 4: 2, 9: 3, 3: 4, 12: 5, 6: 6, 5: 7,
+		13: 7, 7: 7, 15: 7, 14: 2}
 ## Alternative id of the mirrored side-wall tile (TileTheme.wall_side_tile, floor on
 ## the left).
 const MIRRORED_ALTERNATIVE: int = 1
@@ -339,6 +347,8 @@ func _paint_cell(cell: Vector2i) -> void:
 			if region < 0 and look.lava_texture != null:
 				# Animated lava: row 0 the edge, row 1 the inside.
 				_ground.set_cell(cell, LAVA_SOURCE, Vector2i(0, 1 if below_pit else 0))
+			elif region < 0 and look.pit_edges != null and PIT_EDGE_SLOTS.has(_pit_sides(cell)):
+				_ground.set_cell(cell, PIT_EDGE_SOURCE, Vector2i(int(PIT_EDGE_SLOTS[_pit_sides(cell)]), 0))
 			else:
 				_ground.set_cell(cell, hazard, look.pit_inner_tile if below_pit else look.pit_tile)
 		LevelGrid.Cell.SPIKES:
@@ -353,6 +363,17 @@ func _paint_cell(cell: Vector2i) -> void:
 				_props.set_cell(cell, BLOCKER_SOURCE, Vector2i.ZERO)
 			else:
 				_props.set_cell(cell, main, look.cover_tile)
+
+
+## Where a pit cell ends: N + 2E + 4S + 8W, a bit set where that neighbour is not pit.
+func _pit_sides(cell: Vector2i) -> int:
+	var sides: int = 0
+	var bit: int = 1
+	for step: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		if grid.get_cell(cell + step) != LevelGrid.Cell.PIT:
+			sides |= bit
+		bit <<= 1
+	return sides
 
 
 ## The obstacle picture of a cover cell (TileTheme.cover_pieces), or null for the plain
@@ -505,6 +526,10 @@ func _make_tile_set() -> TileSet:
 	_add_theme_sources(tile_set, theme, MAIN_SOURCE, HAZARD_SOURCE)
 	if theme.lava_texture != null:
 		_add_lava_source(tile_set, theme)
+	elif theme.pit_edges != null:
+		var edges: TileSetAtlasSource = _make_source(tile_set, PIT_EDGE_SOURCE, theme.pit_edges)
+		for slot in 8:
+			_add_tile(edges, Vector2i(slot, 0), false)
 	_add_blocker_source(tile_set)
 	for i in _region_names.size():
 		_add_theme_sources(tile_set, region_themes[_region_names[i]] as TileTheme,

@@ -50,6 +50,7 @@ func run() -> void:
 	await _test_spikes()
 	await _test_pit()
 	await _test_enemy_on_level()
+	await _test_pit_edges()
 
 
 func _test_grid() -> void:
@@ -238,3 +239,34 @@ func _add_level(map: String) -> Level:
 
 func _center(x: int, y: int) -> Vector2:
 	return Vector2(x + 0.5, y + 0.5) * TILE
+
+
+## After stage 54: the ruins draw a pit's side and corner edges (TileTheme.pit_edges);
+## the top rim and the inside keep their tiles.
+func _test_pit_edges() -> void:
+	var level: Level = Level.new()
+	add_child(level)
+	level.build(LevelGrid.from_text("""#########
+#.......#
+#.~~~...#
+#.~~~...#
+#.~~~...#
+#.......#
+#.~~~...#
+#.......#
+#########"""))
+	var ground: TileMapLayer = level._ground
+	var edges: Dictionary = {
+		Vector2i(2, 2): 3, Vector2i(4, 2): 4, Vector2i(2, 3): 0, Vector2i(4, 3): 1,
+		Vector2i(2, 4): 5, Vector2i(3, 4): 2, Vector2i(4, 4): 6, Vector2i(3, 6): 7}
+	var wrong: Array[String] = []
+	for cell: Vector2i in edges:
+		if ground.get_cell_source_id(cell) != Level.PIT_EDGE_SOURCE or ground.get_cell_atlas_coords(cell) != Vector2i(edges[cell], 0):
+			wrong.append("%s: %d %s" % [cell, ground.get_cell_source_id(cell), ground.get_cell_atlas_coords(cell)])
+	check(level.theme.pit_edges != null and wrong.is_empty(), "the pit's sides and corners get their edge tiles %s" % [wrong])
+	check(ground.get_cell_source_id(Vector2i(3, 2)) == Level.HAZARD_SOURCE
+			and ground.get_cell_atlas_coords(Vector2i(3, 2)) == level.theme.pit_tile
+			and ground.get_cell_atlas_coords(Vector2i(3, 3)) == level.theme.pit_inner_tile,
+			"the top rim and the inside keep their own tiles")
+	level.queue_free()
+	await physics_frames(2)
