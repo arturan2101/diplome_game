@@ -316,7 +316,7 @@ Camp art in `tools/art/make_camp.py` (nature theme colours: grass #5a8a4a / #8ac
 | C | Skill tree node frame: locked (grey stone), available (dim gold), bought (bright gold, sparkling corners) | assets/art/ui/skill_node.png | 20x20 per state (60x20) | 3 states, index 0-2 | the 16x16 perk icon goes inside at (2, 2); the inside is transparent | generated |
 | C | Skill tree connection line: inactive (grey), active (gold) | assets/art/ui/skill_line.png | 8x6 per state (16x6) | 2 states | 9-slice / stretch horizontally (margins 0 left/right, the 6 px height stays); rotate 90 deg for vertical links | generated |
 | C | Skill tree panel background | assets/art/ui/skill_panel.png | 24x24 | 1 | 9-slice, margins 8 (gold corners) | generated |
-| C | Perk icons: 0 health+, 1 damage+, 2 speed+, 3 skill cooldown-, 4 healing+, 5 coin magnet, 6 armour, 7 chest luck, 8 third spell slot, 9 starting coins | assets/art/ui/perk_icons.png | 16x16 each (160x16) | 10, index as listed | green "+" badge (nature green) on boosts, blue "-" on the cooldown, no badge on 5-7 | generated |
+| C | Perk icons: 0 health+, 1 damage+, 2 speed+, 3 skill cooldown-, 4 healing+, 5 coin magnet, 6 armour, 7 chest luck, 8 third spell slot, 9 starting coins, 10 elemental might+ (2026-12-03: violet spell core with fire, water drop, stone and whirlwind) | assets/art/ui/perk_icons.png | 16x16 each (176x16) | 11, index as listed | green "+" badge (nature green) on boosts, blue "-" on the cooldown, no badge on 5-7 | generated |
 
 ## Plan group 3: skills and weapons (batch 8, art 2026-11-18)
 
