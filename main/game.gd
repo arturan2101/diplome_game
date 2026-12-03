@@ -1005,10 +1005,17 @@ func _on_spell_choice_closed(learned: SpellData) -> void:
 
 
 ## The player's spell power for the current depth (spell_base_power times the enemies'
-## health growth there).
+## health growth there), times the camp's "Elemental might" (stage 55, step 3b).
 func _update_spell_power() -> void:
 	player.spell_power = spell_base_power * _director.catalog.hp_multiplier(GameManager.depth,
-			_director.settings.depth_pressure)
+			_director.settings.depth_pressure) * (1.0 + _perk_spell_power())
+
+
+## The camp's spell power bonus (0.2 = +20%), 0 without the progress between runs.
+func _perk_spell_power() -> float:
+	if not GameManager.config.meta_progression or perk_tree == null:
+		return 0.0
+	return perk_tree.total(PerkData.Effect.SPELL_POWER)
 
 
 ## A random weapon from the chest pool with a random rarity and level for the current

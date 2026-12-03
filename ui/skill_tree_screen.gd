@@ -68,6 +68,11 @@ func refresh() -> void:
 		child.queue_free()
 	_node_buttons.clear()
 	_title.text = "Skills at the altar  -  ruin shards: %d" % Progress.shards
+	# As wide and tall as the farthest skill (stage 55: a fourth column for the spells).
+	var far: Vector2i = Vector2i.ZERO
+	for perk: PerkData in tree.perks:
+		far = Vector2i(maxi(far.x, perk.tree_position.x), maxi(far.y, perk.tree_position.y))
+	_nodes_box.custom_minimum_size = Vector2(spacing.x * far.x + node_size.x, spacing.y * far.y + node_size.y)
 	for perk: PerkData in tree.perks:
 		if perk.requires != null:
 			_add_line(perk.requires, perk)

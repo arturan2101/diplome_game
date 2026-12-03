@@ -25,7 +25,7 @@ func run() -> void:
 
 
 func _test_tree() -> void:
-	var ok: bool = _tree.perks.size() == 10
+	var ok: bool = _tree.perks.size() == 11
 	var effects: Dictionary = {}
 	for perk: PerkData in _tree.perks:
 		effects[perk.effect] = true
@@ -33,7 +33,15 @@ func _test_tree() -> void:
 			ok = false
 		if perk.requires != null and perk.requires.tree_position.x != perk.tree_position.x:
 			ok = false
-	check(ok and effects.size() == 10, "ten skills, one per effect, each with an icon and a price per level, branches by column")
+	check(ok and effects.size() == 11, "eleven skills, one per effect, each with an icon and a price per level, branches by column")
+	# Stage 55, step 3b: the spells' own skill, in a fourth column.
+	var might: PerkData = null
+	for perk: PerkData in _tree.perks:
+		if perk.effect == PerkData.Effect.SPELL_POWER:
+			might = perk
+	check(might != null and might.values == PackedFloat32Array([0.1, 0.2, 0.3]) and might.costs == PackedInt32Array([2, 4, 7])
+			and might.tree_position == Vector2i(3, 0) and might.requires == null,
+			"Elemental might: +10/20/30% to spells for 2/4/7 shards, at the top of a fourth column")
 
 
 func _test_buying() -> void:
@@ -67,6 +75,10 @@ func _test_effects() -> void:
 	player.health.take_damage(hit)
 	check(hit.amount == roundi(50 * player.health.damage_taken_multiplier), "a 50 hit takes %d" % hit.amount)
 	check(is_equal_approx(player.weapon.damage_multiplier, 1.0 + _tree.total(PerkData.Effect.DAMAGE)), "weapons hit harder")
+	var depth_power: float = game.spell_base_power * game._director.catalog.hp_multiplier(GameManager.depth,
+			game._director.settings.depth_pressure)
+	check(is_equal_approx(_tree.total(PerkData.Effect.SPELL_POWER), 0.3) and is_equal_approx(player.spell_power, depth_power * 1.3),
+			"spells hit 30%% harder (power %.3f, %.3f without the skill)" % [player.spell_power, depth_power])
 	check(player.move_speed > 90.0 and player.skill.cooldown_multiplier < 1.0, "faster, the skill comes back sooner")
 	# The magnet may already have pulled in a coin of the section.
 	check(GameManager.coins >= roundi(_tree.total(PerkData.Effect.START_COINS)) and game._chest_luck() == 2,
@@ -84,7 +96,8 @@ func _test_effects() -> void:
 func _test_clean() -> void:
 	var game: Game = await _start("clean")
 	check(game.player.health.max_hp == 100 and is_equal_approx(game.player.health.damage_taken_multiplier, 1.0)
-			and GameManager.coins == 0 and game._chest_luck() == 0, "the clean series ignores the permanent skills")
+			and GameManager.coins == 0 and game._chest_luck() == 0 and game._perk_spell_power() == 0.0,
+			"the clean series ignores the permanent skills")
 	await _stop(game)
 
 

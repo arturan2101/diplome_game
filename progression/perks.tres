@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="PerkTree" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="PerkTree" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://progression/perk_tree.gd" id="1"]
 [ext_resource type="Script" path="res://progression/perk_data.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/perk_icons.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fireball_icon.tres" id="spell_power_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_health"]
 atlas = ExtResource("3")
@@ -161,6 +162,17 @@ costs = PackedInt32Array(4, 8)
 requires = SubResource("coin_magnet")
 tree_position = Vector2i(2, 2)
 
+[sub_resource type="Resource" id="spell_power"]
+script = ExtResource("2")
+id = &"spell_power"
+display_name = "Elemental might"
+description = "spells hit harder"
+icon = ExtResource("spell_power_icon")
+effect = 10
+values = PackedFloat32Array(0.1, 0.2, 0.3)
+costs = PackedInt32Array(2, 4, 7)
+tree_position = Vector2i(3, 0)
+
 [resource]
 script = ExtResource("1")
-perks = Array[ExtResource("2")]([SubResource("health"), SubResource("armor"), SubResource("healing"), SubResource("damage"), SubResource("speed"), SubResource("skill_cooldown"), SubResource("spell_slot"), SubResource("start_coins"), SubResource("coin_magnet"), SubResource("chest_luck")])
+perks = Array[ExtResource("2")]([SubResource("health"), SubResource("armor"), SubResource("healing"), SubResource("damage"), SubResource("speed"), SubResource("skill_cooldown"), SubResource("spell_slot"), SubResource("start_coins"), SubResource("coin_magnet"), SubResource("chest_luck"), SubResource("spell_power")])

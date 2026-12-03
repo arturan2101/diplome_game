@@ -15,6 +15,7 @@ enum Effect {
 	CHEST_LUCK,      ## depths added when a chest rolls its weapon's rarity
 	SPELL_SLOT,      ## extra spell slots
 	START_COINS,     ## coins at the start of a run
+	SPELL_POWER,     ## + share of spell damage (0.1 = +10%; stage 55, step 3b)
 }
 
 @export var id: StringName = &""
