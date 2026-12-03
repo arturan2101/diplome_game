@@ -72,6 +72,9 @@ func _test_escort(game: Game) -> void:
 	for enemy: Enemy in game.get_enemies():
 		enemy.health.take_damage(DamageInfo.new(BIG_HP, null, &"test"))
 	await physics_frames(3)
+	# Stage 55, step 3c: the boss's reward pauses the game until one is taken.
+	if game.boss_reward_choice.is_open():
+		game.boss_reward_choice.get_buttons()[0].pressed.emit()
 	check(game.is_arena_sealed() and not game.gate.is_open, "with the boss down but the escort still coming the doors stay shut")
 	await physics_frames(roundi(tracker.warning_time * Engine.physics_ticks_per_second) + 3)
 	var inside: int = 0

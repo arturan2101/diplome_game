@@ -718,3 +718,11 @@ func _can_see(player: Player, enemy: Enemy) -> bool:
 	var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
 			player.global_position, enemy.global_position, player.aim_wall_mask)
 	return player.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## A boss's reward (stage 55, step 3c): the bot takes one at random from its own
+## generator, without the screen (it would pause the run).
+func choose_boss_reward(offers: Array[BossRewardData]) -> BossRewardData:
+	if offers.is_empty():
+		return null
+	return offers[_rng.randi_range(0, offers.size() - 1)]

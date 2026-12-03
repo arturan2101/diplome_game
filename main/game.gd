@@ -102,6 +102,8 @@ const DEBUG_ZOOM_SCRIPT: String = "res://tools/debug/debug_camera_zoom.gd"
 @export var shrine_offer_count: int = 3
 ## Screen for choosing spells. Empty = one is created from ui/spell_choice.tscn.
 @export var spell_choice: SpellChoice
+## The rewards offered after a boss (stage 55, step 3c, ExperimentConfig.boss_rewards).
+@export var boss_reward_pool: BossRewardPool = preload("res://progression/boss_rewards.tres")
 ## What merchants sell and for how much. Empty = shop/shop.tres.
 @export var shop_data: ShopData
 ## The shop screen. Empty = one is created from ui/shop_screen.tscn.
@@ -175,6 +177,11 @@ var _swap_offer: ShopOffer = null
 var _swap_merchant: Merchant = null
 ## The bot playing this run, if any (simulations skip the boss's spell reward).
 var _bot: BotPlayer = null
+## The screen of a boss's rewards (made in code when first needed).
+var boss_reward_choice: BossRewardChoice = null
+## Boss rewards taken this run: shares of spell and of weapon damage (0.25 = +25%).
+var _reward_spell_power: float = 0.0
+var _reward_weapon_damage: float = 0.0
 ## Servants the boss called that are still alive, including ones not yet added to the
 ## section (they are added deferred, so get_enemies() may not show them yet).
 var _servants: Array[Enemy] = []
@@ -204,6 +211,9 @@ func _ready() -> void:
 		spell_choice = SPELL_CHOICE_SCENE.instantiate() as SpellChoice
 		add_child(spell_choice)
 	spell_choice.closed.connect(_on_spell_choice_closed)
+	boss_reward_choice = BossRewardChoice.new()
+	add_child(boss_reward_choice)
+	boss_reward_choice.chosen.connect(apply_boss_reward)
 	if shop_data == null:
 		shop_data = DEFAULT_SHOP
 	if GameManager.config.full_game_tuning:
@@ -967,6 +977,41 @@ func _on_boss_defeated(boss: Node2D) -> void:
 	# With the glade, spells are bought from its merchant instead.
 	if _bot == null and GameManager.config.spells_enabled and not GameManager.config.merchant_glade:
 		spell_choice.open_offers.call_deferred(_run_spells.offer(shrine_offer_count, _loot_rng), player.spell_book)
+	if GameManager.config.boss_rewards:
+		_offer_boss_rewards()
+
+
+## The boss's rewards (stage 55, step 3c): the player chooses one on the screen, a bot
+## takes one by itself.
+func _offer_boss_rewards() -> void:
+	var offers: Array[BossRewardData] = boss_reward_pool.offer(GameManager.rng) if boss_reward_pool != null else []
+	if offers.is_empty():
+		return
+	if _bot != null:
+		apply_boss_reward(_bot.choose_boss_reward(offers))
+	else:
+		# Deferred: the boss falls in the middle of a physics callback.
+		boss_reward_choice.open.call_deferred(offers)
+
+
+## Gives a boss's reward for the rest of the run and logs it. Rewards of a kind add up;
+## with the camp's skills they multiply.
+func apply_boss_reward(reward: BossRewardData) -> void:
+	if reward == null:
+		return
+	match reward.kind:
+		BossRewardData.Kind.SPELL_DAMAGE:
+			_reward_spell_power += reward.amount
+			_update_spell_power()
+		BossRewardData.Kind.WEAPON_DAMAGE:
+			_reward_weapon_damage += reward.amount
+			var perk: float = perk_tree.total(PerkData.Effect.DAMAGE) if GameManager.config.meta_progression and perk_tree != null else 0.0
+			player.set_damage_bonus((1.0 + perk) * (1.0 + _reward_weapon_damage))
+		BossRewardData.Kind.MAX_HP:
+			player.health.max_hp += roundi(reward.amount)
+			player.health.heal(roundi(reward.amount))
+	Telemetry.record_boss_reward(String(reward.id))
+	hud.show_banner(reward.title)
 
 
 ## The player used a shrine: choose one of a few random spells. Bots do not use
@@ -1008,7 +1053,7 @@ func _on_spell_choice_closed(learned: SpellData) -> void:
 ## health growth there), times the camp's "Elemental might" (stage 55, step 3b).
 func _update_spell_power() -> void:
 	player.spell_power = spell_base_power * _director.catalog.hp_multiplier(GameManager.depth,
-			_director.settings.depth_pressure) * (1.0 + _perk_spell_power())
+			_director.settings.depth_pressure) * (1.0 + _perk_spell_power()) * (1.0 + _reward_spell_power)
 
 
 ## The camp's spell power bonus (0.2 = +20%), 0 without the progress between runs.

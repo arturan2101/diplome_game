@@ -73,6 +73,8 @@ var _secret: bool = false
 var _secret_found: bool = false
 var _purchases: Array[String] = []
 var _coins_spent: int = 0
+## The reward taken after this section's boss (stage 55), "" if none.
+var _boss_reward: String = ""
 ## The glade between depths: not a section, it gets a line of its own.
 var _is_glade_active: bool = false
 var _glade_depth: int = 0
@@ -129,6 +131,7 @@ func begin_section(plan: SectionPlan, layout: SectionLayout, player: Player) -> 
 	_secret_found = false
 	_purchases = []
 	_coins_spent = 0
+	_boss_reward = ""
 	_is_section_active = true
 
 
@@ -136,6 +139,12 @@ func begin_section(plan: SectionPlan, layout: SectionLayout, player: Player) -> 
 func record_secret_found() -> void:
 	if _is_section_active:
 		_secret_found = true
+
+
+## Called by the game when the player takes a boss's reward (stage 55, step 3c).
+func record_boss_reward(reward_id: String) -> void:
+	if _is_section_active:
+		_boss_reward = reward_id
 
 
 ## Called by the game for every purchase from a merchant: on a section, or on a glade.
@@ -253,6 +262,7 @@ func end_section(died: bool) -> Dictionary:
 		"secret_found": _secret_found,
 		"purchases": _purchases.duplicate(),
 		"coins_spent": _coins_spent,
+		"boss_reward": _boss_reward,
 		"died": died,
 		"p": snappedf(result, SHARE_STEP),
 		"skill": snappedf(skill, SHARE_STEP),

@@ -99,6 +99,10 @@ extends Resource
 ## Placed from their own random stream, so the sections do not change. Off in the
 ## clean series and the playtest.
 @export var falling_stones: bool = true
+## Stage 55, step 3c: after a boss falls the player chooses a reward for the rest of
+## the run (more spell or weapon damage, or more health; progression/boss_rewards.tres).
+## Off in the clean series and the playtest.
+@export var boss_rewards: bool = true
 
 
 ## The switches as plain data for the log.
@@ -111,4 +115,4 @@ func to_dictionary() -> Dictionary:
 			"boss_chest": boss_chest, "elemental_bosses": elemental_bosses,
 			"breakable_cover": breakable_cover, "extra_floor_styles": extra_floor_styles,
 			"boss_escort_on_seal": boss_escort_on_seal, "denser_sections": denser_sections,
-			"falling_stones": falling_stones}
+			"falling_stones": falling_stones, "boss_rewards": boss_rewards}

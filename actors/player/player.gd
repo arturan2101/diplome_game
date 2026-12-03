@@ -275,6 +275,16 @@ func show_slow_mark(strip: Texture2D, frames: int, fps: float) -> void:
 	_slow_mark.visible = true
 
 
+## A new weapon damage bonus (stage 55: a boss's reward on top of the camp's skill):
+## both weapons hit with it at once.
+func set_damage_bonus(value: float) -> void:
+	damage_bonus = value
+	for slot_weapon: Weapon in _weapons:
+		slot_weapon.damage_multiplier = slot_weapon.data.get_damage_multiplier() * damage_bonus
+	if weapon != null:
+		weapon_changed.emit(_active_slot, weapon.data)
+
+
 ## The weapon in hand gains a level (a whetstone, stage 42). False at its top level.
 func raise_active_weapon_level() -> bool:
 	if weapon == null or weapon.data.is_max_level():

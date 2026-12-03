@@ -201,9 +201,12 @@ func _test_boss_arena() -> void:
 	boss.health.take_damage(DamageInfo.new(BIG_HP, null, &"test", Vector2.ZERO))
 	await physics_frames(2)
 	check(_servants(game) == 0 and not game.hud.boss_bar.visible, "when the boss falls its servants crumble")
-	# The full game sells spells at the merchant's glade (stage 25): no spell after the boss.
-	check(not game.spell_choice.is_open() and not get_tree().paused,
-			"beating the boss offers no spell: the glade's merchant sells them")
+	# The full game sells spells at the merchant's glade (stage 25): no spell after the boss;
+	# since stage 55 (step 3c) a reward is chosen instead.
+	check(not game.spell_choice.is_open() and game.boss_reward_choice.is_open(),
+			"beating the boss offers no spell (the glade's merchant sells them) but a reward")
+	game.boss_reward_choice.get_buttons()[0].pressed.emit()
+	check(not get_tree().paused, "taking the reward the game goes on")
 	for enemy: Enemy in game.get_enemies():
 		enemy.health.take_damage(DamageInfo.new(BIG_HP, null, &"test"))
 	await physics_frames(3)

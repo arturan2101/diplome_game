@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BossRewardPool" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://progression/boss_reward_pool.gd" id="1"]
+[ext_resource type="Script" path="res://progression/boss_reward_data.gd" id="2"]
+
+[sub_resource type="Resource" id="spell_damage"]
+script = ExtResource("2")
+id = &"spell_damage"
+title = "+25% spell damage"
+kind = 0
+amount = 0.25
+
+[sub_resource type="Resource" id="weapon_damage"]
+script = ExtResource("2")
+id = &"weapon_damage"
+title = "+25% weapon damage"
+kind = 1
+amount = 0.25
+
+[sub_resource type="Resource" id="max_hp"]
+script = ExtResource("2")
+id = &"max_hp"
+title = "+25 max HP"
+kind = 2
+amount = 25.0
+
+[resource]
+script = ExtResource("1")
+rewards = Array[ExtResource("2")]([SubResource("spell_damage"), SubResource("weapon_damage"), SubResource("max_hp")])
+offer_count = 3
