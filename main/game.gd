@@ -15,6 +15,8 @@ signal section_finished(plan: SectionPlan, layout: SectionLayout)
 const ENEMY_SCENE: PackedScene = preload("res://actors/enemies/enemy.tscn")
 const WEAPON_PICKUP_SCENE: PackedScene = preload("res://actors/pickups/weapon_pickup.tscn")
 const COIN_SCENE: PackedScene = preload("res://actors/pickups/coin.tscn")
+## Extra cells looked at per merchant when a chest drops loot (the 3 x 3 kept free round him).
+const LOOT_CELL_SPARE: int = 9
 const SHARD_SCENE: PackedScene = preload("res://actors/pickups/shard.tscn")
 const DEFAULT_CHEST_WEAPONS: WeaponPool = preload("res://combat/weapons/chest_weapons.tres")
 ## With batch 8 (ExperimentConfig.arsenal) chests and the shop also hold the spear, the
@@ -1078,7 +1080,7 @@ func spawn_boss_chest(at: Vector2) -> Chest:
 ## the spell scroll if there is one, and the coins around them.
 func _on_chest_opened(chest: Chest) -> void:
 	var scrolls: int = 1 if chest.loot_spell != null else 0
-	var cells: Array[Vector2i] = level.free_floor_cells_near(chest.global_position, chest.loot_coins + 1 + scrolls)
+	var cells: Array[Vector2i] = loot_cells(chest.global_position, chest.loot_coins + 1 + scrolls)
 	if cells.is_empty():
 		return
 	if chest.loot_weapon != null:
@@ -1099,6 +1101,25 @@ func _on_chest_opened(chest: Chest) -> void:
 		coin.position = level.to_local(level.cell_center(cells[i]))
 		# Deferred: adding areas while a physics callback runs is not allowed.
 		_contents.add_child.call_deferred(coin)
+
+
+## Free floor cells for a chest's loot, nearest first, but never on or next to a
+## merchant: standing by both, the player gets the merchant's button and cannot take the
+## weapon or the scroll (the secret room's merchant, after stage 55).
+func loot_cells(at: Vector2, count: int) -> Array[Vector2i]:
+	var merchants: Array[Vector2i] = []
+	for child: Node in _contents.get_children():
+		if child is Merchant:
+			merchants.append(level.cell_at((child as Merchant).global_position))
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in level.free_floor_cells_near(at, count + LOOT_CELL_SPARE * merchants.size()):
+		var by_merchant: bool = false
+		for spot: Vector2i in merchants:
+			if maxi(absi(cell.x - spot.x), absi(cell.y - spot.y)) <= 1:
+				by_merchant = true
+		if not by_merchant and cells.size() < count:
+			cells.append(cell)
+	return cells
 
 
 func _is_player_inside_arena() -> bool:

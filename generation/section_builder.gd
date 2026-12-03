@@ -21,6 +21,9 @@ extends RefCounted
 ## Size of the exit portal in cells (stage 42): two wide, three tall (its art is 32x48).
 const GATE_WIDTH: int = 2
 const GATE_HEIGHT: int = 3
+## Cells (at least) between a secret room's merchant and its chest (after stage 55).
+const SECRET_MERCHANT_GAP: int = 2
+const NO_CELL: Vector2i = Vector2i(-9999, -9999)
 ## Cells kept between the portal and the cell in front of a secret room's crack (stage 47).
 const SECRET_GATE_CLEARANCE: int = 1
 const CATALOG_PATH: String = "res://actors/enemies/enemy_catalog.tres"
@@ -526,11 +529,34 @@ func _place_secret(layout: SectionLayout, path: Array[PlacedRoom], plan: Section
 				clampi(far.y, interior.position.y, interior.end.y - 1))
 		layout.items.append({"id": SectionLayout.ITEM_CHEST, "cell": chest_cell, "room": -1, "secret": true})
 		if rng.randf() < data.merchant_chance:
-			var side: Vector2i = Vector2i(absi(out.y), absi(out.x))
-			var merchant_cell: Vector2i = chest_cell + side if interior.has_point(chest_cell + side) else chest_cell - side
-			if interior.has_point(merchant_cell):
+			var merchant_cell: Vector2i = _secret_merchant_cell(interior, chest_cell, crack + out)
+			if merchant_cell != NO_CELL:
 				layout.items.append({"id": SectionLayout.ITEM_MERCHANT, "cell": merchant_cell, "room": -1, "secret": true})
 		return
+
+
+## Where a secret room's merchant stands (after stage 55): the cell of the room farthest
+## from the chest, not next to the way in, at least SECRET_MERCHANT_GAP cells from the
+## chest, so the chest's loot never falls by the merchant (who takes the interact
+## button). Ties: the larger walking distance, then the first in reading order. No random
+## numbers; NO_CELL when the room has no such cell.
+func _secret_merchant_cell(interior: Rect2i, chest: Vector2i, way_in: Vector2i) -> Vector2i:
+	var best: Vector2i = NO_CELL
+	var best_key: Vector2i = Vector2i(-1, -1)
+	for y in range(interior.position.y, interior.end.y):
+		for x in range(interior.position.x, interior.end.x):
+			var cell: Vector2i = Vector2i(x, y)
+			if _chebyshev(cell, way_in) <= 1:
+				continue
+			var key: Vector2i = Vector2i(_chebyshev(cell, chest), absi(cell.x - chest.x) + absi(cell.y - chest.y))
+			if key.x >= SECRET_MERCHANT_GAP and (key.x > best_key.x or (key.x == best_key.x and key.y > best_key.y)):
+				best = cell
+				best_key = key
+	return best
+
+
+static func _chebyshev(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
 
 
 ## True if the crack is a plain wall cell of the room with floor in front of it, and the
