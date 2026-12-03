@@ -15,7 +15,7 @@ extends WeaponData
 @export var buffer_window: float = 0.2
 
 
-func get_card_stats() -> Array[Dictionary]:
+func get_card_stats(damage_bonus: float = 1.0) -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	if combo.is_empty():
 		return stats
@@ -26,10 +26,10 @@ func get_card_stats() -> Array[Dictionary]:
 		total_damage += step.damage
 		total_time += step.duration + step.recovery
 		reach = maxf(reach, step.reach)
-	var damage: float = total_damage / combo.size() * get_damage_multiplier()
+	var damage: float = total_damage / combo.size() * get_damage_multiplier() * damage_bonus
 	var speed: float = combo.size() * get_attack_speed_multiplier() / maxf(total_time, 0.01)
 	stats.append(card_line("Damage", damage, _short(damage)))
 	stats.append(card_line("Hits/s", speed, _short(speed)))
 	stats.append(card_line("Reach", reach, str(roundi(reach))))
-	stats.append_array(super())
+	stats.append_array(super(damage_bonus))
 	return stats

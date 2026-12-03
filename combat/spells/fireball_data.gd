@@ -41,3 +41,7 @@ extends SpellData
 
 func power_at(level: int) -> float:
 	return float(int_at(damage, level))
+
+
+func card_damage(level: int) -> int:
+	return int_at(damage, level)

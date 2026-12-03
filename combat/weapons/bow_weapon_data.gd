@@ -26,8 +26,8 @@ extends WeaponData
 @export var spread_degrees: float = 0.0
 
 
-func get_card_stats() -> Array[Dictionary]:
-	var multiplier: float = get_damage_multiplier()
+func get_card_stats(damage_bonus: float = 1.0) -> Array[Dictionary]:
+	var multiplier: float = get_damage_multiplier() * damage_bonus
 	var low: int = roundi(min_damage * multiplier)
 	var high: int = roundi(max_damage * multiplier)
 	var draw: float = draw_time / get_attack_speed_multiplier()
@@ -36,5 +36,5 @@ func get_card_stats() -> Array[Dictionary]:
 		card_line("Draw", -draw, "%s s" % _short(draw)),
 		card_line("Range", arrow_range, str(roundi(arrow_range))),
 	]
-	stats.append_array(super())
+	stats.append_array(super(damage_bonus))
 	return stats

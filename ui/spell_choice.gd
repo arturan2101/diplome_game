@@ -74,7 +74,9 @@ func _show_offers() -> void:
 	_clear_choices()
 	for spell_data: SpellData in _offers:
 		var result: SpellBook.LearnResult = _book.check_learn(spell_data)
-		var button: Button = _add_choice("%s\n%s" % [spell_data.display_name, _status(spell_data, result)], spell_data.icon)
+		var damage: String = spell_data.damage_text(_level_after(spell_data, result), _power())
+		var button: Button = _add_choice("%s\n%s%s" % [spell_data.display_name, _status(spell_data, result),
+				"\n" + damage if damage != "" else ""], spell_data.icon)
 		button.disabled = result == SpellBook.LearnResult.MAX_LEVEL
 		button.pressed.connect(_on_offer_chosen.bind(spell_data))
 	back_button.text = "Skip"
@@ -163,3 +165,19 @@ func _close(learned: SpellData) -> void:
 	_clear_choices()
 	get_tree().paused = false
 	closed.emit(learned)
+
+
+## The level the spell has once taken: one up if known, the same at the top, else 1
+## (stage 55, step 3a: the damage line shows that level).
+func _level_after(spell_data: SpellData, result: SpellBook.LearnResult) -> int:
+	var level: int = _book.level_of(spell_data.id)
+	match result:
+		SpellBook.LearnResult.LEVELED_UP:
+			return level + 1
+		SpellBook.LearnResult.MAX_LEVEL:
+			return level
+	return 1
+
+
+func _power() -> float:
+	return _book.caster.spell_power if _book != null and is_instance_valid(_book.caster) else 1.0

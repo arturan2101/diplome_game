@@ -73,3 +73,9 @@ static func _times(values: PackedInt32Array, multiplier: float) -> PackedInt32Ar
 
 func power_at(level: int) -> float:
 	return float(int_at(impact_damage, level) + int_at(tick_damage, level) * ticks_at(level))
+
+
+## The meteor's impact if it has one, else one tick of the patch.
+func card_damage(level: int) -> int:
+	var impact: int = int_at(impact_damage, level)
+	return impact if impact > 0 else int_at(tick_damage, level)

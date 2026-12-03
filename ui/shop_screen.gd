@@ -62,7 +62,9 @@ func refresh(coins: int) -> void:
 		child.queue_free()
 	for offer: ShopOffer in merchant.offers:
 		var button: Button = Button.new()
-		button.text = "%s\n%s" % [offer.get_title(), "sold" if offer.sold else "%d coins" % offer.price]
+		var damage: String = offer.get_damage_text(_power())
+		button.text = "%s\n%s%s" % [offer.get_title(), damage + "\n" if damage != "" else "",
+				"sold" if offer.sold else "%d coins" % offer.price]
 		button.icon = offer.get_icon()
 		button.expand_icon = false
 		button.custom_minimum_size = choice_size
@@ -122,3 +124,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_open():
 		close()
+
+
+## The player's spell power, for the damage lines of the spell offers (stage 55, step 3a).
+func _power() -> float:
+	return _book.caster.spell_power if _book != null and is_instance_valid(_book.caster) else 1.0

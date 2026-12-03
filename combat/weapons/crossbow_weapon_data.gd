@@ -18,9 +18,9 @@ extends WeaponData
 @export var bolt_scene: PackedScene
 
 
-func get_card_stats() -> Array[Dictionary]:
+func get_card_stats(damage_bonus: float = 1.0) -> Array[Dictionary]:
 	var reload: float = reload_time / get_attack_speed_multiplier()
-	var hit: int = roundi(damage * get_damage_multiplier())
+	var hit: int = roundi(damage * get_damage_multiplier() * damage_bonus)
 	var stats: Array[Dictionary] = [
 		card_line("Damage", hit, str(hit)),
 		card_line("Reload", -reload, "%s s" % _short(reload)),
@@ -28,5 +28,5 @@ func get_card_stats() -> Array[Dictionary]:
 	]
 	if pierce > 0:
 		stats.append(card_line("Pierce", pierce, "+%d" % pierce))
-	stats.append_array(super())
+	stats.append_array(super(damage_bonus))
 	return stats

@@ -72,6 +72,26 @@ static func frame_size(sprite_frames: SpriteFrames, animation: StringName) -> Ve
 	return sprite_frames.get_frame_texture(animation, 0).get_size()
 
 
+## The spell's main damage at a level, before the spell power: one hit (a ball, a wave,
+## the spikes, a lightning strike), one tick of a patch, the meteor's impact. 0 = none.
+## Shown on the merchant's offers and the spell choice (stage 55, step 3a).
+func card_damage(_level: int) -> int:
+	return 0
+
+
+## "105 -> 236 (+125%)" (the author's format): the damage at that level, then with the caster's spell power as
+## a hit shows it over an enemy (Spell.spell_damage rounds the same way); just "105" at
+## power 1, "" for a spell without damage.
+func damage_text(level: int, power: float) -> String:
+	var base: int = card_damage(level)
+	if base <= 0:
+		return ""
+	var final: int = roundi(base * power)
+	if final == base:
+		return "%d dmg" % base
+	return "%d -> %d (%+d%%)" % [base, final, roundi((power - 1.0) * 100.0)]
+
+
 ## The value for this level (1-based); levels past the end use the last value.
 static func float_at(values: PackedFloat32Array, level: int) -> float:
 	if values.is_empty():

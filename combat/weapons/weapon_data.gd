@@ -97,8 +97,10 @@ func with_level(new_level: int) -> WeaponData:
 
 ## Lines of the weapon card (ui/weapon_card.gd): {"name", "value", "text"}; a higher
 ## value is better, the text is what the card shows. Subclasses add their own lines
-## (damage, speed, reach); the base adds the critical hits.
-func get_card_stats() -> Array[Dictionary]:
+## (damage, speed, reach); the base adds the critical hits. damage_bonus: the wielder's
+## own damage bonus (Player.damage_bonus, the camp's skill), so the damage shown is the
+## number a hit shows over an enemy (without a critical hit; stage 55, step 3a).
+func get_card_stats(_damage_bonus: float = 1.0) -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	var chance: float = get_crit_chance()
 	if chance > 0.0:

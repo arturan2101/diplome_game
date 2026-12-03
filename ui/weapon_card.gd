@@ -43,7 +43,9 @@ func _init() -> void:
 
 
 ## Fills the card for a weapon on the floor, compared with the one in hand (or null).
-func show_weapon(lying: WeaponData, in_hand: WeaponData) -> void:
+## damage_bonus: the player's own damage bonus; the damage shown includes it, and a
+## "Bonus" row names it (stage 55, step 3a).
+func show_weapon(lying: WeaponData, in_hand: WeaponData, damage_bonus: float = 1.0) -> void:
 	var rarity_color: Color = lying.get_rarity().color
 	_style.bg_color = background_color
 	_style.border_color = rarity_color
@@ -54,11 +56,11 @@ func show_weapon(lying: WeaponData, in_hand: WeaponData) -> void:
 		child.queue_free()
 	var hand_lines: Dictionary = {}
 	if in_hand != null:
-		for line: Dictionary in in_hand.get_card_stats():
+		for line: Dictionary in in_hand.get_card_stats(damage_bonus):
 			hand_lines[line["name"]] = line
 	_add_row("", "Floor", "In hand" if in_hand != null else "", muted_color, muted_color)
 	var shown: Dictionary = {}
-	for line: Dictionary in lying.get_card_stats():
+	for line: Dictionary in lying.get_card_stats(damage_bonus):
 		shown[line["name"]] = true
 		var hand: Dictionary = hand_lines.get(line["name"], {})
 		var color: Color = text_color
@@ -71,6 +73,9 @@ func show_weapon(lying: WeaponData, in_hand: WeaponData) -> void:
 	for line_name: String in hand_lines:
 		if not shown.has(line_name):
 			_add_row(line_name, "-", hand_lines[line_name]["text"], worse_color, muted_color)
+	if damage_bonus > 1.0 + 0.001:
+		var bonus: String = "+%d%%" % roundi((damage_bonus - 1.0) * 100.0)
+		_add_row("Bonus", bonus, bonus if in_hand != null else "", muted_color, muted_color)
 	visible = true
 	size = get_combined_minimum_size()
 

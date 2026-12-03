@@ -40,3 +40,7 @@ func ticks_at(level: int) -> int:
 
 func power_at(level: int) -> float:
 	return float(int_at(damage, level) * ticks_at(level))
+
+
+func card_damage(level: int) -> int:
+	return int_at(damage, level)

@@ -47,6 +47,19 @@ func get_id() -> String:
 	return "heal"
 
 
+## The damage line of a spell offer at the level it gives (a new spell and a fusion
+## start at level 1), with the player's spell power; "" for anything else (stage 55).
+func get_damage_text(power: float) -> String:
+	match kind:
+		Kind.SPELL:
+			return spell.damage_text(1, power)
+		Kind.SPELL_LEVEL:
+			return spell.damage_text(spell_level, power)
+		Kind.FUSION:
+			return recipe.result.damage_text(1, power)
+	return ""
+
+
 func get_title() -> String:
 	match kind:
 		Kind.WEAPON:

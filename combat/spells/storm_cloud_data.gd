@@ -36,3 +36,7 @@ func strikes_at(level: int) -> int:
 ## Damage one enemy takes if it is the one struck every time.
 func power_at(level: int) -> float:
 	return float(int_at(strike_damage, level) * strikes_at(level))
+
+
+func card_damage(level: int) -> int:
+	return int_at(strike_damage, level)

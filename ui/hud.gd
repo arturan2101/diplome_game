@@ -225,7 +225,7 @@ func _refresh_weapon_card() -> void:
 		weapon_card.visible = false
 		return
 	var in_hand: WeaponData = _player.weapon.data if is_instance_valid(_player) and _player.weapon != null else null
-	weapon_card.show_weapon(_card_target.weapon_data, in_hand)
+	weapon_card.show_weapon(_card_target.weapon_data, in_hand, _player.damage_bonus if is_instance_valid(_player) else 1.0)
 	var holder: Control = weapon_card.get_parent() as Control
 	var width: float = holder.size.x if holder != null else get_viewport().get_visible_rect().size.x
 	weapon_card.position = Vector2(roundf(width - weapon_card.size.x - weapon_card_margin.x), weapon_card_margin.y)
