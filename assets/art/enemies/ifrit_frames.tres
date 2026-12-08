@@ -1,9 +1,13 @@
-[gd_resource type="SpriteFrames" load_steps=250 format=3]
+[gd_resource type="SpriteFrames" load_steps=270 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_beam_down.png" id="beam_down"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_beam_left.png" id="beam_left"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_beam_right.png" id="beam_right"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_beam_up.png" id="beam_up"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_dash_down.png" id="dash_down"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_dash_left.png" id="dash_left"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_dash_right.png" id="dash_right"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_dash_up.png" id="dash_up"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_death.png" id="death"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_hurt_down.png" id="hurt_down"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/ifrit_hurt_left.png" id="hurt_left"]
@@ -161,6 +165,70 @@ region = Rect2(576, 0, 96, 96)
 [sub_resource type="AtlasTexture" id="beam_up_7"]
 atlas = ExtResource("beam_up")
 region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_down_0"]
+atlas = ExtResource("dash_down")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_down_1"]
+atlas = ExtResource("dash_down")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_down_2"]
+atlas = ExtResource("dash_down")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_down_3"]
+atlas = ExtResource("dash_down")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_left_0"]
+atlas = ExtResource("dash_left")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_left_1"]
+atlas = ExtResource("dash_left")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_left_2"]
+atlas = ExtResource("dash_left")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_left_3"]
+atlas = ExtResource("dash_left")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_right_0"]
+atlas = ExtResource("dash_right")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_right_1"]
+atlas = ExtResource("dash_right")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_right_2"]
+atlas = ExtResource("dash_right")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_right_3"]
+atlas = ExtResource("dash_right")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_up_0"]
+atlas = ExtResource("dash_up")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_up_1"]
+atlas = ExtResource("dash_up")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_up_2"]
+atlas = ExtResource("dash_up")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="dash_up_3"]
+atlas = ExtResource("dash_up")
+region = Rect2(288, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="death_0"]
 atlas = ExtResource("death")
@@ -1015,6 +1083,74 @@ animations = [{
 "loop": false,
 "name": &"beam_up",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("dash_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_down_3")
+}],
+"loop": true,
+"name": &"dash_down",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("dash_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_left_3")
+}],
+"loop": true,
+"name": &"dash_left",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("dash_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_right_3")
+}],
+"loop": true,
+"name": &"dash_right",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("dash_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("dash_up_3")
+}],
+"loop": true,
+"name": &"dash_up",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,

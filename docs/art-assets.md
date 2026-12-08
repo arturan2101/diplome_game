@@ -943,3 +943,32 @@ The author gave the four final bosses attacks of their own instead of the Pharao
 | C | Tide wall: a segment of the rolling water wall, thin trailing water on the left, deep blue body, a foaming crest on the right edge that undulates, spray ahead of it | assets/art/fx/tide_wall.png | 16x16, 4, loop | seamless top to bottom (stack segments into a wall across the room); rolls right, the foam runs 4 px per frame; no outline so segments join | generated |
 | C | Tide wall warning: a dark wet streak on the floor with bubbles | assets/art/fx/tide_wall_warn.png | 16x16, 2, loop | seamless top to bottom, as tide_wall | generated |
 | N | Song ring: a thin ring of broken sound-wave arcs, a fainter inner ring, three outlined music notes on it, turning 30 degrees per frame | assets/art/fx/song_ring.png | 32x32, 4, loop | centre (16, 16), ring radius 10-11; the code scales it from 240 px down to the centre | generated |
+
+### Drowned King
+
+| Prio | What | File | Size / frames | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Flood cell: water that flooded the floor, deep blue with diagonal ripple bands running one step per frame, pale glints | assets/art/fx/flood_cell.png | 16x16, 4, loop | seamless in both directions (tiles into a field) | generated |
+| C | Flood cell warning: the floor darkens and gets wet (a quarter, then half of the cell), a few drops | assets/art/fx/flood_cell_warn.png | 16x16, 2 | seamless in both directions; frame 1 wetter | generated |
+
+### Flame Smith
+
+| Prio | What | File | Size / frames | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Running lava crack: a jagged split opens (0), red glows in it (1), it widens orange (2), a yellow-white core with sparks (3, hold) | assets/art/fx/lava_crack_run.png | 16x16, 4, once | seamless left-right (enters and leaves at row 8): a line of cells makes the crack run; rotate for vertical | generated |
+| C | Lava crack warning: a thin glowing slit, blinking | assets/art/fx/lava_crack_warn.png | 16x16, 2, loop | same path as lava_crack_run | generated |
+| C | Ingot mine: a red-hot ingot on the floor flaring dull red, orange, yellow, white-hot with sparks; then ingot_hit | assets/art/fx/ingot_mine.png | 16x16, 4, once | bar 8x4, bottom row 12, shadow row 13 | generated |
+| C | Forge spark: a spark from the anvil, white-gold head, flickering orange tail | assets/art/fx/forge_spark.png | 8x8, 4, loop | flies right, centre (4, 4) | generated |
+
+The hammer strike hits the floor, not the anvil; the anvil (level/anvil_hot.png) can stand next to him as the spark source.
+
+### Ifrit
+
+| Prio | What | File | Size / frames | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Dash: the body nudged into the move and a fire trail streaming behind (three thinning copies of the silhouette in gold, orange and red), built from the walk by the finisher | assets/art/enemies/ifrit_dash_<dir>.png (in ifrit_frames.tres) | 96x96, 4, loop (12 fps) | the trail is behind the move: left of the body when dashing right, above it when dashing down | generated |
+| C | Fire pillar: a column of fire with a white-gold heart, tongues splitting at the top, embers, a glowing base | assets/art/fx/fire_pillar.png | 16x32, 6, loop | base on row 30-31, centre x 8 | generated |
+| C | Fire pillar warning: a ring of fire on the floor, blinking | assets/art/fx/fire_pillar_warn.png | 16x16, 2, loop | centre (8, 8) | generated |
+| C | Fire trail: low tongues of fire on a glowing ember bed (trail or wall of fire) | assets/art/fx/fire_trail.png | 16x16, 4, loop | seamless left-right; flames stand on row 12, embers rows 13-14 | generated |
+| C | Fire trail warning: a smouldering line of embers, blinking | assets/art/fx/fire_trail_warn.png | 16x16, 2, loop | seamless left-right, row 13 | generated |
+| C | Inferno cell: burning floor, a bed of embers (shifting ordered pattern) with two small tongues | assets/art/fx/inferno_cell.png | 16x16, 4, loop | seamless in both directions | generated |

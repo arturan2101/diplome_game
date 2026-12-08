@@ -55,7 +55,7 @@ FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "de
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
        "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0,
        "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0,
-       "song": 10.0}
+       "song": 10.0, "dash": 12.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -316,6 +316,40 @@ def vanish(idle_strip):
     return _join(cells)
 
 
+DASH_BACK = {"down": (0, -1), "up": (0, 1), "right": (-1, 0), "left": (1, 0)}
+TRAIL = [(250, 216, 96), (224, 154, 32), (232, 90, 58), (168, 42, 48)]
+
+
+def dash(walk_strip, short):
+    """Ifrit dash, 4 frames loop, built from the walk: the body leans into the move (1 px
+    shift forward) and a fire trail streams behind it: three copies of the silhouette
+    shifted back by 5, 10 and 15 px in gold, orange and red, thinning out (ordered
+    checker), the pattern moving every frame. The shadow stays under the body."""
+    bx, by = DASH_BACK[short]
+    cells = []
+    for i, base in enumerate(_cells(walk_strip)[:4]):
+        px = base.load()
+        body = [(x, y) for y in range(fw.F) for x in range(fw.F) if px[x, y][3] and px[x, y][:3] != SHADOW]
+        out = fw.Image.new("RGBA", (fw.F, fw.F))
+        opx = out.load()
+        for x in range(fw.F):  # shadow first
+            for y in range(fw.F):
+                if px[x, y][3] and px[x, y][:3] == SHADOW:
+                    opx[x, y] = px[x, y]
+        for step, keep in ((3, 0.25), (2, 0.5), (1, 0.8)):
+            d = 5 * step
+            for x, y in body:
+                tx, ty = x + bx * d, y + by * d
+                if 0 <= tx < fw.F and 0 <= ty < fw.F and BAYER[(ty + i) % 4][(tx + i * 2) % 4] / 16 < keep:
+                    opx[tx, ty] = TRAIL[step] + (255,)
+        for x, y in body:  # the body itself, nudged forward 1 px
+            tx, ty = x - bx, y - by
+            if 0 <= tx < fw.F and 0 <= ty < fw.F:
+                opx[tx, ty] = px[x, y]
+        cells.append(out)
+    return _join(cells)
+
+
 # Extra work on finished strips: key -> function(strip) applied to every strip but death.
 POST = {"knight": ghost_feet}
 
@@ -346,6 +380,7 @@ def place(frames, short, hover=0):
 def main():
     args = dict(a.split("=", 1) for a in sys.argv[1:])
     fw.FPS = FPS
+    fw.LOOP = {"idle", "walk", "dash"}
     for key, zip_path in args.items():
         name, anims = BOSSES[key]
         frames = fw.load(zip_path)
@@ -361,6 +396,8 @@ def main():
                 if key in POST:
                     strip = POST[key](strip)
                 strip.save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                if key == "ifrit" and anim == "walk":
+                    dash(strip, short).save(os.path.join(fw.SRC, f"{name}_dash_{short}.png"))
                 if key == "knight" and anim == "idle":
                     v = vanish(strip)
                     v.save(os.path.join(fw.SRC, f"{name}_vanish_{short}.png"))

@@ -10,8 +10,11 @@ Abyss Siren (flooded):
   fx/whirlpool_warn.png   32x32 x 4, loop, centre (16, 16): ripples circling on the floor
   fx/whirlpool.png        32x32 x 4, loop, centre (16, 16): a spinning whirlpool, reach 14 x 11
 
-Run from the project root: python tools/art/make_final_bosses.py [siren|smith|king|ifrit]
-(no argument: all of them).
+Later parts (batches 19-21): the docstring of each make_* function and docs/art-assets.md
+list their files.
+
+Run from the project root: python tools/art/make_final_bosses.py [part ...] (parts: the keys
+of PARTS at the end; no argument: all of them).
 """
 import math
 import os
@@ -631,8 +634,352 @@ def make_knight():
     print("knight fx done")
 
 
+# ------------------------------------------------------------------ batch 21: own attacks
+
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def flood_cell(frame):
+    """Drowned King: water that has flooded the floor, 16x16, loop of 4, seamless in both
+    directions (tiles into a field): deep blue water, diagonal ripple bands in blue that
+    run one step per frame, a few pale glints."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            w = math.sin((x + y) / 16 * math.tau * 2 - frame * math.tau / 4)
+            w2 = math.sin((x - y) / 16 * math.tau + frame * math.tau / 4)
+            k = "j"
+            if w > 0.75:
+                k = "l"
+            if w > 0.95 and w2 > 0.3:
+                k = "L"
+            c.set(x, y, k)
+    for gx, gy in ((3, 4), (11, 9), (6, 13)):
+        if (gx + gy + frame) % 4 == 0:
+            c.set(gx, gy, "A")
+    return c.img
+
+
+def flood_cell_warn(frame):
+    """Where the floor will flood, 16x16, 2 frames: the floor darkens and gets wet, an ordered
+    checker of deep blue (a quarter on frame 0, half on frame 1) with a few drops;
+    seamless in both directions."""
+    c = Canvas(16, 16)
+    level = 4 if frame == 0 else 8
+    for y in range(16):
+        for x in range(16):
+            if BAYER4[y % 4][x % 4] < level:
+                c.set(x, y, "j")
+    for x, y in (((4, 5), (12, 11)) if frame == 0 else ((9, 3), (3, 12), (13, 7))):
+        c.set(x, y, "L")
+    return c.img
+
+
+def _crack_path():
+    """A jagged crack across the cell, seamless left-right (enters and leaves at row 8)."""
+    ys = [8, 8, 7, 7, 6, 7, 8, 9, 9, 10, 9, 8, 8, 7, 8, 8]
+    return list(enumerate(ys))
+
+
+def lava_crack_run(frame):
+    """Flame Smith: a running lava crack, 16x16, 4 frames once: a dark split opens (0), red
+    glows in it (1), it widens and turns orange (2), a yellow-white core runs along it with
+    sparks (3; hold it). Seamless left-right, so a line of cells makes the crack run."""
+    c = Canvas(16, 16)
+    for x, y in _crack_path():
+        if frame == 0:
+            c.set(x, y, "o")
+        elif frame == 1:
+            c.set(x, y, "R")
+            c.set(x, y + 1, "o")
+            c.set(x, y - 1, "r")
+        else:
+            c.set(x, y - 1, "R" if frame == 2 else "q")
+            c.set(x, y, "q" if frame == 2 else "Z")
+            c.set(x, y + 1, "R" if frame == 2 else "Y")
+            c.set(x, y + 2, "o")
+            c.set(x, y - 2, "o")
+    if frame == 3:
+        for x, y in ((3, 4), (9, 3), (13, 4)):
+            c.set(x, y, "Y")
+    return c.img
+
+
+def lava_crack_warn(frame):
+    """Where a lava crack will run, 16x16, 2 frames: a thin glowing slit, blinking."""
+    c = Canvas(16, 16)
+    for x, y in _crack_path():
+        if frame == 0 or x % 4 < 2:
+            c.set(x, y, "q" if frame == 0 else "R")
+    return c.img
+
+
+def ingot_mine(frame):
+    """Flame Smith: a red-hot ingot lying on the floor and flaring up before it bursts,
+    16x16, 4 frames once: dull red, orange, yellow, white-hot with sparks (then ingot_hit).
+    Bar 8x4 seen from above, bottom row 12, shadow row 13."""
+    c = Canvas(16, 16)
+    hot = [("r", "R", "R"), ("R", "q", "q"), ("q", "Y", "Z"), ("Y", "Z", "W")][frame]
+    for x in range(4, 12):
+        c.set(x, 13, "d")
+    for y in range(9, 13):
+        for x in range(4, 12):
+            k = hot[2] if (y == 9 or x == 4) else hot[0] if (y == 12 or x == 11) else hot[1]
+            c.set(x, y, k)
+    if frame >= 2:
+        rnd = random.Random(frame)
+        for _ in range(2 + frame):
+            c.set(rnd.randint(3, 12), rnd.randint(3, 7), rnd.choice("YZq"))
+    c.outline()
+    return c.img
+
+
+def forge_spark(frame):
+    """Flame Smith: a spark flying out of the anvil, 8x8, loop of 4, flies right: a white-gold
+    head and a flickering orange tail. Centre (4, 4)."""
+    c = Canvas(8, 8)
+    for x, y in ((5, 3), (6, 3), (5, 4), (6, 4)):
+        c.set(x, y, "W")
+    c.set(7, 3 + frame % 2, "Z")
+    tail = [(4, 3, "Z"), (3, 4, "Y"), (2, 3, "q"), (1, 4, "R")]
+    for i, (x, y, k) in enumerate(tail):
+        if (i + frame) % 4 != 3:
+            c.set(x, y + (frame % 2 if i > 1 else 0), k)
+    c.outline()
+    return c.img
+
+
+def _flames(c, x0, x1, base, height, frame, seed, keys=("Z", "Y", "q", "R"), seamless=False):
+    """Tongues of fire standing on row `base`, x0..x1 inclusive, about `height` tall; the
+    tongues flicker with the frame. keys: core to edge. seamless: the tongue heights repeat
+    every 16 px and the end columns get no red edge, so cells join left-right."""
+    for x in range(x0, x1 + 1):
+        if seamless:
+            ph = x / 16 * math.tau
+            h = height * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(3 * ph + seed + frame * math.pi / 2))
+                          * (0.6 + 0.4 * math.sin(2 * ph - frame * math.pi / 2) ** 2))
+        else:
+            h = height * (0.55 + 0.45 * math.sin(x * 1.7 + seed + frame * 1.9) ** 2)
+        for t in range(int(h) + 1):
+            y = base - t
+            f = t / max(h, 1)
+            edge = x in (x0, x1) and not seamless
+            k = keys[3] if (f > 0.85 or edge) else keys[2] if f > 0.6 else keys[1] if f > 0.3 else keys[0]
+            c.set(x, y, k)
+
+
+def fire_pillar(frame):
+    """Ifrit: a pillar of fire that crawls after the hero, 16x32, loop of 6, base on row 30:
+    a white-gold heart, orange and red tongues licking up and splitting at the top, embers
+    rising. Centre x 8."""
+    c = Canvas(16, 32)
+    rnd = random.Random(300 + frame)
+    for y in range(4, 31):
+        t = (30 - y) / 26  # 0 base .. 1 top
+        half = 5.5 - 2.5 * t + math.sin(y * 0.6 + frame * 1.05) * 1.0
+        for x in range(16):
+            d = abs(x + 0.5 - 8 - math.sin(y * 0.3 + frame) * 0.8)
+            if d <= half:
+                f = d / max(half, 0.1)
+                k = "W" if (f < 0.25 and t < 0.6) else "Z" if f < 0.5 else "Y" if f < 0.75 else "q"
+                if t > 0.8 and f > 0.6:
+                    k = "R"
+                c.set(x, y, k)
+    for _ in range(3):
+        c.set(rnd.randint(3, 12), rnd.randint(0, 6), rnd.choice("YqR"))
+    for x in range(3, 13):  # glowing base on the floor
+        c.set(x, 31, "R" if x in (3, 12) else "q")
+    c.outline()
+    return c.img
+
+
+def fire_pillar_warn(frame):
+    """Where a fire pillar will rise, 16x16, 2 frames: a glowing ring of fire on the floor,
+    blinking (solid on 0, broken on 1). Centre (8, 8)."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x + 0.5 - 8) / 6.5, (y + 0.5 - 8) / 5.0
+            d = math.hypot(dx, dy)
+            if abs(d - 1) < 0.18 and (frame == 0 or (x + y) % 3):
+                c.set(x, y, "q" if frame == 0 else "R")
+            elif abs(d - 1) < 0.3 and frame == 0:
+                c.set(x, y, "R")
+    c.set(8, 8, "Y")
+    return c.img
+
+
+def fire_trail(frame):
+    """Ifrit: fire burning on the floor in a line (trail or wall of fire), 16x16, loop of 4,
+    seamless left-right: low tongues standing on a glowing ember bed."""
+    c = Canvas(16, 16)
+    for x in range(16):
+        c.set(x, 13, "q" if (x + frame) % 3 else "Y")
+        c.set(x, 14, "R")
+    _flames(c, 0, 15, 12, 8, frame, 0.0, seamless=True)
+    return c.img
+
+
+def fire_trail_warn(frame):
+    """Where a fire trail will burn, 16x16, 2 frames: a smouldering line of embers on the
+    floor, blinking; seamless left-right."""
+    c = Canvas(16, 16)
+    for x in range(16):
+        if frame == 0 or x % 3:
+            c.set(x, 13, "R" if (x % 4) else "q")
+        if frame == 0 and x % 5 == 2:
+            c.set(x, 12, "q")
+    return c.img
+
+
+def inferno_cell(frame):
+    """Ifrit's inferno: burning floor, 16x16, loop of 4, seamless in both directions: a bed of
+    embers (dark red and orange, an ordered pattern that shifts every frame) with two small
+    tongues of fire."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            b = BAYER4[(y + frame) % 4][(x + frame * 2) % 4]
+            c.set(x, y, "r" if b < 10 else "R" if b < 14 else "q" if b < 15 else "Y")
+    for cx, cy in ((4, 6), (11, 13)):
+        h = 3 + (frame + cx) % 2
+        for t in range(h):
+            c.set(cx, cy - t, "Z" if t == 0 else "Y" if t < h - 1 else "q")
+            if t < h - 2:
+                c.set(cx + 1, cy - t, "Y")
+    return c.img
+
+
+def make_attacks():
+    strip([flood_cell(i) for i in range(4)]).save(f"{FX}/flood_cell.png")
+    strip([flood_cell_warn(i) for i in range(2)]).save(f"{FX}/flood_cell_warn.png")
+    strip([lava_crack_run(i) for i in range(4)]).save(f"{FX}/lava_crack_run.png")
+    strip([lava_crack_warn(i) for i in range(2)]).save(f"{FX}/lava_crack_warn.png")
+    strip([ingot_mine(i) for i in range(4)]).save(f"{FX}/ingot_mine.png")
+    strip([forge_spark(i) for i in range(4)]).save(f"{FX}/forge_spark.png")
+    strip([fire_pillar(i) for i in range(6)]).save(f"{FX}/fire_pillar.png")
+    strip([fire_pillar_warn(i) for i in range(2)]).save(f"{FX}/fire_pillar_warn.png")
+    strip([fire_trail(i) for i in range(4)]).save(f"{FX}/fire_trail.png")
+    strip([fire_trail_warn(i) for i in range(2)]).save(f"{FX}/fire_trail_warn.png")
+    strip([inferno_cell(i) for i in range(4)]).save(f"{FX}/inferno_cell.png")
+    print("king / smith / ifrit attack fx done")
+
+
+# ------------------------------------------------------------------ Mold Slime (batch 20)
+
+def _blob_mask(cx, cy, rx, ry, x, y, wob=0.0, phase=0.0):
+    a = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+    r = math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
+    return r <= 1 + wob * math.sin(5 * a + phase)
+
+
+def acid_puddle(frame):
+    """Mold Slime acid puddle on the floor, 32x32, 9 frames: 0-1 it splashes down and spreads
+    (once), 2-5 the acid bubbles (loop), 6-8 it dries up into a crust and vanishes (once).
+    Toxic yellow-green rim, green body, bubbles that pop. Centre (16, 16), reach 13 x 9."""
+    c = Canvas(32, 32)
+    scale = {0: 0.55, 1: 0.85}.get(frame, 1.0)
+    if frame >= 6:
+        scale = (0.9, 0.7, 0.45)[frame - 6]
+    rx, ry = 13 * scale, 9 * scale
+    for y in range(32):
+        for x in range(32):
+            if not _blob_mask(16, 16, rx, ry, x, y, 0.08, frame * 0.8):
+                continue
+            inner = _blob_mask(16, 16, rx - 2, ry - 1.5, x, y, 0.08, frame * 0.8)
+            if frame >= 6:
+                k = "G" if inner else "N"
+                if frame == 8 and (x + y) % 2:
+                    continue
+            else:
+                k = "G" if inner else "v"
+                if inner and (x * 3 + y * 5 + frame) % 11 == 0:
+                    k = "V"
+            c.set(x, y, k)
+    if 2 <= frame <= 5:  # bubbles
+        for i, (bx, by) in enumerate(((11, 14), (19, 17), (15, 19), (21, 13))):
+            st = (frame + i) % 4
+            if st == 1:
+                c.set(bx, by, "v")
+            elif st == 2:
+                for dx, dy in ((0, 0), (1, 0), (0, -1), (1, -1)):
+                    c.set(bx + dx, by + dy, "V")
+                c.set(bx, by - 1, "W")
+            elif st == 3:
+                c.set(bx - 1, by, "v")
+                c.set(bx + 2, by - 1, "v")
+    if frame == 0:  # splash drops
+        for dx, dy in ((-10, -3), (9, -4), (-6, 5), (8, 4)):
+            c.set(16 + dx, 16 + dy, "v")
+    c.outline(skip=("d", "N"))
+    return c.img
+
+
+def acid_glob(frame):
+    """Mold Slime spit: a glob of acid flying right, 16x16, loop of 4: a wobbling toxic
+    yellow-green blob with a white glint, drips trailing. Centre (8, 8)."""
+    c = Canvas(16, 16)
+    sq = (0.0, 0.15, 0.0, -0.15)[frame]
+    for y in range(16):
+        for x in range(16):
+            if _blob_mask(9, 8, 4.2 * (1 + sq), 3.6 * (1 - sq), x, y):
+                inner = _blob_mask(9.6, 7.4, 2.4, 2.0, x, y)
+                c.set(x, y, "v" if inner else "V")
+    c.set(10, 6, "W")
+    c.set(11, 6, "W")
+    for i, (x, y) in enumerate(((4, 9), (2, 8), (3, 10))):
+        if (i + frame) % 3:
+            c.set(x, y, "V" if i == 0 else "G")
+    c.outline()
+    return c.img
+
+
+def slime_ring(frame):
+    """Mold Slime landing wave, 64x64, 6 frames once (like spore_ring / tide_ring): a ring of
+    slime splashing outward, toxic yellow-green crest, green body, gaps opening as it
+    fades, blobs flung inside. Centre (32, 32), ring radius 6 ... 30."""
+    radius = (6, 12, 18, 23, 27, 30)[frame]
+    c = Canvas(64, 64)
+    rnd = random.Random(400)
+    blobs = [(rnd.uniform(0, math.tau), rnd.uniform(0.4, 0.85)) for _ in range(10)]
+    thick = 3.5 if frame < 4 else 2.5
+    for y in range(64):
+        for x in range(64):
+            dx, dy = x + 0.5 - 32, y + 0.5 - 32
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            wave = math.sin(ang * 7 + frame) * 0.9
+            if not (radius - thick + wave <= r <= radius + wave * 0.5):
+                continue
+            seg = int((ang + math.pi) / math.tau * 24)
+            gaps = 0 if frame < 3 else 1 if frame < 5 else 2
+            if gaps and seg % 4 < gaps:
+                continue
+            outer = radius + wave * 0.5 - r
+            k = "v" if outer < 1 else "V" if outer < 2 else "G"
+            if frame >= 4:
+                k = "V" if outer < 1 else "G"
+            c.set(x, y, k)
+    for ang, f in blobs:
+        if frame >= 5:
+            break
+        rr = radius * f
+        bx, by = 32 + math.cos(ang) * rr, 32 + math.sin(ang) * rr
+        c.set(bx, by, "V")
+        c.set(bx + 1, by, "G")
+    c.outline()
+    return c.img
+
+
+def make_slime_fx():
+    strip([acid_puddle(i) for i in range(9)]).save(f"{FX}/acid_puddle.png")
+    strip([acid_glob(i) for i in range(4)]).save(f"{FX}/acid_glob.png")
+    strip([slime_ring(i) for i in range(6)]).save(f"{FX}/slime_ring.png")
+    print("slime fx done")
+
+
 PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit,
-         "knight": make_knight, "siren_attacks": make_siren_attacks}
+         "knight": make_knight, "siren_attacks": make_siren_attacks, "attacks": make_attacks, "slime": make_slime_fx}
 
 
 def main():
