@@ -1018,3 +1018,17 @@ The hammer strike hits the floor, not the anvil; the anvil (level/anvil_hot.png)
 | C | Inferno cell: burning floor, a bed of embers (shifting ordered pattern) with two small tongues | assets/art/fx/inferno_cell.png | 16x16, 4, loop | seamless in both directions | generated |
 
 Integrated in stage 55, step 6: abyss_siren, drowned_king, flame_smith, ifrit (`actors/enemies/<id>.tres`, patterns in `actors/enemies/boss_patterns/`), whirlpool(_warn) in `boss_fx_frames.tres` (`boss_effects/whirlpool.tres`), tide_wall(_warn), song_ring, flood_cell(_warn), anchor, anchor_chain, anchor_hit, lava_crack_run / lava_crack_warn, ingot, ingot_mine, ingot_hit, forge_spark, level/anvil(_hot) (the Smith's home prop), fire_pillar(_warn), fire_trail(_warn), inferno_cell. Not used: water_beam*, fire_beam* (the beams were replaced by the bosses' own attacks).
+
+## Fire style v2 (the author's choice, 2026-12-08)
+
+The fire ruins were the ruins tiles recoloured (grey floor with sparse embers, grey wall tops), hardly different from the ruins. Redrawn by `tools/art/make_fire_v2.py` (`--apply` writes the chosen set; `<out dir>` writes every experiment of the five rounds). Same slot layout and file names, so `level/fire_theme.tres` needs no change.
+
+| Prio | What | File | Size | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Floor (slots 0-2): ash dunes, warm dark ash in the fungal earth browns #2e2622 / #3a3029 / #4a3e33 (all in the floor value range), soft wind ripples, smouldering embers; slot 1 a bigger ember, slot 2 a charred bone | assets/art/tiles/fire_tiles_atlas.png, slots 0-2 | 16x16 | seamless | generated (v2) |
+| C | Wall top (slots 4, 9) and cracked top (7): calm black-grey rock plates (#5d6072 / #767a8c, lighter than the floor) with pores and soft seams | slots 4, 7, 9 | 16x16 | repeats seamlessly, slot 9 = slot 4 | generated (v2) |
+| C | Wall front (3), lava variant (8), cracked (6): the grey top, a grey lip, a black rock face with frozen lava drips hanging from the lip (dark red, an orange core on the longest; slot 8 one drip still glowing) | slots 3, 6, 8 | 16x16 | contact shadow on row 15 | generated (v2) |
+| C | Cover (slot 5): a basalt column stump with a lava seam | slot 5 | 16x16 | | generated (v2) |
+| C | Backdrop: looking down into a chasm, near-black depth with drifting smoke, dim lava rivers far below, scattered embers | assets/art/tiles/fire_backdrop.png | 128x128 (was 64x64), seamless | mean brightness 16 (was 17) | generated (v2) |
+
+Unchanged: fire_hazards.png, fire_lava.png, fire_decals.png, fire_wall_details.png, fire_door_seal.png, the obstacles and the brazier. The floor plate of the fire style (ui/floor_plates.png) still shows the old grey floor.
