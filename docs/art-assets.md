@@ -1034,3 +1034,18 @@ The fire ruins were the ruins tiles recoloured (grey floor with sparse embers, g
 | N | Floor plate, row 2 (fire), v2: a grey rock rim like the wall tops, a black face, frozen lava drips at both ends, an ash band with embers along the bottom, ember diamonds | assets/art/ui/floor_plates.png, row 2 | 64x16 | the title area x 12-51, y 5-10 stays plain | generated (v2) |
 
 Unchanged: fire_hazards.png, fire_lava.png, fire_decals.png, fire_wall_details.png, fire_door_seal.png, the obstacles and the brazier.
+
+## Flooded style v2 (the author's choice, 2026-12-08)
+
+The flooded ruins were the ruins tiles with blue specks and moss. Redrawn by `tools/art/make_flooded_v2.py` (`--apply` writes the chosen set; `<out dir>` writes every experiment of the four rounds; it reuses the cell helpers of `make_fire_v2.py`). Same slot layout and file names, so `level/flooded_theme.tres` needs no change.
+
+| Prio | What | File | Size | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Floor (slots 0-2): quiet dark slate, two close dark tones, seams barely darker, one small glint; slot 1 a little puddle, slot 2 a hairline crack | assets/art/tiles/flooded_tiles_atlas.png, slots 0-2 | 16x16 | seamless | generated (v2) |
+| C | Wall top (slots 4, 9) and cracked top (7): smooth pale temple marble (#767a8c) with soft wandering veins | slots 4, 7, 9 | 16x16 | repeats seamlessly | generated (v2) |
+| C | Wall front (3), seeping variant (8), cracked (6): the marble top, a pale lip, a dark stone face with a carved teal wave frieze (rows 7-9) and the dark moss band of the old water line (row 11); slot 8 water seeping down from the frieze | slots 3, 6, 8 | 16x16 | contact shadow on row 15 | generated (v2) |
+| C | Cover (slot 5): a broken column drum with barnacles and moss | slot 5 | 16x16 | | generated (v2) |
+| C | Backdrop: a lightless deep with faint murk and, far below, the soft lights of small glowing jellyfish and drifting plankton | assets/art/tiles/flooded_backdrop.png | 128x128 (was 64x64), seamless | mean brightness 17.7 | generated (v2) |
+| N | Floor plate, row 1 (flooded), v2: a pale marble rim, a dark face, the teal wave frieze and the water line along the bottom, blue diamonds | assets/art/ui/floor_plates.png, row 1 | 64x16 | the title area x 12-51, y 5-10 stays plain | generated (v2) |
+
+Unchanged: flooded_hazards.png (deep water), flooded_shallow.png (shallow water, still tinted from the old floor), flooded_decals.png, flooded_wall_details.png, flooded_door_seal.png, the obstacles and the lamp.
