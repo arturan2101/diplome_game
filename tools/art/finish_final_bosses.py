@@ -25,6 +25,14 @@
                "-<group>" suffix) with the tail, the colours and the facing spelled out,
                and ORDER keeps only the good frames. HOVER lifts him above his shadow.
 
+Batch 20:
+  Ghost Knight 955c36f1-4752-487d-9349-82a7ab3d0a38 "ghost_knight_skeleton_v3" (same settings;
+               the author's choice: a skeleton knight whose bones show, made ghostly in
+               post): v3 idle, walk, charge (+ charge_north_v2), blades, hurt; skeleton-v3
+               roar_sk (power_up), summon_sk (raise_weapon), death_sk (fall_forward).
+               ghost_feet dissolves the feet into mist in every strip; vanish / appear
+               are built here from the idle (no PixelLab clip).
+
 PixelLab's v3 clips do not keep the frame numbers asked for in the prompt (the thrust of a
 beam comes on frame 5, 6 or 7 depending on the direction), so ORDER picks the source
 frames for each game frame: the attacks always come out as wind-up 1-3 (hold 3), strike 4,
@@ -43,7 +51,8 @@ from finish_biome_bosses import lift  # noqa: E402
 
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
-       "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0}
+       "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0,
+       "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -74,9 +83,14 @@ BOSSES = {
         "roar": {"south": "roar_v2-5b8d3a73", "east": "roar_v2-56cc3c30", "north": "roar_v2-4ec1e1bd", "west": "roar_v2"},
         "hurt": "hurt",
     }),
+    "knight": ("ghost_knight", {
+        "idle": "idle", "walk": "walk",
+        "charge": {"south": "charge", "east": "charge", "north": "charge_north_v2", "west": "charge"},
+        "blades": "blades", "summon": "summon_sk", "roar": "roar_sk", "hurt": "hurt",
+    }),
 }
 # Source animation of the death strip (south only).
-DEATH = {"smith": "death_sk", "king": "death_sk"}
+DEATH = {"smith": "death_sk", "king": "death_sk", "knight": "death_sk"}
 
 # (key, anim) -> {direction: [source frame for game frame 0, 1, ...]}; missing = as is.
 ORDER = {
@@ -133,6 +147,16 @@ ORDER = {
     # roar: curl 0-3, burst 4-7
     ("ifrit", "roar"): {"south": [0, 2, 3, 5, 6, 7, 7, 6], "east": [0, 2, 3, 5, 6, 7, 7, 6],
                         "north": [0, 2, 3, 4, 5, 6, 7, 7], "west": [0, 1, 2, 3, 5, 6, 6, 5]},
+    # charge: crouched with the sword drawn back 1-3, the lunge 4-6 (the code moves him)
+    ("knight", "charge"): {"east": [0, 3, 4, 5, 7, 7, 7, 0], "north": [0, 2, 3, 4, 6, 7, 7, 0],
+                           "west": [0, 2, 3, 5, 6, 7, 7, 0]},
+    # blades: sword cocked over the shoulder 1-3, the sweep on 4 (spawn the ghost_blade fan);
+    # the side clips turn to the viewer at the end, so those frames are left out
+    ("knight", "blades"): {"south": [0, 2, 3, 4, 6, 7, 7, 0], "east": [0, 1, 2, 4, 5, 5, 5, 0],
+                           "north": [0, 1, 2, 3, 5, 6, 7, 0], "west": [0, 1, 2, 2, 3, 4, 4, 0]},
+    # summon: the skeleton clips do not start at rest; raise 1, hold 2-4, lower 5
+    ("knight", "summon"): {"south": [0, 2, 3, 4, 5, 1], "east": [0, 1, 2, 2, 2, 1],
+                           "north": [0, 1, 2, 3, 4, 0], "west": [0, 2, 3, 4, 5, 1]},
 }
 
 # Floor-range colours lifted on the bodies (see finish_biome_bosses.py).
@@ -145,6 +169,10 @@ LIFT = {
     "king": {},
     "ifrit": {(76, 78, 95): (118, 122, 140), (63, 64, 80): (93, 96, 114), (52, 52, 66): (31, 30, 41),
               (42, 41, 53): (23, 22, 31)},
+    # ghostly: the dark and middle greys of the cape and the armour turn cold blue and teal,
+    # the light greys and the bones stay, so the skeleton keeps showing
+    "knight": {(93, 96, 114): (42, 168, 160), (76, 78, 95): (58, 122, 192), (63, 64, 80): (58, 122, 192),
+               (52, 52, 66): (30, 63, 106), (42, 41, 53): (30, 63, 106)},
 }
 
 
@@ -152,6 +180,140 @@ LIFT = {
 # while the shadow stays on rows 91-93 under (48, 92). The death strip is not lifted
 # (the body falls to the floor).
 HOVER = {"ifrit": 6}
+
+
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+SHADOW = (15, 14, 20)
+MIST = [(42, 168, 160), (122, 192, 240), (154, 240, 224)]
+
+
+def _cells(strip):
+    return [strip.crop((i * fw.F, 0, (i + 1) * fw.F, fw.F)) for i in range(strip.width // fw.F)]
+
+
+def _join(cells):
+    out = fw.Image.new("RGBA", (fw.F * len(cells), fw.F))
+    for i, c in enumerate(cells):
+        out.paste(c, (i * fw.F, 0))
+    return out
+
+
+def ghost_feet(strip, rows=10):
+    """Ghost Knight: the lowest `rows` rows of the body dissolve into mist, an ordered
+    checker that thins out downwards, the kept pixels turned pale cyan. The shadow stays."""
+    cells = []
+    for cell in _cells(strip):
+        px = cell.load()
+        body = [y for y in range(fw.F) for x in range(fw.F) if px[x, y][3] and px[x, y][:3] != SHADOW]
+        bottom = max(body) if body else 0
+        for y in range(bottom - rows + 1, bottom + 1):
+            d = (y - (bottom - rows + 1)) / rows  # 0 .. 1 downwards
+            for x in range(fw.F):
+                p = px[x, y]
+                if not p[3] or p[:3] == SHADOW:
+                    continue
+                if BAYER[y % 4][x % 4] / 16 < d * 0.9:
+                    px[x, y] = (0, 0, 0, 0)
+                elif d > 0.3 and p[:3] != (8, 7, 11):
+                    px[x, y] = MIST[(x + y) % 3] + (255,)
+        brighten_head(cell)
+        aura(cell, len(cells))
+        cells.append(cell)
+    return _join(cells)
+
+
+HEAD_ROWS = 13
+HEAD_MAP = {(42, 168, 160): (118, 122, 140), (118, 122, 140): (154, 162, 173), (154, 162, 173): (216, 212, 196)}
+
+
+def brighten_head(cell):
+    """The ghost tint makes the skull under the helm hard to see: in the top HEAD_ROWS rows of
+    the body the teal goes back to grey and the light greys step up one shade (steel to
+    bone), so the face reads."""
+    px = cell.load()
+    rows = [y for y in range(fw.F) for x in range(fw.F) if px[x, y][3] and px[x, y][:3] != SHADOW]
+    if not rows:
+        return
+    top = min(rows)
+    for y in range(top, min(top + HEAD_ROWS, fw.F)):
+        for x in range(fw.F):
+            p = px[x, y]
+            if p[3] and p[:3] in HEAD_MAP:
+                px[x, y] = HEAD_MAP[p[:3]] + (255,)
+
+
+def aura(cell, frame):
+    """A wide soft ghost aura round the silhouette: three rings outside the outline that
+    thin out (solid teal, a half checker of teal, a sparse pale-cyan scatter whose pattern
+    shifts every frame), plus wisps of mist rising off the top of the body. The shadow
+    rows are left alone."""
+    px = cell.load()
+
+    def ring(filled):
+        out = []
+        for y in range(fw.F):
+            for x in range(fw.F):
+                if px[x, y][3]:
+                    continue
+                if any(0 <= x + dx < fw.F and 0 <= y + dy < fw.F and (x + dx, y + dy) in filled
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    out.append((x, y))
+        return out
+    body = {(x, y) for y in range(fw.F) for x in range(fw.F) if px[x, y][3] and px[x, y][:3] != SHADOW}
+    r1 = ring(body)
+    r2 = ring(body | set(r1))
+    r3 = ring(body | set(r1) | set(r2))
+    for x, y in r1:
+        px[x, y] = MIST[0] + (255,)
+    for x, y in r2:
+        if (x + y + frame) % 2 == 0:
+            px[x, y] = MIST[0] + (255,)
+    for x, y in r3:
+        if BAYER[(y + frame) % 4][x % 4] < 4:
+            px[x, y] = MIST[1] + (255,)
+    # wisps rising from the top: short broken streaks above the highest body pixel of a few
+    # columns, drifting up 1 px per frame
+    tops = {}
+    for x, y in body:
+        tops[x] = min(y, tops.get(x, fw.F))
+    for x in sorted(tops):
+        if (x * 7 + 3) % 9 != 0:
+            continue
+        y0 = tops[x] - 4 - frame % 3
+        for k, y in enumerate(range(y0 - 4, y0)):
+            if 0 <= y < fw.F and not px[x, y][3] and k % 2 == 0:
+                px[x, y] = (MIST[1] if k < 2 else MIST[0]) + (255,)
+
+
+def vanish(idle_strip):
+    """Ghost Knight vanish, 6 frames: 0 as the idle, 1-3 dissolving (an ordered checker eats
+    25 / 55 / 85 % of the body, what is left fades to pale cyan mist; the shadow goes on 3),
+    4-5 fully invisible. Appear = the same strip backwards."""
+    base = _cells(idle_strip)[0]
+    cells = [base.copy()]
+    for step, gone in ((1, 0.25), (2, 0.55), (3, 0.85)):
+        c = base.copy()
+        px = c.load()
+        for y in range(fw.F):
+            for x in range(fw.F):
+                p = px[x, y]
+                if not p[3]:
+                    continue
+                if p[:3] == SHADOW:
+                    if step == 3:
+                        px[x, y] = (0, 0, 0, 0)
+                    continue
+                if BAYER[y % 4][x % 4] / 16 < gone:
+                    px[x, y] = (0, 0, 0, 0)
+                elif step >= 2 or (step == 1 and p[:3] in {(8, 7, 11), (23, 22, 31)}):
+                    px[x, y] = MIST[(x * 3 + y) % 3] + (255,)
+        cells.append(c)
+    cells += [fw.Image.new("RGBA", (fw.F, fw.F)), fw.Image.new("RGBA", (fw.F, fw.F))]
+    return _join(cells)
+
+
+# Extra work on finished strips: key -> function(strip) applied to every strip but death.
+POST = {"knight": ghost_feet}
 
 
 def pick(frames, order):
@@ -191,7 +353,14 @@ def main():
                     print("missing", name, anim, direction)
                     continue
                 f = pick(f, ORDER.get((key, anim), {}).get(direction))
-                lift(place(f, short, HOVER.get(key, 0)), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                strip = lift(place(f, short, HOVER.get(key, 0)), LIFT[key])
+                if key in POST:
+                    strip = POST[key](strip)
+                strip.save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                if key == "knight" and anim == "idle":
+                    v = vanish(strip)
+                    v.save(os.path.join(fw.SRC, f"{name}_vanish_{short}.png"))
+                    _join(_cells(v)[::-1]).save(os.path.join(fw.SRC, f"{name}_appear_{short}.png"))
         death = frames.get((DEATH.get(key, "death"), "south"))
         if death:
             death = pick(death, ORDER.get((key, "death"), {}).get("south"))

@@ -903,3 +903,30 @@ A lean fire spirit in chains (the author's choice after five concepts): a slim b
 | N | Fire beam hit: a ragged ball of flame with a white-gold heart, tongues licking out and up, embers | assets/art/fx/fire_beam_hit.png | 16x16, 4, loop | centre (8, 8) | generated |
 
 Reused: meteor, meteor_shadow, meteor_impact. Effects drawn by `tools/art/make_final_bosses.py`.
+
+## Batch 20 (second set of bosses)
+
+Same format as batch 19 (96x96, feet (48, 92), shadow rows 91-93, `<id>_<anim>_<dir>.png`, `<id>_death.png`, `<id>_frames.tres`; attacks wind-up 1-3 hold 3, strike 4, 5-7 back). Finisher `tools/art/finish_final_bosses.py`, effects `tools/art/make_final_bosses.py`.
+
+### 1. Ghost Knight (id ghost_knight, ruins, second loop final boss)
+
+The ghost of a skeleton knight (the author's choice after six concepts): the bones show (skull with glowing eyes under an open dented helm, ribs, spine, limb bones), only a few armour pieces (helm, pauldron, bracers, belt), a tattered cape, a long greatsword with a pale glowing blade. Made ghostly in the finisher, not by PixelLab: the dark and middle greys of the cape and armour turn cold blue and teal, the light greys and bones stay (the head's top 13 rows are lifted a shade so the skull reads), the feet dissolve into mist (an ordered checker over the lowest 10 rows), and a wide soft aura surrounds him: a solid teal ring outside the outline, a half checker ring, a sparse pale-cyan scatter that shifts every frame and short wisps rising off the top. Sprites are opaque (no partial alpha); drawing him at ~70 % opacity in the game would make him truly see-through.
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: slow sway, the cape drifts | assets/art/enemies/ghost_knight_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: slow gliding steps | ghost_knight_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Charge: crouched, sword drawn back beside the hip, then a lunge with the sword ahead and the cape streaming | ghost_knight_charge_<dir>.png | 96x96, 8 (10 fps) | coiled 1-3 (hold 3), **lunge 4-6** (the code moves him; spawn ghost_charge_trail behind), 7 back | generated |
+| C | Blades: sword cocked over the shoulder, swept in a wide arc | ghost_knight_blades_<dir>.png | 96x96, 8 (10 fps) | sword cocked 1-3 (hold 3), **sweep 4** (spawn the ghost_blade fan), 5-6 follow-through, 7 back | generated |
+| C | Vanish: dissolves into mist (built from idle frame 0) | ghost_knight_vanish_<dir>.png | 96x96, 6 (10 fps) | 0 as idle, 1-3 dissolving (25 / 55 / 85 %, what is left turns to pale mist; the shadow goes on 3), **4-5 invisible** | generated |
+| C | Appear: vanish played backwards (like the Pharaoh's sink / emerge) | ghost_knight_appear_<dir>.png | 96x96, 6 (10 fps) | 0-1 invisible, 2-4 forming, 5 whole | generated |
+| C | Summon: sword raised to the sky (calls the ghosts) | ghost_knight_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |
+| C | Roar (phase 2): crouches, bursts up with arms wide | ghost_knight_roar_<dir>.png | 96x96, 8 (10 fps) | crouch 0-3, burst 4-6, 7 back | generated |
+| C | Hurt: the skull jerks back | ghost_knight_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: falls forward, the bones collapse (no aura) | ghost_knight_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Knight | ghost_knight_frames.tres | - | idle/walk loop | generated |
+| C | Ghost blade: a spectral blade flying right, white edge, pale cyan body, mist trail | assets/art/fx/ghost_blade.png | 16x16, 4, loop | flies right, centre (8, 8) | generated |
+| C | Ghost blade hit: white-cyan flash, shards flying out, fading wisps | assets/art/fx/ghost_blade_hit.png | 16x16, 4, once | centre (8, 8) | generated |
+| C | Charge trail: a streak of pale cyan mist with a bright core, fraying and fading | assets/art/fx/ghost_charge_trail.png | 32x16, 4, once | head on the right, rotate for the direction; centre (16, 8) | generated |
+
+Reused: ghost (the escort).

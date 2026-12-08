@@ -454,7 +454,98 @@ def make_ifrit():
     print("ifrit fx done")
 
 
-PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit}
+# ------------------------------------------------------------------ Ghost Knight (batch 20)
+
+def ghost_blade(frame):
+    """A spectral sword blade flying right, loop of 4: a white edge, pale cyan body, a dark
+    blue fuller line, a short crossguard stub at the back, and a mist trail behind that
+    flickers. Centre (8, 8)."""
+    c = Canvas(16, 16)
+    rnd = random.Random(70 + frame)
+    for i in range(5):  # mist trail (left)
+        x = 1 + i + rnd.randint(0, 1)
+        c.set(x, 8 + rnd.randint(-1, 1), "a" if i < 3 else "A")
+    for x in range(5, 15):
+        tip = x >= 13
+        c.set(x, 7, "W")
+        if not tip or x == 13:
+            c.set(x, 8, "A" if x % 3 else "L")
+            c.set(x, 9, "a")
+    c.set(15, 8, "W")
+    c.set(14, 8, "W")
+    for y in (5, 6, 10, 11):  # crossguard stub
+        c.set(5, y, "L")
+    c.set(4, 8, "L")
+    if frame % 2:
+        c.set(10, 6, "W")
+    c.outline()
+    return c.img
+
+
+def ghost_blade_hit(frame):
+    """The blade shattering into ghost light, 4 frames once: a white-cyan flash, shards
+    flying out, then fading wisps. Centre (8, 8)."""
+    c = Canvas(16, 16)
+    rnd = random.Random(80)
+    shards = [(rnd.uniform(0, math.tau), rnd.uniform(0.7, 1.0)) for _ in range(7)]
+    if frame < 2:
+        r0 = (3.0, 2.0)[frame]
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+                if d <= r0:
+                    c.set(x, y, "W" if d < r0 - 1 else "A")
+    reach = (3, 5, 6.5, 7.5)[frame]
+    for a, s in shards:
+        r = reach * s
+        k = ("W", "A", "L", "a")[frame]
+        c.set(8 + math.cos(a) * r, 8 + math.sin(a) * r, k)
+        if frame in (1, 2):
+            c.set(8 + math.cos(a) * (r - 1), 8 + math.sin(a) * (r - 1), "a" if frame == 2 else "L")
+    return c.img
+
+
+def ghost_charge_trail(frame):
+    """What the knight leaves behind while charging, 32x16, 4 frames once: a streak of pale
+    cyan mist with a bright core, fraying into wisps and fading. Drawn for a charge to the
+    right (the streak's head on the right); rotate for the direction. Centre (16, 8)."""
+    c = Canvas(32, 16)
+    rnd = random.Random(90)
+    width = (5, 4, 3, 2)[frame]
+    for x in range(32):
+        t = x / 31  # 0 tail .. 1 head
+        if frame >= 2 and rnd.random() < 0.25 * frame:
+            continue
+        half = width * (0.35 + 0.65 * t) / 2
+        wob = math.sin(x * 0.7 + frame) * 0.8
+        for y in range(16):
+            d = abs(y + 0.5 - 8 - wob)
+            if d <= half:
+                core = d < half * 0.4
+                if frame == 0:
+                    k = "W" if core else "A"
+                elif frame == 1:
+                    k = "A" if core else "L"
+                elif frame == 2:
+                    k = "L" if core else "a"
+                else:
+                    k = "a"
+                c.set(x, y, k)
+    for _ in range(6 - frame):  # wisps
+        x = rnd.randint(0, 31)
+        c.set(x, 8 + rnd.choice((-1, 1)) * (width / 2 + 1 + rnd.randint(0, 1)), "A" if frame < 2 else "a")
+    return c.img
+
+
+def make_knight():
+    strip([ghost_blade(i) for i in range(4)]).save(f"{FX}/ghost_blade.png")
+    strip([ghost_blade_hit(i) for i in range(4)]).save(f"{FX}/ghost_blade_hit.png")
+    strip([ghost_charge_trail(i) for i in range(4)]).save(f"{FX}/ghost_charge_trail.png")
+    print("knight fx done")
+
+
+PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit,
+         "knight": make_knight}
 
 
 def main():
