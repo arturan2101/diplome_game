@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=214 format=3]
+[gd_resource type="SpriteFrames" load_steps=250 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_beam_down.png" id="beam_down"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_beam_left.png" id="beam_left"]
@@ -17,6 +17,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_roar_left.png" id="roar_left"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_roar_right.png" id="roar_right"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_roar_up.png" id="roar_up"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_song_down.png" id="song_down"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_song_left.png" id="song_left"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_song_right.png" id="song_right"]
+[ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_song_up.png" id="song_up"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_summon_down.png" id="summon_down"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_summon_left.png" id="summon_left"]
 [ext_resource type="Texture2D" path="res://assets/art/enemies/abyss_siren_summon_right.png" id="summon_right"]
@@ -444,6 +448,134 @@ region = Rect2(576, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="roar_up_7"]
 atlas = ExtResource("roar_up")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_0"]
+atlas = ExtResource("song_down")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_1"]
+atlas = ExtResource("song_down")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_2"]
+atlas = ExtResource("song_down")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_3"]
+atlas = ExtResource("song_down")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_4"]
+atlas = ExtResource("song_down")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_5"]
+atlas = ExtResource("song_down")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_6"]
+atlas = ExtResource("song_down")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_down_7"]
+atlas = ExtResource("song_down")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_0"]
+atlas = ExtResource("song_left")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_1"]
+atlas = ExtResource("song_left")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_2"]
+atlas = ExtResource("song_left")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_3"]
+atlas = ExtResource("song_left")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_4"]
+atlas = ExtResource("song_left")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_5"]
+atlas = ExtResource("song_left")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_6"]
+atlas = ExtResource("song_left")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_left_7"]
+atlas = ExtResource("song_left")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_0"]
+atlas = ExtResource("song_right")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_1"]
+atlas = ExtResource("song_right")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_2"]
+atlas = ExtResource("song_right")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_3"]
+atlas = ExtResource("song_right")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_4"]
+atlas = ExtResource("song_right")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_5"]
+atlas = ExtResource("song_right")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_6"]
+atlas = ExtResource("song_right")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_right_7"]
+atlas = ExtResource("song_right")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_0"]
+atlas = ExtResource("song_up")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_1"]
+atlas = ExtResource("song_up")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_2"]
+atlas = ExtResource("song_up")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_3"]
+atlas = ExtResource("song_up")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_4"]
+atlas = ExtResource("song_up")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_5"]
+atlas = ExtResource("song_up")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_6"]
+atlas = ExtResource("song_up")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="song_up_7"]
+atlas = ExtResource("song_up")
 region = Rect2(672, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="summon_down_0"]
@@ -1163,6 +1295,122 @@ animations = [{
 }],
 "loop": false,
 "name": &"roar_up",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("song_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_down_7")
+}],
+"loop": false,
+"name": &"song_down",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("song_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_left_7")
+}],
+"loop": false,
+"name": &"song_left",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("song_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_right_7")
+}],
+"loop": false,
+"name": &"song_right",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("song_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("song_up_7")
+}],
+"loop": false,
+"name": &"song_up",
 "speed": 10.0
 }, {
 "frames": [{

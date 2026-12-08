@@ -930,3 +930,16 @@ The ghost of a skeleton knight (the author's choice after six concepts): the bon
 | C | Charge trail: a streak of pale cyan mist with a bright core, fraying and fading | assets/art/fx/ghost_charge_trail.png | 32x16, 4, once | head on the right, rotate for the direction; centre (16, 8) | generated |
 
 Reused: ghost (the escort).
+
+## Batch 21 (the final bosses' own attacks)
+
+The author gave the four final bosses attacks of their own instead of the Pharaoh's and the Mother's patterns. Effects drawn by `tools/art/make_final_bosses.py` (part names in its `PARTS`), new boss strips by `tools/art/finish_final_bosses.py`.
+
+### Abyss Siren
+
+| Prio | What | File | Size / frames | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Song: a hand drawn to the chest and the head bowed, then the hood flares white and the arms spread, singing | assets/art/enemies/abyss_siren_song_<dir>.png (in abyss_siren_frames.tres) | 96x96, 8 (10 fps) | gathering 1-3 (hold 3), **song starts 4** (the hood flash, down view), 5-7 held, singing | generated |
+| C | Tide wall: a segment of the rolling water wall, thin trailing water on the left, deep blue body, a foaming crest on the right edge that undulates, spray ahead of it | assets/art/fx/tide_wall.png | 16x16, 4, loop | seamless top to bottom (stack segments into a wall across the room); rolls right, the foam runs 4 px per frame; no outline so segments join | generated |
+| C | Tide wall warning: a dark wet streak on the floor with bubbles | assets/art/fx/tide_wall_warn.png | 16x16, 2, loop | seamless top to bottom, as tide_wall | generated |
+| N | Song ring: a thin ring of broken sound-wave arcs, a fainter inner ring, three outlined music notes on it, turning 30 degrees per frame | assets/art/fx/song_ring.png | 32x32, 4, loop | centre (16, 16), ring radius 10-11; the code scales it from 240 px down to the centre | generated |

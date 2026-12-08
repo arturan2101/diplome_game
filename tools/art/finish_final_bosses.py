@@ -4,7 +4,9 @@
 
   Abyss Siren  0e782f94-c056-442c-9015-091a6a6ebcf8 "abyss_siren_v3" (v3, 96 px, high
                top-down). v3 custom animations, 4 directions (death: south):
-               idle 4, walk 6, beam 8, whirlpool 8, summon 6, roar 8, hurt 4, death 8
+               idle 4, walk 6, beam 8, whirlpool 8, summon 6, roar 8, hurt 4, death 8,
+               song 8 (added for the code's own attacks: hand to the chest 1-3, the hood
+               flares and the arms spread on 4, held 5-7)
   Flame Smith d9f37af9-cf48-4038-a312-6188045dcdd4 "flame_smith_v3" (same settings): v3
                idle, walk, hammer, throw, rings; skeleton-v3 moves for summon_sk
                (raise_weapon), roar_sk (power_up), hurt_sk (hit, down and up views only:
@@ -52,7 +54,8 @@ from finish_biome_bosses import lift  # noqa: E402
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
        "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0,
-       "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0}
+       "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0,
+       "song": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -60,6 +63,7 @@ BOSSES = {
         "idle": "idle", "walk": "walk",
         "beam": {"south": "beam_south_v2", "east": "beam", "north": "beam", "west": "beam"},
         "whirlpool": "whirlpool", "summon": "summon", "roar": "roar", "hurt": "hurt",
+        "song": "song",
     }),
     "smith": ("flame_smith", {
         "idle": "idle", "walk": "walk", "hammer": "hammer",

@@ -140,6 +140,93 @@ def whirlpool_warn(frame):
     return c.img
 
 
+def tide_wall(frame):
+    """A segment of the rolling tide wall, 16x16, loop of 4, seamless top to bottom (the
+    wall is a column of these across the room and rolls right). Thin trailing water on the
+    left, deep blue body, lighter water, a foaming crest on the right edge that undulates;
+    the foam pattern runs down 4 px per frame. No outline (segments join)."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        ph = (y + frame * 4) % 16
+        edge = 13 + round(math.sin(ph / 16 * math.tau) * 1.2)
+        tail = 1 + round(math.sin((ph + 5) / 16 * math.tau * 2) * 1)
+        for x in range(tail, edge + 1):
+            if x <= tail + 1:
+                k = "j" if (x + ph) % 2 else "l"
+            elif x < edge - 5:
+                k = "l" if (x + ph) % 5 else "L"
+            elif x < edge - 2:
+                k = "L"
+            elif x < edge:
+                k = "A"
+            else:
+                k = "W"
+            c.set(x, y, k)
+        if ph in (2, 9):  # spray thrown ahead of the crest
+            c.set(edge + 2, y, "A")
+        if ph in (5, 12):
+            c.set(edge - 3, y, "W")  # foam streak riding the face
+    return c.img
+
+
+def tide_wall_warn(frame):
+    """Where the tide wall will rise, 16x16, 2 frames: a dark wet streak along the floor
+    (ordered half-checker of deep blue), bubbles that pop and move; seamless top to bottom."""
+    c = Canvas(16, 16)
+    bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    for y in range(16):
+        for x in range(3, 13):
+            if bayer[y % 4][x % 4] < (9 if 5 <= x <= 10 else 5):
+                c.set(x, y, "l" if 6 <= x <= 9 and bayer[y % 4][x % 4] < 3 else "j")
+    bubbles = ((5, 2), (9, 6), (7, 11), (10, 14)) if frame == 0 else ((6, 4), (8, 9), (5, 13), (10, 1))
+    for x, y in bubbles:
+        c.set(x, y, "A")
+        c.set(x + 1, y, "L")
+    return c.img
+
+
+def song_ring(frame):
+    """The Siren's song, 32x32, loop of 4: a thin ring of sound-wave arcs (broken pale cyan
+    strokes, a fainter teal ring inside) with three outlined music notes just outside it;
+    arcs and notes turn 30 degrees per frame and the ring breathes. The code scales it
+    from 240 px down to the centre. Centre (16, 16)."""
+    c = Canvas(32, 32)
+    spin = frame * math.tau / 12
+    r0 = (10.0, 10.5, 11.0, 10.5)[frame]
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x + 0.5 - 16, y + 0.5 - 16
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx) - spin
+            if abs(d - r0) < 0.7 and math.cos(6 * a) > -0.1:
+                c.set(x, y, "A" if math.cos(6 * a) > 0.6 else "L")
+            elif abs(d - (r0 - 3)) < 0.55 and math.cos(6 * a + 1.5) > 0.5:
+                c.set(x, y, "a")
+    notes = Canvas(32, 32)
+
+    def note(cx, cy):
+        cx, cy = int(round(cx)), int(round(cy))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):  # head
+            notes.set(cx + dx, cy + dy, "W")
+        for t in range(1, 5):  # stem
+            notes.set(cx + 1, cy - t, "W")
+        notes.set(cx + 2, cy - 4, "A")  # flag
+        notes.set(cx + 3, cy - 3, "A")
+    for i in range(3):
+        a = spin + i * math.tau / 3 + 0.5
+        note(16 + math.cos(a) * r0 - 1, 16 + math.sin(a) * r0 + 1)
+    notes.outline()
+    c.img.alpha_composite(notes.img)
+    return c.img
+
+
+def make_siren_attacks():
+    strip([tide_wall(i) for i in range(4)]).save(f"{FX}/tide_wall.png")
+    strip([tide_wall_warn(i) for i in range(2)]).save(f"{FX}/tide_wall_warn.png")
+    strip([song_ring(i) for i in range(4)]).save(f"{FX}/song_ring.png")
+    print("siren attack fx done")
+
+
 def make_siren():
     strip([water_beam(i) for i in range(4)]).save(f"{FX}/water_beam.png")
     strip([water_beam_warn(i) for i in range(2)]).save(f"{FX}/water_beam_warn.png")
@@ -545,7 +632,7 @@ def make_knight():
 
 
 PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit,
-         "knight": make_knight}
+         "knight": make_knight, "siren_attacks": make_siren_attacks}
 
 
 def main():
