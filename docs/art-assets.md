@@ -890,7 +890,7 @@ A lean fire spirit in chains (the author's choice after five concepts): a slim b
 | --- | --- | --- | --- | --- | --- |
 | C | Idle: hovers, the flames and chains flicker | assets/art/enemies/ifrit_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
 | C | Walk: glides, the tail streaming behind | ifrit_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
-| C | Beam: hands drawn to the chest, palms thrust forward | ifrit_beam_<dir>.png | 96x96, 8 (10 fps) | hands at the chest 1-3 (hold 3), **thrust 4-6** (spawn fire_beam from the palms), 7 back | generated |
+| C | Beam: hands drawn to the chest (down view: the body glows white-hot on the held frame), a white flash bursts from the palms, palms thrust forward | ifrit_beam_<dir>.png | 96x96, 8 (10 fps) | hands at the chest 1-3 (hold 3), **flash and thrust 4-6** (spawn fire_beam from the palms on 4; the flash is in the sprite on 4 in the down, up and right views, kept at the author's request), 7 back | generated |
 | C | Meteor: both arms raised, fire growing over the hands, flung up (like molten_warden_meteor) | ifrit_meteor_<dir>.png | 96x96, 8 (10 fps) | arms up, fire grows 1-3 (hold 3), **throw 4** (fire leaves upward; spawn meteor_shadow / meteor), 5-6 arms up empty, 7 back | generated |
 | C | Wheel: curls up with arms crossed, flings the arms wide | ifrit_wheel_<dir>.png | 96x96, 8 (10 fps) | curled 1-3 (hold 3), **arms flung wide 4** (spawn the rotating fire_beam spokes), 5-6 held, 7 back | generated |
 | C | Summon: one clawed hand raised to the sky | ifrit_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |

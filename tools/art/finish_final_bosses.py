@@ -115,10 +115,11 @@ ORDER = {
     # summon: the side clips start with the arms forward, so they start on the rest pose
     ("king", "summon"): {"south": [0, 1, 2, 3, 3, 4], "east": [5, 1, 2, 3, 3, 4], "west": [5, 1, 2, 3, 3, 4]},
     ("king", "hurt"): {d: [1, 2, 2, 3] for d in ("south", "east", "north", "west")},
-    # beam: hands drawn to the chest 1-3, palms thrust forward on 4 (spawn fire_beam);
-    # the white flashes of some frames are left out
-    ("ifrit", "beam"): {"south": [0, 2, 3, 4, 7, 7, 7, 0], "east": [0, 2, 3, 5, 7, 7, 7, 0],
-                        "north": [0, 1, 2, 4, 7, 7, 7, 0], "west": [0, 1, 3, 4, 5, 6, 7, 0]},
+    # beam: hands drawn to the chest 1-3, the body glowing white-hot on the held frame 3
+    # (down), a white flash bursting from the palms on 4 (spawn fire_beam), 5-6 the
+    # palms thrust forward; the author asked to keep these flashes
+    ("ifrit", "beam"): {"south": [0, 2, 4, 5, 6, 7, 7, 0], "east": [0, 2, 3, 5, 6, 7, 7, 0],
+                        "north": [0, 2, 3, 5, 6, 7, 7, 0], "west": [0, 1, 3, 4, 5, 6, 7, 0]},
     # meteor: fire grows over the raised hands 1-3, thrown up on 4 (spawn meteor)
     ("ifrit", "meteor"): {"south": [0, 1, 2, 4, 5, 6, 7, 0], "east": [0, 2, 4, 5, 6, 6, 3, 0],
                           "north": [0, 1, 2, 4, 5, 6, 7, 0], "west": [0, 2, 3, 4, 5, 6, 7, 0]},
