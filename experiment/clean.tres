@@ -30,3 +30,4 @@ rarity_enabled = false
 falling_stones = false
 boss_rewards = false
 earned_spell_power = false
+intermediate_bosses = false

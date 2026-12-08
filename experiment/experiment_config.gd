@@ -107,6 +107,10 @@ extends Resource
 ## grow with depth by themselves (Game.spell_depth_share); only the camp's "Elemental
 ## might" and the boss rewards make them stronger. Off in the clean series and the playtest.
 @export var earned_spell_power: bool = true
+## Stage 55, steps 4-5: the bosses by director/boss_roster.tres, an intermediate boss on
+## a floor style's first depth and a final one from a pool of two on its last (needs
+## floor_styles and elemental_bosses). Off in the clean series and the playtest.
+@export var intermediate_bosses: bool = true
 
 
 ## The switches as plain data for the log.
@@ -120,4 +124,5 @@ func to_dictionary() -> Dictionary:
 			"breakable_cover": breakable_cover, "extra_floor_styles": extra_floor_styles,
 			"boss_escort_on_seal": boss_escort_on_seal, "denser_sections": denser_sections,
 			"falling_stones": falling_stones, "boss_rewards": boss_rewards,
-			"earned_spell_power": earned_spell_power}
+			"earned_spell_power": earned_spell_power,
+			"intermediate_bosses": intermediate_bosses}

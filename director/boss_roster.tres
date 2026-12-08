@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BossRoster" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://director/boss_roster.gd" id="1"]
+[ext_resource type="Script" path="res://director/style_bosses.gd" id="2"]
+
+[sub_resource type="Resource" id="ruins"]
+script = ExtResource("2")
+style = &"ruins"
+intermediate_id = &""
+final_ids = Array[StringName]([&"guardian"])
+
+[sub_resource type="Resource" id="fungal"]
+script = ExtResource("2")
+style = &"fungal"
+intermediate_id = &""
+final_ids = Array[StringName]([&"mycelium_mother"])
+
+[sub_resource type="Resource" id="flooded"]
+script = ExtResource("2")
+style = &"flooded"
+intermediate_id = &""
+final_ids = Array[StringName]([&"tide_warden"])
+
+[sub_resource type="Resource" id="sand"]
+script = ExtResource("2")
+style = &"sand"
+intermediate_id = &""
+final_ids = Array[StringName]([&"sun_pharaoh"])
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("2")
+style = &"fire"
+intermediate_id = &""
+final_ids = Array[StringName]([&"molten_warden"])
+
+[resource]
+script = ExtResource("1")
+styles = Array[ExtResource("2")]([SubResource("ruins"), SubResource("fungal"), SubResource("flooded"), SubResource("sand"), SubResource("fire")])

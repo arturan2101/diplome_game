@@ -128,6 +128,10 @@ extends Resource
 ## instead of boss_id (the Tide Warden on the flooded floors, the Molten Warden on the
 ## fire floors).
 @export var style_bosses: bool = false
+## Stage 55, steps 4-5 (ExperimentConfig.intermediate_bosses, needs floor_styles): who
+## holds the arena of each depth by floor style, an intermediate boss on a style's
+## first depth and one from a final pool on its last. Null = the rule above.
+@export var boss_roster: BossRoster = null
 
 @export_group("Spells")
 ## Chance that an ordinary (not arena) section has a shrine with a spell choice.

@@ -42,6 +42,9 @@ var shrines: int = 0
 var is_arena: bool = false
 ## Arena with the boss (Guardian of the Ruins) and an escort.
 var is_boss: bool = false
+## The boss chosen by DirectorSettings.boss_roster (stage 55, steps 4-5), &"" = the
+## style's boss as before. Not logged on its own: the boss is in enemy_mix.
+var boss_id: StringName = &""
 ## Action of the learned or exploring director (BanditActions index), -1 for the others.
 var action: int = -1
 ## Features of the player the learned director decides by (BanditContext.FEATURE_NAMES).

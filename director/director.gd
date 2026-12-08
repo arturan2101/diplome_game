@@ -57,9 +57,21 @@ func new_plan(state: PlayerState) -> SectionPlan:
 		plan.phase = SectionPlan.PHASE_ARENA
 		plan.room_count = settings.arena_rooms
 		plan.is_boss = settings.boss_every_depths > 0 and (state.depth + 1) % settings.boss_every_depths == 0
+		if settings.boss_every_depths > 0 and settings.boss_roster != null and settings.floor_styles != null:
+			plan.boss_id = settings.boss_roster.boss_id_at(state.depth, settings.floor_styles, boss_rng(state))
+			plan.is_boss = plan.boss_id != &""
 	elif state.rng.randf() < settings.shrine_chance:
 		plan.shrines = 1
 	return plan
+
+
+## The generator for picking a boss from a final pool (stage 55, step 5): its own
+## stream from the section's seed, so the section is drawn exactly as without it and
+## the same seed always brings the same boss.
+func boss_rng(state: PlayerState) -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([state.rng.seed, "boss", state.section_index])
+	return rng
 
 
 ## Calm start of a run (DirectorSettings.calm_start_sections): the first sections are
@@ -157,7 +169,9 @@ func fill_contents(plan: SectionPlan, state: PlayerState) -> void:
 func finish_arena(plan: SectionPlan, rng: RandomNumberGenerator) -> void:
 	if not plan.is_arena:
 		return
-	var boss: EnemyData = boss_for_depth(plan.depth) if plan.is_boss else null
+	var boss: EnemyData = null
+	if plan.is_boss:
+		boss = catalog.get_by_id(plan.boss_id) if plan.boss_id != &"" else boss_for_depth(plan.depth)
 	if boss != null:
 		plan.enemy_mix = buy_enemies(maxi(0, plan.budget - boss.danger_cost), rng, escort_weights(boss), plan.depth)
 		plan.enemy_mix[boss.id] = 1

@@ -39,6 +39,8 @@ const DEFAULT_WEAPON: WeaponData = preload("res://combat/weapons/sword.tres")
 const DEFAULT_SKILL: SkillData = preload("res://combat/skills/dash.tres")
 ## Floor styles by depth (stage 42), shared by the game (looks) and the director (enemies).
 const FLOOR_STYLES: FloorStyleTable = preload("res://level/floor_styles.tres")
+## Who holds the arena of each depth (stage 55, steps 4-5; ExperimentConfig.intermediate_bosses).
+const BOSS_ROSTER: BossRoster = preload("res://director/boss_roster.tres")
 ## The full game's tuning after the playtest (ExperimentConfig.full_game_tuning).
 const FULL_GAME_FEWER_PACKS: int = 1
 ## Stage 44: 0.5 -> 0.575, 15% more coins than after the playtest of stage 38. After
@@ -139,6 +141,8 @@ func _apply_config(director: Director) -> void:
 	if config.floor_styles:
 		director.settings.floor_styles = floor_style_table()
 		director.settings.style_bosses = config.elemental_bosses
+		if config.elemental_bosses and config.intermediate_bosses:
+			director.settings.boss_roster = BOSS_ROSTER
 	if config.full_game_tuning:
 		director.settings.health_packs_fewer = FULL_GAME_FEWER_PACKS
 		director.settings.coin_scale = FULL_GAME_COIN_SCALE
