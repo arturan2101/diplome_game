@@ -10,6 +10,13 @@
                (raise_weapon), roar_sk (power_up), hurt_sk (hit, down and up views only:
                its side views smear) and death_sk (fall_forward); the v3 summon, roar and
                death were too weak. throw_south_v2: the first south throw hardly moved.
+  Drowned King 441ce4b9-1df5-42f2-94b0-f96ffb00628a "drowned_king_dark_v3" (same settings;
+               the author asked for a darker king with blackened gold, so the first
+               concept 603f3b17-... is not used): v3 idle, walk, anchor, wave, geyser;
+               anchor_south_v2 / anchor_north_v2 (the first anchor throw hardly moved
+               from the front and turned sideways from the back); skeleton-v3 summon_sk
+               (arms_overhead), roar_sk (power_up), hurt_sk (hit; its frame 0 is a smear,
+               so it is left out) and death_sk (fall_forward).
 
 PixelLab's v3 clips do not keep the frame numbers asked for in the prompt (the thrust of a
 beam comes on frame 5, 6 or 7 depending on the direction), so ORDER picks the source
@@ -28,7 +35,8 @@ import finish_warden as fw  # noqa: E402
 from finish_biome_bosses import lift  # noqa: E402
 
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
-       "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0}
+       "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
+       "anchor": 10.0, "wave": 10.0, "geyser": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -43,9 +51,14 @@ BOSSES = {
         "rings": "rings", "summon": "summon_sk", "roar": "roar_sk",
         "hurt": {"south": "hurt_sk", "east": "hurt", "north": "hurt_sk", "west": "hurt"},
     }),
+    "king": ("drowned_king", {
+        "idle": "idle", "walk": "walk",
+        "anchor": {"south": "anchor_south_v2", "east": "anchor", "north": "anchor_north_v2", "west": "anchor"},
+        "wave": "wave", "geyser": "geyser", "summon": "summon_sk", "roar": "roar_sk", "hurt": "hurt_sk",
+    }),
 }
 # Source animation of the death strip (south only).
-DEATH = {"smith": "death_sk"}
+DEATH = {"smith": "death_sk", "king": "death_sk"}
 
 # (key, anim) -> {direction: [source frame for game frame 0, 1, ...]}; missing = as is.
 ORDER = {
@@ -72,6 +85,18 @@ ORDER = {
                           "north": [0, 1, 2, 3, 4, 1], "west": [0, 1, 2, 2, 2, 1]},
     # roar: north frame 6 smudges the hammer
     ("smith", "roar"): {"north": [0, 1, 2, 3, 4, 5, 5, 7]},
+    # anchor: swung back / whirled 1-3, hurled on 4 (the code spawns the anchor and chain)
+    ("king", "anchor"): {"south": [0, 2, 4, 5, 6, 6, 1, 0], "east": [0, 2, 3, 4, 5, 6, 7, 1],
+                         "north": [0, 1, 2, 3, 5, 6, 7, 0], "west": [0, 2, 3, 4, 5, 6, 6, 0]},
+    # wave: anchor heaved up 1-3, slammed into the floor on 4
+    ("king", "wave"): {"south": [0, 1, 2, 3, 5, 6, 6, 7], "east": [0, 1, 2, 4, 5, 6, 6, 7],
+                       "north": [0, 1, 2, 2, 5, 6, 6, 7], "west": [0, 1, 2, 4, 5, 6, 6, 7]},
+    # geyser: free hand raised 1-3, swept down at the floor on 4
+    ("king", "geyser"): {"south": [0, 2, 3, 4, 6, 6, 7, 0], "east": [0, 2, 4, 5, 6, 7, 7, 0],
+                         "north": [0, 1, 2, 4, 6, 6, 7, 0], "west": [0, 2, 3, 4, 6, 7, 7, 0]},
+    # summon: the side clips start with the arms forward, so they start on the rest pose
+    ("king", "summon"): {"south": [0, 1, 2, 3, 3, 4], "east": [5, 1, 2, 3, 3, 4], "west": [5, 1, 2, 3, 3, 4]},
+    ("king", "hurt"): {d: [1, 2, 2, 3] for d in ("south", "east", "north", "west")},
 }
 
 # Floor-range colours lifted on the bodies (see finish_biome_bosses.py).
@@ -81,6 +106,7 @@ LIFT = {
     # chain belt, trousers, hammer shade: lights up to steel, shadows below the floor
     "smith": {(76, 78, 95): (118, 122, 140), (63, 64, 80): (93, 96, 114), (52, 52, 66): (31, 30, 41),
               (42, 41, 53): (23, 22, 31)},
+    "king": {},
 }
 
 

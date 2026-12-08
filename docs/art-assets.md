@@ -859,3 +859,25 @@ A fire giant blacksmith: bronze-copper skin with glowing lava cracks, hair and b
 | N | Anvil (red-hot): the face glowing white-gold to red and pulsing, sparks rising | assets/art/level/anvil_hot.png | 32x32, 4, loop (8 fps) | as anvil.png | generated |
 
 Reused: lava_crack_pool (hammer), molten_ring (rings).
+
+### 3. Drowned King (id drowned_king, flooded)
+
+A dark skeleton king from the abyss: stained grey-brown bones, a blackened gold crown and pauldrons with only dull gold glints, a tattered very dark sea-green cape with seaweed, teal light in the eye sockets and ribcage, a black rusted ship anchor on a chain round his right forearm. **The author asked for this darker version with blackened gold** (the first concept, bright bone and gold with a red cape, was dropped): the cape and armour sit in the floor value range on purpose, and the silhouette reads by the outline, the gold glints and the teal glow. Summon, roar, hurt and death are skeleton-v3 moves (arms_overhead, power_up, hit, fall_forward).
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: slow breathing, the ribcage glow pulses, the anchor rests on the floor | assets/art/enemies/drowned_king_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: stiff heavy steps, carrying the anchor | drowned_king_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Anchor: swings / whirls the anchor back and up on its chain, hurls it forward | drowned_king_anchor_<dir>.png | 96x96, 8 (10 fps) | anchor drawn back 1-3 (hold 3), **throw 4** (spawn the anchor projectile and chain), 5-6 arms forward, 7 back | generated |
+| C | Wave: heaves the anchor up, slams it into the floor | drowned_king_wave_<dir>.png | 96x96, 8 (10 fps) | anchor up 1-3 (hold 3), **slam 4** (spawn tide_ring, anchor_hit), 5-6 crouched, 7 back | generated |
+| C | Geyser: raises the free clawed hand, sweeps it down at the floor | drowned_king_geyser_<dir>.png | 96x96, 8 (10 fps) | hand up 1-3 (hold 3), **sweep down 4** (spawn geyser_warn / geyser), 5-6 held, 7 back | generated |
+| C | Summon: both arms raised high | drowned_king_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |
+| C | Roar (phase 2): crouches, bursts up with arms wide | drowned_king_roar_<dir>.png | 96x96, 8 (10 fps) | crouch 0-3, burst 4-6, 7 back | generated |
+| C | Hurt: recoils | drowned_king_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: drops to his knees and falls face down, the cape spread over him | drowned_king_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the King | drowned_king_frames.tres | - | idle/walk loop | generated |
+| C | Anchor projectile: black-rusted iron with a steel edge and rust spots, the ring on top, spinning 90 degrees per frame | assets/art/fx/anchor.png | 24x24, 4, loop | flies right, centre (12, 12); the code draws the chain from the king's hand to it | generated |
+| C | Anchor chain: a face-on link then an edge-on link | assets/art/fx/anchor_chain.png | 16x8, 1 | seamless left-right; tile along x, rotate for the direction; centre rows 3-4 | generated |
+| C | Anchor hit: white-teal flash, a star of cracks with sea water seeping in, stone chips and spray flying out, the cracks fading | assets/art/fx/anchor_hit.png | 32x32, 5, once | centre (16, 16) | generated |
+
+Reused: geyser_warn, geyser, tide_ring.
