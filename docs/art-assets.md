@@ -1031,4 +1031,6 @@ The fire ruins were the ruins tiles recoloured (grey floor with sparse embers, g
 | C | Cover (slot 5): a basalt column stump with a lava seam | slot 5 | 16x16 | | generated (v2) |
 | C | Backdrop: looking down into a chasm, near-black depth with drifting smoke, dim lava rivers far below, scattered embers | assets/art/tiles/fire_backdrop.png | 128x128 (was 64x64), seamless | mean brightness 16 (was 17) | generated (v2) |
 
-Unchanged: fire_hazards.png, fire_lava.png, fire_decals.png, fire_wall_details.png, fire_door_seal.png, the obstacles and the brazier. The floor plate of the fire style (ui/floor_plates.png) still shows the old grey floor.
+| N | Floor plate, row 2 (fire), v2: a grey rock rim like the wall tops, a black face, frozen lava drips at both ends, an ash band with embers along the bottom, ember diamonds | assets/art/ui/floor_plates.png, row 2 | 64x16 | the title area x 12-51, y 5-10 stays plain | generated (v2) |
+
+Unchanged: fire_hazards.png, fire_lava.png, fire_decals.png, fire_wall_details.png, fire_door_seal.png, the obstacles and the brazier.

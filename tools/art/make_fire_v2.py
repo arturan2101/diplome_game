@@ -23,7 +23,8 @@ the chasm backdrop.
 
 Usage:
   python tools/art/make_fire_v2.py --apply    write the chosen set to
-      assets/art/tiles/fire_tiles_atlas.png and fire_backdrop.png (128x128 now)
+      assets/art/tiles/fire_tiles_atlas.png and fire_backdrop.png (128x128 now) and the
+      fire floor plate (row 2 of assets/art/ui/floor_plates.png)
   python tools/art/make_fire_v2.py <out dir>  write every experiment there
 """
 import math
@@ -33,6 +34,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from make_batch15 import Canvas  # noqa: E402
+from PIL import Image  # noqa: E402
 
 T = 16
 # keys of tools/art/make_batch15.py PAL: 5 #2a2935, f #343442, F #3f4050, e #4c4e5f,
@@ -648,6 +650,49 @@ def backdrop_columns():
 
 # The author's choice (2026-12-08): ash dunes floor, black-grey rock walls with frozen lava
 # drips, the chasm backdrop.
+def floor_plate():
+    """The fire style's floor plate (row 2 of ui/floor_plates.png, 64x16) in the v2 look:
+    a grey rock rim like the wall tops, a black rock face like the wall fronts, frozen lava
+    drips hanging at both ends (outside the title area x 12-51, y 5-10), an ash band with
+    embers along the bottom, ember diamonds as the end ornaments."""
+    c = Canvas(64, 16)
+    for y in range(2, 14):
+        for x in range(2, 62):
+            if x in (2, 61) and y in (2, 13):
+                continue
+            k = "g"
+            if y == 2 or x == 2:
+                k = "T"
+            elif y == 3:
+                k = "s"
+            elif y in (12, 13) or x == 61:
+                k = "2" if y == 12 else "1"
+            c.set(x, y, k)
+    for x in range(3, 61):  # grey lip under the rim, ash ripples
+        c.set(x, 4, "e")
+        if x % 6 in (1, 2):
+            c.set(x, 12, "3")
+    for x0, length in ((3, 4), (11, 6), (52, 5), (60, 3)):  # drips at both ends, clear of the ornaments
+        for y in range(5, 5 + length):
+            c.set(x0, y, "r")
+        c.set(x0, 5 + length, "r")
+        if length >= 5:
+            c.set(x0, 6, "R")
+            c.set(x0, 7, "q")
+    for x in (16, 27, 39, 48):  # short drips inside, only on the lip row
+        c.set(x, 5, "r")
+    for x, k in ((14, "R"), (23, "q"), (35, "R"), (44, "q"), (57, "R")):  # embers in the ash
+        c.set(x, 13, k)
+    for cx in (7, 56):  # end ornaments: an ember diamond (as the other plates)
+        for dx, dy in ((0, -2), (-1, -1), (0, -1), (1, -1), (-2, 0), (-1, 0), (1, 0), (2, 0), (-1, 1), (0, 1),
+                       (1, 1), (0, 2)):
+            c.set(cx + dx, 8 + dy, "q")
+        c.set(cx, 8, "Z")
+        c.set(cx - 1, 7, "Z")
+    c.outline()
+    return c.img
+
+
 CHOSEN = "F2"
 
 
@@ -655,7 +700,11 @@ def main():
     if sys.argv[1:] == ["--apply"]:
         atlas_set(CHOSEN).save("assets/art/tiles/fire_tiles_atlas.png")
         backdrop_chasm().save("assets/art/tiles/fire_backdrop.png")
-        print("fire style v2 applied: assets/art/tiles/fire_tiles_atlas.png, fire_backdrop.png")
+        plates = Image.open("assets/art/ui/floor_plates.png").convert("RGBA")
+        plates.paste(Image.new("RGBA", (64, 16)), (0, 32))
+        plates.paste(floor_plate(), (0, 32))
+        plates.save("assets/art/ui/floor_plates.png")
+        print("fire style v2 applied: fire_tiles_atlas.png, fire_backdrop.png, floor_plates.png row 2")
         return
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
