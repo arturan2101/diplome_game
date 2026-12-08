@@ -5,6 +5,11 @@
   Abyss Siren  0e782f94-c056-442c-9015-091a6a6ebcf8 "abyss_siren_v3" (v3, 96 px, high
                top-down). v3 custom animations, 4 directions (death: south):
                idle 4, walk 6, beam 8, whirlpool 8, summon 6, roar 8, hurt 4, death 8
+  Flame Smith d9f37af9-cf48-4038-a312-6188045dcdd4 "flame_smith_v3" (same settings): v3
+               idle, walk, hammer, throw, rings; skeleton-v3 moves for summon_sk
+               (raise_weapon), roar_sk (power_up), hurt_sk (hit, down and up views only:
+               its side views smear) and death_sk (fall_forward); the v3 summon, roar and
+               death were too weak. throw_south_v2: the first south throw hardly moved.
 
 PixelLab's v3 clips do not keep the frame numbers asked for in the prompt (the thrust of a
 beam comes on frame 5, 6 or 7 depending on the direction), so ORDER picks the source
@@ -23,7 +28,7 @@ import finish_warden as fw  # noqa: E402
 from finish_biome_bosses import lift  # noqa: E402
 
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
-       "beam": 10.0, "whirlpool": 10.0}
+       "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -32,7 +37,15 @@ BOSSES = {
         "beam": {"south": "beam_south_v2", "east": "beam", "north": "beam", "west": "beam"},
         "whirlpool": "whirlpool", "summon": "summon", "roar": "roar", "hurt": "hurt",
     }),
+    "smith": ("flame_smith", {
+        "idle": "idle", "walk": "walk", "hammer": "hammer",
+        "throw": {"south": "throw_south_v2", "east": "throw", "north": "throw", "west": "throw"},
+        "rings": "rings", "summon": "summon_sk", "roar": "roar_sk",
+        "hurt": {"south": "hurt_sk", "east": "hurt", "north": "hurt_sk", "west": "hurt"},
+    }),
 }
+# Source animation of the death strip (south only).
+DEATH = {"smith": "death_sk"}
 
 # (key, anim) -> {direction: [source frame for game frame 0, 1, ...]}; missing = as is.
 ORDER = {
@@ -45,12 +58,29 @@ ORDER = {
     # roar: the clips burst only on their last two frames
     ("siren", "roar"): {"south": [0, 1, 3, 5, 6, 7, 7, 6], "east": [0, 2, 4, 5, 6, 7, 7, 6],
                         "north": [0, 2, 3, 4, 6, 7, 7, 6], "west": [0, 2, 3, 5, 6, 7, 7, 6]},
+    # hammer: lifted overhead 1-3, slammed into the floor on 4 (west: frame 3 is a smear)
+    ("smith", "hammer"): {"south": [0, 2, 3, 3, 4, 5, 6, 7], "west": [0, 1, 2, 2, 4, 5, 6, 7]},
+    # throw: the glowing bar cocked back 1-3, arm forward on 4 (the code spawns the ingot);
+    # south: the bar raised overhead, then the empty hand drops (its own throw was a smear)
+    ("smith", "throw"): {"south": [0, 3, 4, 5, 1, 1, 2, 0], "east": [0, 2, 4, 5, 7, 7, 7, 0],
+                         "north": [0, 2, 3, 4, 6, 6, 7, 0], "west": [0, 1, 2, 2, 3, 5, 6, 0]},
+    # rings: hammer swung low behind the hip 1-3, smashed down beside the feet on 4
+    ("smith", "rings"): {"east": [0, 1, 2, 2, 3, 6, 6, 7], "north": [0, 1, 2, 2, 3, 4, 5, 1],
+                         "west": [0, 1, 2, 2, 4, 5, 6, 7]},
+    # summon: raise 1, hold 2-4, lower 5 (the skeleton clip ends with the arm up)
+    ("smith", "summon"): {"south": [0, 2, 3, 4, 5, 2], "east": [0, 2, 3, 4, 5, 2],
+                          "north": [0, 1, 2, 3, 4, 1], "west": [0, 1, 2, 2, 2, 1]},
+    # roar: north frame 6 smudges the hammer
+    ("smith", "roar"): {"north": [0, 1, 2, 3, 4, 5, 5, 7]},
 }
 
 # Floor-range colours lifted on the bodies (see finish_biome_bosses.py).
 LIFT = {
     "siren": {(52, 52, 66): (30, 63, 106), (63, 64, 80): (58, 122, 192), (76, 78, 95): (58, 122, 192),
               (42, 41, 53): (30, 63, 106)},
+    # chain belt, trousers, hammer shade: lights up to steel, shadows below the floor
+    "smith": {(76, 78, 95): (118, 122, 140), (63, 64, 80): (93, 96, 114), (52, 52, 66): (31, 30, 41),
+              (42, 41, 53): (23, 22, 31)},
 }
 
 
@@ -73,7 +103,7 @@ def main():
                     continue
                 f = pick(f, ORDER.get((key, anim), {}).get(direction))
                 lift(fw.place(f, short), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
-        death = frames.get(("death", "south"))
+        death = frames.get((DEATH.get(key, "death"), "south"))
         if death:
             death = pick(death, ORDER.get((key, "death"), {}).get("south"))
             lift(fw.place(death, "down"), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_death.png"))

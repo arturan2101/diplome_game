@@ -836,3 +836,26 @@ A siren queen of the deep: pale aqua skin, teal hair under a glowing jellyfish-b
 | C | Whirlpool: three foam arms spiralling into a dark eye, deep blue water, foam rim, outlined | assets/art/fx/whirlpool.png | 32x32, 4, loop | centre (16, 16), reach 14 x 11; turns 30 degrees per frame | generated |
 
 Reused: the drowned (summon). No sound yet: the CC0 source packs of `tools/audio/make_audio.py` are not on this machine.
+
+### 2. Flame Smith (id flame_smith, fire)
+
+A fire giant blacksmith: bronze-copper skin with glowing lava cracks, hair and beard of flame, a riveted leather apron, gauntlets, a chain belt, a huge forge hammer on the shoulder. The anvil is a separate arena prop (not carried), so it does not get in the way of the animations. Summon, roar, hurt (down and up views) and death are skeleton-v3 moves (raise_weapon, power_up, hit, fall_forward); the v3 clips of these were too weak.
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: heavy breathing, the flames flicker, hammer on the shoulder | assets/art/enemies/flame_smith_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: heavy stomping steps | flame_smith_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Hammer: hammer lifted overhead in both hands, slammed into the floor in front | flame_smith_hammer_<dir>.png | 96x96, 8 (10 fps) | hammer overhead 1-3 (hold 3), **slam 4** (spawn the lava cracks, lava_crack_pool), 5-6 hammer on the floor, 7 back | generated |
+| C | Throw: the free hand cocks a glowing red-hot bar behind the head, hurls it | flame_smith_throw_<dir>.png | 96x96, 8 (10 fps) | bar cocked back 1-3 (hold 3), **release 4** (spawn the ingot; down view: the hand drops empty), 5-6 follow-through, 7 back | generated |
+| C | Rings: hammer swung low behind the hip, whipped round and smashed down beside the feet | flame_smith_rings_<dir>.png | 96x96, 8 (10 fps) | coiled 1-3 (hold 3), **smash 4** (spawn molten_ring), 5-6 crouched, 7 back | generated |
+| C | Summon: hammer raised to the sky in one fist | flame_smith_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |
+| C | Roar (phase 2): crouches with clenched fists, bursts up with arms wide | flame_smith_roar_<dir>.png | 96x96, 8 (10 fps) | crouch 0-3, burst 4-6, 7 back | generated |
+| C | Hurt: recoils | flame_smith_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: the hammer falls, he drops to his knees and falls face down | flame_smith_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Smith | flame_smith_frames.tres | - | idle/walk loop | generated |
+| C | Ingot: a red-hot bar tumbling (45 degrees per frame), white-gold heart, sparks behind | assets/art/fx/ingot.png | 16x16, 4, loop | flies right, centre (8, 8) | generated |
+| C | Ingot hit: white-gold flash, molten drops and sparks flying out, a cooling lump | assets/art/fx/ingot_hit.png | 32x32, 5, once | centre (16, 16) | generated |
+| N | Anvil (cold): steel face with the horn to the left, dark waist, wooden stump with an iron band | assets/art/level/anvil.png | 32x32 | bottom row 30, shadow row 31; cover / arena prop | generated |
+| N | Anvil (red-hot): the face glowing white-gold to red and pulsing, sparks rising | assets/art/level/anvil_hot.png | 32x32, 4, loop (8 fps) | as anvil.png | generated |
+
+Reused: lava_crack_pool (hammer), molten_ring (rings).
