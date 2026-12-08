@@ -931,6 +931,27 @@ The ghost of a skeleton knight (the author's choice after six concepts): the bon
 
 Reused: ghost (the escort).
 
+### 2. Mold Slime (id mold_slime, fungal, mid boss)
+
+A huge dome of toxic yellow-green slime with glowing spores inside, bracket fungi and violet mushrooms on its back, eyes and a drooling mouth in front. A PixelLab 8-direction **object** (v3 characters always grow arms and legs) with object animations, scaled 0.8 (not 0.6: the object fills less of its canvas); snapped with the fungal and nature greens #5a8a4a / #8ac060 / #b8e050, mint #6ae0c0 and pale violet #d0a0f0 (docs/art-style.md "Fungal theme"), which the 32 colours lack. split and death are built by the finisher from the idle (the PixelLab clips did not tear lumps off or melt).
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: wobbles and breathes, spores drift | assets/art/enemies/mold_slime_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: oozes forward, squash and stretch | mold_slime_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Leap: squashes flat and trembles, lands with a splat | mold_slime_leap_<dir>.png | 96x96, 8 (10 fps) | squash 1-3 (hold 3), **landing 4** (the code moves it during the jump; spawn slime_ring), 5-6 wobble, 7 back | generated |
+| C | Spit: leans back and swells, spits a glob of acid | mold_slime_spit_<dir>.png | 96x96, 8 (10 fps) | swell 1-3 (hold 3), **spit 4** (spawn acid_glob from the mouth), 5-6 dripping, 7 back | generated |
+| C | Split: bulges, two small copies swell out of its sides and tear off, it is left a little smaller | mold_slime_split_<dir>.png | 96x96, 6 (10 fps) | bulge 1-2, lumps 3, **torn off 4** (spawn two mold_slimelet there), 5 smaller | generated |
+| C | Summon: swells up, the mushrooms glow and pulse, spores rise | mold_slime_summon_<dir>.png | 96x96, 6 (8 fps) | swell 1, hold 2-4, settle 5 | generated |
+| C | Roar (phase 2): squeezes down, bursts up roaring, the fungi puff spores | mold_slime_roar_<dir>.png | 96x96, 8 (10 fps) | squeeze 0-3, burst 4-7 | generated |
+| C | Hurt: jolts and ripples | mold_slime_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: sinks and spreads into a flat puddle | mold_slime_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Mold Slime | mold_slime_frames.tres | - | idle/walk loop | generated |
+| C | Mold slimelet: the boss's own frames at 40 % (idle, walk, leap, hurt, death) | assets/art/enemies/mold_slimelet_{idle,walk,leap,hurt}_<dir>.png, mold_slimelet_death.png, mold_slimelet_frames.tres | 32x32; frames and fps as the boss | bottom row 29, shadow rows 29-30; leap: squash 1-3, **landing 4** | generated |
+| C | Acid puddle: splashes down and spreads (0-1), bubbles (2-5, loop), dries to a crust and vanishes (6-8) | assets/art/fx/acid_puddle.png | 32x32, 9 | centre (16, 16), reach 13 x 9; play 0-1 once, loop 2-5, then 6-8 once | generated |
+| C | Acid glob: a wobbling toxic blob with a glint, drips trailing | assets/art/fx/acid_glob.png | 16x16, 4, loop | flies right, centre (8, 8); spawn acid_puddle where it lands | generated |
+| C | Slime ring: the landing wave, a ring of slime splashing outward, gaps opening as it fades | assets/art/fx/slime_ring.png | 64x64, 6, once | centre (32, 32), ring radius 6 ... 30 (like spore_ring) | generated |
+
 ## Batch 21 (the final bosses' own attacks)
 
 The author gave the four final bosses attacks of their own instead of the Pharaoh's and the Mother's patterns. Effects drawn by `tools/art/make_final_bosses.py` (part names in its `PARTS`), new boss strips by `tools/art/finish_final_bosses.py`.

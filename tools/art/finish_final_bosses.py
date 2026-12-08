@@ -28,6 +28,13 @@
                and ORDER keeps only the good frames. HOVER lifts him above his shadow.
 
 Batch 20:
+  Mold Slime   850c5c2a-4289-4b7d-87c6-6cffa7cbbd49 (an 8-direction OBJECT, not a character:
+               v3 characters always get arms and legs; 97 px, high top-down) with object
+               animations idle, walk, leap, spit, summon, roar, hurt, death (+ leap and spit
+               seen from behind / the side again, the first ones lost the fungi or turned
+               round). The ZIP folders are named after the prompts, so BOSSES gives the
+               start of the name. split is built here from the idle (PixelLab would not
+               tear lumps off) and mold_slimelet is the boss's own frames at 40 %.
   Ghost Knight 955c36f1-4752-487d-9349-82a7ab3d0a38 "ghost_knight_skeleton_v3" (same settings;
                the author's choice: a skeleton knight whose bones show, made ghostly in
                post): v3 idle, walk, charge (+ charge_north_v2), blades, hurt; skeleton-v3
@@ -49,13 +56,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import finish_warden as fw  # noqa: E402
+import import_pixellab as ip  # noqa: E402
 from finish_biome_bosses import lift  # noqa: E402
 
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
        "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0,
        "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0,
-       "song": 10.0, "dash": 12.0}
+       "song": 10.0, "dash": 12.0, "leap": 10.0, "spit": 10.0, "split": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -86,6 +94,14 @@ BOSSES = {
         "summon": {"south": "summon", "east": "summon_v2-9bd9c23b", "north": "summon", "west": "summon_v2"},
         "roar": {"south": "roar_v2-5b8d3a73", "east": "roar_v2-56cc3c30", "north": "roar_v2-4ec1e1bd", "west": "roar_v2"},
         "hurt": "hurt",
+    }),
+    "slime": ("mold_slime", {
+        "idle": "idle_the_slime", "walk": "walk_the_slime",
+        "leap": {"south": "leap_attack_stays", "east": "leap_attack_stays",
+                 "north": "leap_attack_seen_from_behind", "west": "leap_attack_seen_from_the_side"},
+        "spit": {"south": "spit_attack_stays", "east": "spit_attack_stays",
+                 "north": "spit_attack_seen_from_behind", "west": "spit_attack_stays"},
+        "summon": "summon", "roar": "roar", "hurt": "hurt",
     }),
     "knight": ("ghost_knight", {
         "idle": "idle", "walk": "walk",
@@ -158,6 +174,8 @@ ORDER = {
     # the side clips turn to the viewer at the end, so those frames are left out
     ("knight", "blades"): {"south": [0, 2, 3, 4, 6, 7, 7, 0], "east": [0, 1, 2, 4, 5, 5, 5, 0],
                            "north": [0, 1, 2, 3, 5, 6, 7, 0], "west": [0, 1, 2, 2, 3, 4, 4, 0]},
+    # spit (north, seen from behind): the glob leaves on 5
+    ("slime", "spit"): {"north": [0, 1, 2, 3, 5, 6, 7, 0]},
     # summon: the skeleton clips do not start at rest; raise 1, hold 2-4, lower 5
     ("knight", "summon"): {"south": [0, 2, 3, 4, 5, 1], "east": [0, 1, 2, 2, 2, 1],
                            "north": [0, 1, 2, 3, 4, 0], "west": [0, 2, 3, 4, 5, 1]},
@@ -175,9 +193,22 @@ LIFT = {
               (42, 41, 53): (23, 22, 31)},
     # ghostly: the dark and middle greys of the cape and the armour turn cold blue and teal,
     # the light greys and the bones stay, so the skeleton keeps showing
+    "slime": {},
     "knight": {(93, 96, 114): (42, 168, 160), (76, 78, 95): (58, 122, 192), (63, 64, 80): (58, 122, 192),
                (52, 52, 66): (30, 63, 106), (42, 41, 53): (30, 63, 106)},
 }
+
+
+# Extra colours the palette snap may use for a boss (theme colours of docs/art-style.md):
+# the slime's yellow-green would otherwise snap to gold and brown.
+SNAP_EXTRA = {
+    "slime": [(90, 138, 74), (138, 192, 96), (184, 224, 80), (106, 224, 192), (208, 160, 240)],
+}
+
+
+# Scale of the PixelLab frames (finish_warden.SCALE is 0.6): the slime object is drawn
+# smaller in its canvas than the characters, so it is scaled less.
+SCALE = {"slime": 0.8}
 
 
 # Hovering bosses: the lowest pixel of the body sits this many rows above the feet row,
@@ -350,6 +381,128 @@ def dash(walk_strip, short):
     return _join(cells)
 
 
+def _body_layer(cell):
+    """(body without the shadow, shadow only) of a 96x96 cell."""
+    body = cell.copy()
+    shadow = fw.Image.new("RGBA", cell.size)
+    bp, sp = body.load(), shadow.load()
+    for y in range(fw.F):
+        for x in range(fw.F):
+            if bp[x, y][3] and bp[x, y][:3] == SHADOW:
+                sp[x, y] = bp[x, y]
+                bp[x, y] = (0, 0, 0, 0)
+    return body, shadow
+
+
+def _shrunk(body, factor):
+    """The body cropped, scaled by factor (box filter), snapped and outlined again."""
+    bb = body.getbbox()
+    part = body.crop(bb)
+    w, h = max(1, round(part.width * factor)), max(1, round(part.height * factor))
+    return fw.outline(fw.snap(part.resize((w, h), fw.Image.BOX)))
+
+
+def _paste_bottom(cell, sprite, cx, bottom):
+    cell.alpha_composite(sprite, (int(round(cx - sprite.width / 2)), bottom - sprite.height + 1))
+
+
+def split(idle_strip):
+    """Mold Slime split, 6 frames (PixelLab would not tear lumps off): 0 as the idle, 1-2 the
+    body bulges sideways (stretched 6 and 12 %), 3 two small copies of itself swell out of
+    its sides, 4 they tear off and land 10 px further out with drops, 5 the slime is a
+    little smaller (92 %) and alone (the code spawns the slimelets on 4)."""
+    base = _cells(idle_strip)[0]
+    body, shadow = _body_layer(base)
+    bb = body.getbbox()
+    part = body.crop(bb)
+    cx, bottom = (bb[0] + bb[2]) / 2, bb[3] - 1
+    small = _shrunk(body, 0.4)
+    cells = [base.copy()]
+    for k, (sx, sy, lumps) in enumerate(((1.06, 0.98, 0), (1.12, 0.95, 0), (1.12, 0.95, 1), (0.95, 0.95, 2),
+                                         (0.92, 0.92, 0))):
+        cell = shadow.copy()
+        w, h = round(part.width * sx), round(part.height * sy)
+        _paste_bottom(cell, part.resize((w, h), fw.Image.NEAREST), cx, bottom)
+        if lumps:
+            off = w / 2 + (-3 if lumps == 1 else 5)
+            for side in (-1, 1):
+                x = min(max(cx + side * off, small.width / 2 + 1), fw.F - small.width / 2 - 1)
+                _paste_bottom(cell, small, x, bottom)
+            if lumps == 2:
+                px = cell.load()
+                for side in (-1, 1):
+                    for dx, dy in ((4, -10), (8, -6), (6, -14)):
+                        x, y = int(cx + side * (w / 2 + dx)), bottom + dy
+                        if 0 <= x < fw.F and 0 <= y < fw.F and not px[x, y][3]:
+                            px[x, y] = (184, 224, 80, 255)
+        cells.append(cell)
+    return _join(cells)
+
+
+def melt(idle_strip):
+    """Mold Slime death, 8 frames (the PixelLab clip only closed its eyes): the idle body
+    sinks and spreads into a puddle, squashed to 18 % of its height and widened to 146 %,
+    bottom kept on the floor row; the last frame is held."""
+    base = _cells(idle_strip)[0]
+    body, shadow = _body_layer(base)
+    bb = body.getbbox()
+    part = body.crop(bb)
+    cx, bottom = (bb[0] + bb[2]) / 2, bb[3] - 1
+    cells = []
+    for sx, sy in ((1.0, 1.0), (1.04, 0.9), (1.1, 0.76), (1.18, 0.6), (1.27, 0.45), (1.35, 0.32),
+                   (1.42, 0.22), (1.46, 0.18)):
+        cell = shadow.copy()
+        w, h = round(part.width * sx), max(3, round(part.height * sy))
+        _paste_bottom(cell, part.resize((w, h), fw.Image.NEAREST), cx, bottom)
+        cells.append(cell)
+    return _join(cells)
+
+
+SLIMELET = 32
+
+
+def slimelet(name, out_name, anims):
+    """Mold slimelet: the boss's own finished frames scaled to 40 % on a 32x32 canvas, bottom
+    on row 29, a #0f0e14 shadow on rows 29-30 (so it looks like a piece of the boss)."""
+    def small_cell(cell):
+        body, _ = _body_layer(cell)
+        if not body.getbbox():
+            return fw.Image.new("RGBA", (SLIMELET, SLIMELET))
+        spr = _shrunk(body, 0.4)
+        out = fw.Image.new("RGBA", (SLIMELET, SLIMELET))
+        px = out.load()
+        half = max(4, spr.width // 2 - 1)
+        for y in (29, 30):
+            for x in range(16 - half + (y == 30), 16 + half - (y == 30)):
+                px[x, y] = SHADOW + (255,)
+        _paste_bottom(out, spr, 16, 29)
+        return out
+    for path in anims:
+        src = fw.Image.open(os.path.join(fw.SRC, f"{name}_{path}.png")).convert("RGBA")
+        cells = [small_cell(c) for c in _cells(src)]
+        strip = fw.Image.new("RGBA", (SLIMELET * len(cells), SLIMELET))
+        for i, c in enumerate(cells):
+            strip.paste(c, (i * SLIMELET, 0))
+        strip.save(os.path.join(fw.SRC, f"{out_name}_{path}.png"))
+    keep_f, keep_name = fw.F, fw.NAME
+    fw.F, fw.NAME = SLIMELET, out_name
+    try:
+        fw.write_frames()
+    finally:
+        fw.F, fw.NAME = keep_f, keep_name
+
+
+def find(frames, src, direction):
+    """A clip by its name, or by the start of its folder name (object ZIPs name the folders
+    after the prompt)."""
+    if (src, direction) in frames:
+        return frames[(src, direction)]
+    for (name, d), f in frames.items():
+        if d == direction and name.startswith(src):
+            return f
+    return None
+
+
 # Extra work on finished strips: key -> function(strip) applied to every strip but death.
 POST = {"knight": ghost_feet}
 
@@ -384,10 +537,13 @@ def main():
     for key, zip_path in args.items():
         name, anims = BOSSES[key]
         frames = fw.load(zip_path)
+        fw.SCALE = SCALE.get(key, 0.6)
+        base_colors = list(ip.COLORS)
+        ip.COLORS[:] = base_colors + SNAP_EXTRA.get(key, [])
         for anim, source in anims.items():
             for direction, short in fw.DIRS.items():
                 src = source[direction] if isinstance(source, dict) else source
-                f = frames.get((src, direction))
+                f = find(frames, src, direction)
                 if not f:
                     print("missing", name, anim, direction)
                     continue
@@ -396,20 +552,30 @@ def main():
                 if key in POST:
                     strip = POST[key](strip)
                 strip.save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                if key == "slime" and anim == "idle":
+                    split(strip).save(os.path.join(fw.SRC, f"{name}_split_{short}.png"))
+                    if short == "down":
+                        melt_strip = melt(strip)
                 if key == "ifrit" and anim == "walk":
                     dash(strip, short).save(os.path.join(fw.SRC, f"{name}_dash_{short}.png"))
                 if key == "knight" and anim == "idle":
                     v = vanish(strip)
                     v.save(os.path.join(fw.SRC, f"{name}_vanish_{short}.png"))
                     _join(_cells(v)[::-1]).save(os.path.join(fw.SRC, f"{name}_appear_{short}.png"))
-        death = frames.get((DEATH.get(key, "death"), "south"))
-        if death:
+        death = find(frames, DEATH.get(key, "death"), "south")
+        if key == "slime":
+            melt_strip.save(os.path.join(fw.SRC, f"{name}_death.png"))
+        elif death:
             death = pick(death, ORDER.get((key, "death"), {}).get("south"))
             lift(fw.place(death, "down"), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_death.png"))
         else:
             print("missing", name, "death")
         fw.NAME = name
         fw.write_frames()
+        if key == "slime":
+            slimelet(name, "mold_slimelet", [f"{a}_{d}" for a in ("idle", "walk", "leap", "hurt")
+                                              for d in ("down", "up", "left", "right")] + ["death"])
+        ip.COLORS[:] = base_colors
         print(name, "finished")
 
 
