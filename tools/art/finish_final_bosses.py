@@ -28,6 +28,12 @@
                and ORDER keeps only the good frames. HOVER lifts him above his shadow.
 
 Batch 20:
+  Sand Scorpion 4cc3fb89-6c1b-4343-be17-265d0f9c1966 (an 8-direction object, the scarier
+               second concept; scaled 0.8): object animations idle, walk, sting (+ north
+               again: the first lit the body yellow), sand_spray, summon, roar (crouch and
+               rear made stronger here by squash_stretch), hurt, death; burrow / emerge
+               built here from the idle. LIFT turns stray violet venom green and lifts the
+               dark carapace a step (the author asked for it a little lighter).
   Mold Slime   850c5c2a-4289-4b7d-87c6-6cffa7cbbd49 (an 8-direction OBJECT, not a character:
                v3 characters always get arms and legs; 97 px, high top-down) with object
                animations idle, walk, leap, spit, summon, roar, hurt, death (+ leap and spit
@@ -52,6 +58,7 @@ Usage (from the project root), with the get_character download ZIP:
     python tools/art/finish_final_bosses.py siren=<zip>
 """
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -63,7 +70,8 @@ FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "de
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
        "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0,
        "charge": 10.0, "blades": 10.0, "vanish": 10.0, "appear": 10.0,
-       "song": 10.0, "dash": 12.0, "leap": 10.0, "spit": 10.0, "split": 10.0}
+       "song": 10.0, "dash": 12.0, "leap": 10.0, "spit": 10.0, "split": 10.0,
+       "sting": 10.0, "spray": 10.0, "burrow": 10.0, "emerge": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -102,6 +110,12 @@ BOSSES = {
         "spit": {"south": "spit_attack_stays", "east": "spit_attack_stays",
                  "north": "spit_attack_seen_from_behind", "west": "spit_attack_stays"},
         "summon": "summon", "roar": "roar", "hurt": "hurt",
+    }),
+    "scorpion": ("sand_scorpion", {
+        "idle": "idle_stays", "walk": "walk_stays",
+        "sting": {"south": "sting_attack_stays", "east": "sting_attack_stays",
+                  "north": "sting_attack_seen_from_behind", "west": "sting_attack_stays"},
+        "spray": "sand_spray", "summon": "summon", "roar": "roar", "hurt": "hurt",
     }),
     "knight": ("ghost_knight", {
         "idle": "idle", "walk": "walk",
@@ -174,6 +188,8 @@ ORDER = {
     # the side clips turn to the viewer at the end, so those frames are left out
     ("knight", "blades"): {"south": [0, 2, 3, 4, 6, 7, 7, 0], "east": [0, 1, 2, 4, 5, 5, 5, 0],
                            "north": [0, 1, 2, 3, 5, 6, 7, 0], "west": [0, 1, 2, 2, 3, 4, 4, 0]},
+    # sting (north, seen from behind): the venom splashes on 6
+    ("scorpion", "sting"): {"north": [0, 1, 2, 3, 6, 6, 7, 0]},
     # spit (north, seen from behind): the glob leaves on 5
     ("slime", "spit"): {"north": [0, 1, 2, 3, 5, 6, 7, 0]},
     # summon: the skeleton clips do not start at rest; raise 1, hold 2-4, lower 5
@@ -194,6 +210,11 @@ LIFT = {
     # ghostly: the dark and middle greys of the cape and the armour turn cold blue and teal,
     # the light greys and the bones stay, so the skeleton keeps showing
     "slime": {},
+    # the venom turns violet in some frames: back to green; the dark carapace one step
+    # lighter (the author's wish), so it reads on the dark sand floor
+    "scorpion": {(154, 90, 224): (138, 192, 96), (74, 42, 120): (90, 138, 74), (208, 160, 240): (184, 224, 80),
+                 (74, 47, 34): (122, 74, 44), (52, 52, 66): (93, 96, 114), (63, 64, 80): (93, 96, 114),
+                 (42, 41, 53): (74, 47, 34)},
     "knight": {(93, 96, 114): (42, 168, 160), (76, 78, 95): (58, 122, 192), (63, 64, 80): (58, 122, 192),
                (52, 52, 66): (30, 63, 106), (42, 41, 53): (30, 63, 106)},
 }
@@ -202,13 +223,14 @@ LIFT = {
 # Extra colours the palette snap may use for a boss (theme colours of docs/art-style.md):
 # the slime's yellow-green would otherwise snap to gold and brown.
 SNAP_EXTRA = {
+    "scorpion": [(90, 138, 74), (138, 192, 96), (184, 224, 80), (216, 188, 132), (176, 144, 92), (138, 112, 72)],
     "slime": [(90, 138, 74), (138, 192, 96), (184, 224, 80), (106, 224, 192), (208, 160, 240)],
 }
 
 
 # Scale of the PixelLab frames (finish_warden.SCALE is 0.6): the slime object is drawn
 # smaller in its canvas than the characters, so it is scaled less.
-SCALE = {"slime": 0.8}
+SCALE = {"slime": 0.8, "scorpion": 0.8}
 
 
 # Hovering bosses: the lowest pixel of the body sits this many rows above the feet row,
@@ -458,6 +480,70 @@ def melt(idle_strip):
     return _join(cells)
 
 
+def squash_stretch(strip, sx, sy):
+    """Scale every frame's body by (sx[i], sy[i]) about its feet (nearest), shadow kept:
+    used to make the Sand Scorpion's weak PixelLab roar crouch and rear up."""
+    cells = []
+    for i, cell in enumerate(_cells(strip)):
+        body, shadow = _body_layer(cell)
+        bb = body.getbbox()
+        part = body.crop(bb)
+        out = shadow.copy()
+        _paste_bottom(out, part.resize((round(part.width * sx[i]), round(part.height * sy[i])), fw.Image.NEAREST),
+                      (bb[0] + bb[2]) / 2, bb[3] - 1)
+        cells.append(out)
+    return _join(cells)
+
+
+DEATH_SX = [1.0, 1.01, 1.03, 1.05, 1.07, 1.08, 1.08, 1.08]
+DEATH_SY = [1.0, 0.97, 0.92, 0.86, 0.8, 0.75, 0.72, 0.72]
+VENOM_FADE = {(184, 224, 80): (90, 138, 74), (138, 192, 96): (90, 138, 74), (244, 240, 224): (176, 144, 92)}
+
+
+ROAR_SX = [1.02, 1.03, 1.04, 1.05, 0.98, 0.96, 0.96, 0.99]
+ROAR_SY = [0.97, 0.94, 0.92, 0.9, 1.08, 1.13, 1.13, 1.05]
+
+
+SAND = [(216, 188, 132), (176, 144, 92), (138, 112, 72)]
+
+
+def burrow(idle_strip):
+    """Sand Scorpion burrow, 6 frames: the idle body sinks straight down into the sand (0, 6,
+    14, 24, 36, 50 px), cut off at the floor row 92; sand sprays up round it and a mound of
+    loose sand grows where it went in; the shadow goes on frame 3. Emerge = backwards."""
+    base = _cells(idle_strip)[0]
+    body, shadow = _body_layer(base)
+    bb = body.getbbox()
+    cx, half = (bb[0] + bb[2]) / 2, (bb[2] - bb[0]) / 2
+    cells = []
+    for k, d in enumerate((0, 6, 14, 24, 36, 50)):
+        cell = shadow.copy() if k < 3 else fw.Image.new("RGBA", (fw.F, fw.F))
+        moved = fw.Image.new("RGBA", (fw.F, fw.F))
+        moved.paste(body, (0, d))
+        mp = moved.load()
+        for y in range(fw.FEET_Y + 1, fw.F):
+            for x in range(fw.F):
+                mp[x, y] = (0, 0, 0, 0)
+        cell.alpha_composite(moved)
+        px = cell.load()
+        if k:
+            mound_w = half * (0.4 + 0.12 * k)
+            mound_h = 1 + k * 0.8
+            for y in range(fw.F):
+                for x in range(fw.F):
+                    t = ((x + 0.5 - cx) / mound_w) ** 2 + ((y + 0.5 - fw.FEET_Y) / mound_h) ** 2
+                    if t <= 1 and y <= fw.FEET_Y + 1:
+                        px[x, y] = SAND[0 if y < fw.FEET_Y - mound_h * 0.5 else 1 if t < 0.6 else 2] + (255,)
+            rnd = random.Random(k)
+            for _ in range(10 - k):
+                x = int(cx + rnd.uniform(-half - 4, half + 4))
+                y = int(fw.FEET_Y - rnd.uniform(2, 10 + k * 2))
+                if 0 <= x < fw.F and 0 <= y < fw.F:
+                    px[x, y] = SAND[rnd.randrange(3)] + (255,)
+        cells.append(fw.outline(cell) if k else cell)
+    return _join(cells)
+
+
 SLIMELET = 32
 
 
@@ -551,7 +637,13 @@ def main():
                 strip = lift(place(f, short, HOVER.get(key, 0)), LIFT[key])
                 if key in POST:
                     strip = POST[key](strip)
+                if key == "scorpion" and anim == "roar":
+                    strip = squash_stretch(strip, ROAR_SX, ROAR_SY)
                 strip.save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                if key == "scorpion" and anim == "idle":
+                    b = burrow(strip)
+                    b.save(os.path.join(fw.SRC, f"{name}_burrow_{short}.png"))
+                    _join(_cells(b)[::-1]).save(os.path.join(fw.SRC, f"{name}_emerge_{short}.png"))
                 if key == "slime" and anim == "idle":
                     split(strip).save(os.path.join(fw.SRC, f"{name}_split_{short}.png"))
                     if short == "down":
@@ -565,6 +657,12 @@ def main():
         death = find(frames, DEATH.get(key, "death"), "south")
         if key == "slime":
             melt_strip.save(os.path.join(fw.SRC, f"{name}_death.png"))
+        elif key == "scorpion" and death:
+            d = squash_stretch(lift(fw.place(death, "down"), LIFT[key]), DEATH_SX, DEATH_SY)
+            cells = _cells(d)
+            for c in cells[3:]:  # the venom glow dies out
+                lift(c, VENOM_FADE)
+            _join(cells).save(os.path.join(fw.SRC, f"{name}_death.png"))
         elif death:
             death = pick(death, ORDER.get((key, "death"), {}).get("south"))
             lift(fw.place(death, "down"), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_death.png"))

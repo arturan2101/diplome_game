@@ -952,6 +952,29 @@ A huge dome of toxic yellow-green slime with glowing spores inside, bracket fung
 | C | Acid glob: a wobbling toxic blob with a glint, drips trailing | assets/art/fx/acid_glob.png | 16x16, 4, loop | flies right, centre (8, 8); spawn acid_puddle where it lands | generated |
 | C | Slime ring: the landing wave, a ring of slime splashing outward, gaps opening as it fades | assets/art/fx/slime_ring.png | 64x64, 6, once | centre (32, 32), ring radius 6 ... 30 (like spore_ring) | generated |
 
+### 3. Sand Scorpion (id sand_scorpion, sand, mid boss)
+
+A colossal scorpion of cracked dark sandstone with jagged edges and blackened bronze spikes, a cluster of toxic green eyes, saw-toothed pincers and a barbed tail whose hooked stinger drips green venom (the author's scarier second concept). A PixelLab 8-direction **object** with object animations, scaled 0.8; the carapace is lifted a step in the finisher (the author wanted it a little lighter, so it reads on the dark sand floor) and stray violet venom is turned green. burrow / emerge are built from the idle; the roar's crouch and rear and the death's collapse are strengthened by squash and stretch in the finisher (the PixelLab clips hardly moved).
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: breathes, the tail sways, venom drips | assets/art/enemies/sand_scorpion_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: scuttles, legs in rhythm | sand_scorpion_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Sting: tail pulled back and coiled, then whipped over and stabbed down in front | sand_scorpion_sting_<dir>.png | 96x96, 8 (10 fps) | coiled 1-3 (hold 3), **stab 4** (spawn venom_hit there), 5-6 held down, 7 back | generated |
+| C | Spray: pincers dug into the sand and pulled back, then flung forward throwing a fan of sand | sand_scorpion_spray_<dir>.png | 96x96, 8 (10 fps) | dig in 1-3 (hold 3), **fling 4** (spawn the sand fan), 5-6 sand falling, 7 back | generated |
+| C | Burrow: sinks into the sand, sand spraying, a mound left (built from the idle) | sand_scorpion_burrow_<dir>.png | 96x96, 6 (10 fps) | 0 standing, 1-4 sinking, **5 gone** (only the mound); the shadow goes on 3 | generated |
+| C | Emerge: burrow backwards (like the Pharaoh's sink / emerge) | sand_scorpion_emerge_<dir>.png | 96x96, 6 (10 fps) | 0 mound, 1-4 rising, 5 standing; spawn emerge_burst on 0-1 | generated |
+| C | Summon: pincers raised, clacked together, legs drumming (calls the scarabs) | sand_scorpion_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4, lower 5 | generated |
+| C | Roar (phase 2): crouches, then rears up with pincers spread | sand_scorpion_roar_<dir>.png | 96x96, 8 (10 fps) | crouch 0-3, rear 4-7 | generated |
+| C | Hurt: jolts back | sand_scorpion_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: the tail droops, it sinks flat to the ground, the venom glow dies | sand_scorpion_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Scorpion | sand_scorpion_frames.tres | - | idle/walk loop | generated |
+| C | Burrow mound: a long low ridge of pushed-up sand moving under the floor, cracking crest, grains rolling off, dark clods behind | assets/art/fx/burrow_mound.png | 32x32, 4, loop | moves up the frame (rotate for the direction), centre (16, 15) | generated |
+| C | Emerge burst: a fountain of sand and stone thrown up and out, falling back into a ring of loose sand | assets/art/fx/emerge_burst.png | 64x64, 6, once | centre (32, 40) = the floor point | generated |
+| C | Venom hit: a bright toxic-green splash crown with droplets, then a sizzling puddle that fades | assets/art/fx/venom_hit.png | 32x32, 5, once | centre (16, 18) | generated |
+
+Reused: the scarabs (escort).
+
 ## Batch 21 (the final bosses' own attacks)
 
 The author gave the four final bosses attacks of their own instead of the Pharaoh's and the Mother's patterns. Effects drawn by `tools/art/make_final_bosses.py` (part names in its `PARTS`), new boss strips by `tools/art/finish_final_bosses.py`.

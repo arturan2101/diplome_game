@@ -978,8 +978,113 @@ def make_slime_fx():
     print("slime fx done")
 
 
+# ------------------------------------------------------------------ Sand Scorpion (batch 20)
+
+def burrow_mound(frame):
+    """The scorpion moving under the sand, 32x32, loop of 4: a long low ridge of pushed-up
+    sand (light on the top-left, darker on the lower right, an outline of dark sand, not
+    black), its crest cracking, grains rolling off the sides, a shadow row under it and dark
+    sand trailing
+    behind it as clods. It moves up the frame (rotate for the direction). Centre (16, 15)."""
+    c = Canvas(32, 32)
+    rnd = random.Random(500 + frame)
+    for y in range(32):
+        for x in range(32):
+            dx, dy = (x + 0.5 - 16) / 10, (y + 0.5 - 15) / 7
+            d = math.hypot(dx, dy)
+            if d <= 1:
+                light = dx + dy * 0.4
+                k = "D" if light < -0.35 else "S" if light < 0.35 else "9"
+                if d > 0.88:
+                    k = "8"
+                c.set(x, y, k)
+    for i, (x, y) in enumerate(((13, 24), (18, 25), (15, 27), (17, 29), (14, 30))):  # clods behind
+        if (i + frame) % 4 != 0:
+            c.set(x, y, "8")
+            c.set(x + 1, y, "9")
+    for x in range(8, 25):  # its shadow on the floor
+        if 0 <= 22 < 32 and c.get(x, 22) == ".":
+            c.set(x, 22, "6")
+    for y in range(9, 21):  # crest crack, wandering a little
+        if (y + frame) % 3:
+            c.set(16 + (1 if (y // 3 + frame) % 2 else 0), y, "9")
+    for _ in range(6):
+        side = rnd.choice((-1, 1))
+        c.set(16 + side * rnd.uniform(10, 12), rnd.uniform(10, 20), rnd.choice("DS9"))
+    return c.img
+
+
+def emerge_burst(frame):
+    """The scorpion bursting out of the sand, 64x64, 6 frames once: a fountain of sand and
+    stone chunks thrown up and out from the centre, then falling back into a ring of
+    loose sand that settles. Centre (32, 40) (the floor point)."""
+    c = Canvas(64, 64)
+    rnd = random.Random(600)
+    bits = [(rnd.uniform(-math.pi, 0), rnd.uniform(0.5, 1.0), rnd.choice("DS9")) for _ in range(26)]
+    up = (0.4, 0.9, 1.0, 0.8, 0.5, 0.2)[frame]
+    out = (6, 12, 18, 22, 25, 27)[frame]
+    for ang, f, k in bits:
+        x = 32 + math.cos(ang) * out * f * 1.2
+        y = 40 + math.sin(ang) * out * f * up * 1.4 + (frame * frame * 0.6 if frame > 2 else 0)
+        c.set(x, y, k)
+        if frame < 4 and f > 0.8:
+            c.set(x + 1, y, k)
+    ry = (2, 3, 4, 4, 4, 4)[frame]
+    rx = (8, 14, 18, 21, 23, 24)[frame]
+    for y in range(64):
+        for x in range(64):
+            d = math.hypot((x + 0.5 - 32) / rx, (y + 0.5 - 40) / ry)
+            if 0.7 <= d <= 1.0 and (frame < 4 or (x + y) % 2):
+                c.set(x, y, "S" if y < 40 else "9")
+    c.outline(skip=("d",))
+    return c.img
+
+
+def venom_hit(frame):
+    """The scorpion's venom splashing on a hit, 32x32, 5 frames once: a bright toxic-green
+    splash crown with droplets, then a sizzling puddle that fades. Centre (16, 18)."""
+    c = Canvas(32, 32)
+    rnd = random.Random(700)
+    drops = [(rnd.uniform(-math.pi, 0.3), rnd.uniform(0.6, 1.0)) for _ in range(10)]
+    if frame <= 1:
+        r0 = (5.0, 7.5)[frame]
+        for y in range(32):
+            for x in range(32):
+                d = math.hypot(x + 0.5 - 16, (y + 0.5 - 18) * 1.2)
+                if d <= r0:
+                    c.set(x, y, "W" if d < r0 - 2.5 else "v" if d < r0 - 1.2 else "V")
+    reach = (6, 11, 14, 14, 14)[frame]
+    for a, f in drops:
+        if frame >= 3:
+            break
+        x, y = 16 + math.cos(a) * reach * f, 18 + math.sin(a) * reach * f * 0.8 + frame * 1.5
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            c.set(x + dx, y + dy, "v" if frame < 2 else "V")
+        c.set(x, y + 2, "G")
+    if frame >= 2:  # puddle
+        rx, ry = (9, 10, 9)[frame - 2], (4, 4.5, 4)[frame - 2]
+        for y in range(32):
+            for x in range(32):
+                if math.hypot((x + 0.5 - 16) / rx, (y + 0.5 - 21) / ry) <= 1:
+                    if frame == 4 and (x + y) % 2:
+                        continue
+                    c.set(x, y, "V" if frame < 4 else "G")
+        if frame < 4:
+            for bx, by in ((13, 20), (18, 21)):
+                c.set(bx, by - (frame - 2), "v")
+    c.outline()
+    return c.img
+
+
+def make_scorpion_fx():
+    strip([burrow_mound(i) for i in range(4)]).save(f"{FX}/burrow_mound.png")
+    strip([emerge_burst(i) for i in range(6)]).save(f"{FX}/emerge_burst.png")
+    strip([venom_hit(i) for i in range(5)]).save(f"{FX}/venom_hit.png")
+    print("scorpion fx done")
+
+
 PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit,
-         "knight": make_knight, "siren_attacks": make_siren_attacks, "attacks": make_attacks, "slime": make_slime_fx}
+         "knight": make_knight, "siren_attacks": make_siren_attacks, "attacks": make_attacks, "slime": make_slime_fx, "scorpion": make_scorpion_fx}
 
 
 def main():
