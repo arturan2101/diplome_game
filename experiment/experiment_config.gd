@@ -103,6 +103,10 @@ extends Resource
 ## the run (more spell or weapon damage, or more health; progression/boss_rewards.tres).
 ## Off in the clean series and the playtest.
 @export var boss_rewards: bool = true
+## Stage 55, step 3d (author: spell power is earned, not given): the elements no longer
+## grow with depth by themselves (Game.spell_depth_share); only the camp's "Elemental
+## might" and the boss rewards make them stronger. Off in the clean series and the playtest.
+@export var earned_spell_power: bool = true
 
 
 ## The switches as plain data for the log.
@@ -115,4 +119,5 @@ func to_dictionary() -> Dictionary:
 			"boss_chest": boss_chest, "elemental_bosses": elemental_bosses,
 			"breakable_cover": breakable_cover, "extra_floor_styles": extra_floor_styles,
 			"boss_escort_on_seal": boss_escort_on_seal, "denser_sections": denser_sections,
-			"falling_stones": falling_stones, "boss_rewards": boss_rewards}
+			"falling_stones": falling_stones, "boss_rewards": boss_rewards,
+			"earned_spell_power": earned_spell_power}

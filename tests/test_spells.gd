@@ -148,10 +148,12 @@ func _test_spell_power() -> void:
 	await physics_frames(2)
 	var catalog: EnemyCatalog = game._director.catalog
 	var pressure: bool = game._director.settings.depth_pressure
-	check(is_equal_approx(first, game.spell_base_power)
-			and is_equal_approx(game.player.spell_power, game.spell_base_power * catalog.hp_multiplier(4, pressure)),
-			"the game's spell power: x%.2f on the first floor, x%.2f at depth 5, as the enemies' health grows"
-			% [first, game.player.spell_power])
+	# Stage 55, step 3d: with earned_spell_power only spell_depth_share of that growth is left.
+	var share: float = game.spell_depth_share if GameManager.config.earned_spell_power else 1.0
+	check(is_equal_approx(first, game.spell_base_power) and is_equal_approx(game.player.spell_power,
+			game.spell_base_power * (1.0 + share * (catalog.hp_multiplier(4, pressure) - 1.0))),
+			"the game's spell power: x%.2f on the first floor, x%.2f at depth 5 (share %.2f of the enemies' health growth)"
+			% [first, game.player.spell_power, share])
 	game.queue_free()
 	await physics_frames(2)
 

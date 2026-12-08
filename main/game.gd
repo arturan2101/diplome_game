@@ -89,6 +89,9 @@ const DEBUG_ZOOM_SCRIPT: String = "res://tools/debug/debug_camera_zoom.gd"
 ## depth (EnemyCatalog.hp_multiplier), so a spell keeps its share of an enemy's health.
 ## Spells only exist with ExperimentConfig.spells_enabled (off in the clean series).
 @export var spell_base_power: float = 1.5
+## With ExperimentConfig.earned_spell_power (stage 55, step 3d): the share of that depth
+## growth the elements still get by themselves (0 = none, 0.5 = half, 1 = all of it).
+@export var spell_depth_share: float = 0.0
 ## The boss chest holds this many times the coins of an ordinary chest.
 @export var boss_chest_coin_scale: float = 2.0
 ## Sound of the boss chest opening (stage 48, batch 15 part 5).
@@ -1050,10 +1053,13 @@ func _on_spell_choice_closed(learned: SpellData) -> void:
 
 
 ## The player's spell power for the current depth (spell_base_power times the enemies'
-## health growth there), times the camp's "Elemental might" (stage 55, step 3b).
+## health growth there, or only spell_depth_share of it with earned_spell_power), times
+## the camp's "Elemental might" (stage 55, step 3b) and the boss rewards (step 3c).
 func _update_spell_power() -> void:
-	player.spell_power = spell_base_power * _director.catalog.hp_multiplier(GameManager.depth,
-			_director.settings.depth_pressure) * (1.0 + _perk_spell_power()) * (1.0 + _reward_spell_power)
+	var growth: float = _director.catalog.hp_multiplier(GameManager.depth, _director.settings.depth_pressure) - 1.0
+	if GameManager.config.earned_spell_power:
+		growth *= spell_depth_share
+	player.spell_power = spell_base_power * (1.0 + growth) * (1.0 + _perk_spell_power()) * (1.0 + _reward_spell_power)
 
 
 ## The camp's spell power bonus (0.2 = +20%), 0 without the progress between runs.

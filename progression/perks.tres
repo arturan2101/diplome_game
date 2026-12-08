@@ -3,7 +3,10 @@
 [ext_resource type="Script" path="res://progression/perk_tree.gd" id="1"]
 [ext_resource type="Script" path="res://progression/perk_data.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/perk_icons.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/fireball_icon.tres" id="spell_power_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_spell_power"]
+atlas = ExtResource("3")
+region = Rect2(160, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="icon_health"]
 atlas = ExtResource("3")
@@ -167,7 +170,7 @@ script = ExtResource("2")
 id = &"spell_power"
 display_name = "Elemental might"
 description = "spells hit harder"
-icon = ExtResource("spell_power_icon")
+icon = SubResource("icon_spell_power")
 effect = 10
 values = PackedFloat32Array(0.1, 0.2, 0.3)
 costs = PackedInt32Array(2, 4, 7)
