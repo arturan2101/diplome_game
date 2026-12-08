@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="InfernoPattern" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/inferno_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_trail_warn.png" id="warn"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/inferno_cell.png" id="fire"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 1.0
+damage = 10
+knockback = 0.0
+warn_sound = &"meteor_fall"
+strike_sound = &"lava_crack"
+cast_animation = "wheel"
+cast_at_home = true
+warn_color = Color(1, 0.5, 0.1, 0.35)
+strike_color = Color(1, 0.45, 0.1, 0.85)
+strike_fps = 10.0
+area_radius = 180.0
+safe_radius = 48.0
+close_speed = 50.0
+hold_time = 1.2
+warn_lead = 0.5
+warn_texture = ExtResource("warn")
+strike_texture = ExtResource("fire")
+warn_frames = 2
+warn_fps = 8.0
+strike_frames = 4

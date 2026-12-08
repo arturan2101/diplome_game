@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="GuardianData" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/guardian_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/guardian.tres" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/flame_smith_hammer.tres" id="3"]
+[ext_resource type="PackedScene" path="res://actors/enemies/guardian.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/molten_ring.png" id="ring"]
+[ext_resource type="SpriteFrames" path="res://assets/art/enemies/flame_smith_frames.tres" id="frames"]
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/boss_pattern.gd" id="pattern_script"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/smith_crack.tres" id="smith_crack"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/smith_crack_triple.tres" id="smith_crack_triple"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/smith_forge.tres" id="smith_forge"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/smith_mines.tres" id="smith_mines"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/smith_mines_more.tres" id="smith_mines_more"]
+[ext_resource type="Texture2D" path="res://assets/art/level/anvil.png" id="anvil"]
+[ext_resource type="Texture2D" path="res://assets/art/level/anvil_hot.png" id="anvil_hot"]
+
+[resource]
+script = ExtResource("1")
+attack_sound = &"warden_slam"
+death_sound = &"warden_death"
+shockwave_sound = &"lava_crack"
+roar_sound = &"warden_roar"
+summon_sound = &"warden_summon"
+boss_music = &"boss_elemental"
+shard_drop = 5
+id = &"flame_smith"
+display_name = "Flame Smith"
+sprite = ExtResource("2")
+sprite_frames = ExtResource("frames")
+sprite_scale = 2.0
+body_radius = 11.0
+danger_cost = 16
+max_hp = 650
+move_speed = 32.0
+detection_range = 150.0
+attack_range = 32.0
+windup = 0.8
+attack_strike_frame = 4
+feet_row = 92
+recovery = 0.8
+weapon = ExtResource("3")
+scene = ExtResource("4")
+is_boss = true
+escort_ids = Array[StringName]([&"magma_beetle"])
+phase_two_speed_multiplier = 1.2
+shockwave_damage = 10
+summon_id = &"magma_beetle"
+summon_interval = 13.0
+summon_max_alive = 3
+floor_style = &"fire"
+shockwave_ring = ExtResource("ring")
+slam_animation = "hammer"
+wave_animation = "rings"
+patterns_phase_one = Array[ExtResource("pattern_script")]([ExtResource("smith_crack"), ExtResource("smith_mines")])
+patterns_phase_two = Array[ExtResource("pattern_script")]([ExtResource("smith_crack_triple"), ExtResource("smith_mines_more"), ExtResource("smith_forge")])
+pattern_cooldown = 4.0
+pattern_cooldown_phase_two = 2.8
+home_prop_texture = ExtResource("anvil")
+home_prop_hot_texture = ExtResource("anvil_hot")
+home_prop_hot_frames = 4
+home_prop_hot_fps = 8.0
+home_prop_offset = Vector2(0, -26)
+home_prop_foot_row = 30.0

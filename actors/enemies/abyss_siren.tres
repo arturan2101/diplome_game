@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GuardianData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="GuardianData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/guardian_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/guardian.tres" id="2"]
@@ -8,10 +8,10 @@
 [ext_resource type="Resource" path="res://actors/enemies/boss_effects/whirlpool.tres" id="special"]
 [ext_resource type="SpriteFrames" path="res://assets/art/enemies/abyss_siren_frames.tres" id="frames"]
 [ext_resource type="Script" path="res://actors/enemies/boss_patterns/boss_pattern.gd" id="pattern_script"]
-[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_fan.tres" id="siren_fan"]
-[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_cross.tres" id="siren_cross"]
-[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_cross_double.tres" id="siren_cross_double"]
-[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_sweep.tres" id="siren_sweep"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_tide.tres" id="siren_tide"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_tide_cross.tres" id="siren_tide_cross"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_song.tres" id="siren_song"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/siren_song_strong.tres" id="siren_song_strong"]
 
 [resource]
 script = ExtResource("1")
@@ -62,7 +62,7 @@ special_spread = 48.0
 special_stagger = 0.2
 special_windup = 0.9
 special_cooldown = 7.0
-patterns_phase_one = Array[ExtResource("pattern_script")]([ExtResource("siren_fan"), ExtResource("siren_cross")])
-patterns_phase_two = Array[ExtResource("pattern_script")]([ExtResource("siren_cross_double"), ExtResource("siren_fan"), ExtResource("siren_sweep")])
+patterns_phase_one = Array[ExtResource("pattern_script")]([ExtResource("siren_tide"), ExtResource("siren_song")])
+patterns_phase_two = Array[ExtResource("pattern_script")]([ExtResource("siren_tide_cross"), ExtResource("siren_song_strong")])
 pattern_cooldown = 4.5
 pattern_cooldown_phase_two = 3.0

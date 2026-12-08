@@ -23,6 +23,10 @@ const TICK_EPSILON: float = 0.001
 ## An enemy on the patch walks at slow_multiplier for slow_time seconds; 0 = no slowing.
 @export var slow_multiplier: float = 1.0
 @export var slow_time: float = 0.0
+## Stage 55 (the Abyss Siren's whirlpools): the patch drags the player within
+## pull_radius towards its centre at pull_speed pixels a second while it lasts; 0 = no pull.
+@export var pull_speed: float = 0.0
+@export var pull_radius: float = 0.0
 @export_group("Impact")
 ## Sound of the impact (the meteor, a geyser), stage 46.
 @export var impact_sound: StringName = &""

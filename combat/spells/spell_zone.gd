@@ -141,6 +141,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _look != null:
 		_look.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
+	if _stats.pull_speed > 0.0 and _time_left > 0.0:
+		_pull_players()
 	# Exactly ticks_at() ticks, the first at once; the patch goes when its time is up.
 	_tick_left -= delta
 	if _tick_left <= 0.0 and _ticks_left > 0:
@@ -151,6 +153,16 @@ func _physics_process(delta: float) -> void:
 	if _time_left <= 0.0 and _ticks_left == 0:
 		queue_free()
 		set_physics_process(false)
+
+
+## Drags the players within pull_radius towards the centre (stage 55, whirlpools).
+func _pull_players() -> void:
+	for hurtbox: Hurtbox in AreaDamage.targets(get_world_2d().direct_space_state, global_position,
+			_stats.pull_radius, _target_mask, _wall_mask):
+		var player: Player = hurtbox.get_parent() as Player
+		if player != null:
+			var toward: Vector2 = global_position - player.global_position
+			player.drift(toward.limit_length(1.0) * _stats.pull_speed, 0.1)
 
 
 func _impact() -> void:

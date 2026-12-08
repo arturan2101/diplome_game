@@ -33,7 +33,9 @@ func is_lit(wave: int, cell: Vector2i) -> bool:
 
 ## Seconds from now until wave w bursts.
 func wave_strike(wave: int) -> float:
-	return start_delay + pattern.warn_time * (wave + 1) - age
+	var field: FieldPattern = pattern as FieldPattern
+	var between: float = field.interval() if field != null else pattern.warn_time
+	return start_delay + pattern.warn_time + between * wave - age
 
 
 ## Fixes the cells' corners once the field stands in the level.
@@ -85,6 +87,15 @@ func _update(_delta: float) -> void:
 				_reach_radius(), target_mask, 0):
 			if _waves[wave].has(_level.cell_at(hurtbox.global_position)):
 				_hit(hurtbox, Vector2.ZERO)
+				_slow(hurtbox)
+
+
+## A flood slows the player standing in it (stage 55).
+func _slow(hurtbox: Hurtbox) -> void:
+	var field: FieldPattern = pattern as FieldPattern
+	var player: Player = hurtbox.get_parent() as Player
+	if field != null and player != null and field.slow_time > 0.0:
+		player.slow(field.slow_multiplier, field.slow_time)
 
 
 ## A circle that holds every cell of the field.
@@ -107,6 +118,9 @@ func _draw() -> void:
 		# Both play once and hold their last frame: the warning over its whole time.
 		var progress: float = 1.0 - strike / maxf(pattern.warn_time, 0.001) if warning else -strike / maxf(burst_time, 0.001)
 		var frame: int = clampi(int(progress * frames), 0, maxi(frames, 1) - 1)
+		var field_pattern: FieldPattern = pattern as FieldPattern
+		if not warning and field_pattern != null and field_pattern.burst_loops:
+			frame = BossHazard.frame_at(-strike, pattern.strike_fps, frames)
 		var color: Color = pattern.warn_color if warning else pattern.strike_color
 		var alpha: float = lerpf(0.5, 1.0, progress) if warning else 1.0 - progress * 0.5
 		var field: FieldPattern = pattern as FieldPattern

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PullPattern" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/pull_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/song_ring.png" id="ring"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.9
+damage = 14
+knockback = 200.0
+strike_sound = &"water_wave"
+cast_animation = "song"
+warn_color = Color(0.55, 0.85, 1, 0.7)
+strike_color = Color(0.45, 0.8, 1, 1)
+radius = 240.0
+pull_speed = 70.0
+pull_time = 3.0
+burst_radius = 40.0
+ring_texture = ExtResource("ring")
+ring_frames = 4
+ring_art_radius = 10.5

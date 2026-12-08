@@ -65,6 +65,8 @@ var _burrow: Burrow = Burrow.NONE
 var _burrow_left: float = 0.0
 ## Where the boss comes up.
 var _burrow_to: Vector2 = Vector2.ZERO
+## The prop standing at home (GuardianData.home_prop_texture), made on the first frame.
+var _home_prop: AnimatedSprite2D = null
 
 
 func _ready() -> void:
@@ -84,6 +86,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _home_prop == null and _stats.home_prop_texture != null:
+		_place_home_prop()
 	if is_dormant:
 		return
 	if not _home_known:
@@ -472,6 +476,42 @@ func _slow_player(hurtbox: Hurtbox) -> void:
 	var player: Player = hurtbox.get_parent() as Player
 	if player != null:
 		player.slow(_stats.shockwave_slow_multiplier, _stats.shockwave_slow_time)
+
+
+## The prop at home, or null (the Flame Smith's anvil).
+func get_home_prop() -> AnimatedSprite2D:
+	return _home_prop if is_instance_valid(_home_prop) else null
+
+
+## Puts the home prop beside where the boss stands (his home), cold; it glows in the
+## second phase. It lives in the level like an arrow, so it goes with the section.
+func _place_home_prop() -> void:
+	var frames: SpriteFrames = SpriteFrames.new()
+	frames.add_animation(&"cold")
+	frames.add_frame(&"cold", _stats.home_prop_texture)
+	if _stats.home_prop_hot_texture != null:
+		frames.add_animation(&"hot")
+		frames.set_animation_speed(&"hot", _stats.home_prop_hot_fps)
+		var count: int = maxi(_stats.home_prop_hot_frames, 1)
+		var width: float = float(_stats.home_prop_hot_texture.get_width()) / count
+		for i in count:
+			var region: AtlasTexture = AtlasTexture.new()
+			region.atlas = _stats.home_prop_hot_texture
+			region.region = Rect2(width * i, 0.0, width, _stats.home_prop_hot_texture.get_height())
+			frames.add_frame(&"hot", region)
+	_home_prop = AnimatedSprite2D.new()
+	_home_prop.name = "HomeProp"
+	_home_prop.sprite_frames = frames
+	_home_prop.centered = false
+	var size: Vector2 = _stats.home_prop_texture.get_size()
+	_home_prop.offset = Vector2(-size.x * 0.5, -_stats.home_prop_foot_row)
+	_home_prop.add_to_group(Arrow.GROUP)
+	get_parent().add_child(_home_prop)
+	_home_prop.global_position = global_position + _stats.home_prop_offset
+	_home_prop.play(&"cold")
+	phase_changed.connect(func(new_phase: int) -> void:
+		if new_phase == 2 and get_home_prop() != null and frames.has_animation(&"hot"):
+			_home_prop.play(&"hot"))
 
 
 func _check_phase(_info: DamageInfo) -> void:

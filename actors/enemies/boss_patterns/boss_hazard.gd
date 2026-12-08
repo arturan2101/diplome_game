@@ -146,6 +146,24 @@ func _hurtboxes_in_band(from: Vector2, angle: float, length: float, half_width: 
 	return found
 
 
+## The target hurtboxes within a circle (world coordinates; stage 55).
+func _hurtboxes_in_circle(center: Vector2, radius: float) -> Array[Hurtbox]:
+	var found: Array[Hurtbox] = []
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = radius
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, center)
+	query.collision_mask = target_mask
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for result: Dictionary in get_world_2d().direct_space_state.intersect_shape(query):
+		var hurtbox: Hurtbox = result["collider"] as Hurtbox
+		if hurtbox != null and not hurtbox in found:
+			found.append(hurtbox)
+	return found
+
+
 ## How far a line from a world point along an angle runs over the level before a wall
 ## stops it, at most max_length (without a level: max_length). Lines lash over pits and
 ## pillars (cover): a pillar in the middle of an arena must not break a sweep.

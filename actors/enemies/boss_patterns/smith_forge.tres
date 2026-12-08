@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SparkPattern" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/spark_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/forge_spark.png" id="spark"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.8
+damage = 9
+knockback = 100.0
+warn_sound = &"warden_slam"
+cast_animation = "hammer"
+cast_at_home = true
+warn_color = Color(1, 0.75, 0.3, 0.8)
+strike_color = Color(1, 0.8, 0.3, 1)
+count = 12
+speed = 120.0
+waves = 3
+wave_delay = 0.55
+spark_radius = 5.0
+max_range = 300.0
+spark_texture = ExtResource("spark")
+spark_frames = 4

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AnchorPattern" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/anchor_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/water_beam_warn.png" id="warn"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/anchor.png" id="anchor"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/anchor_chain.png" id="chain"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/anchor_hit.png" id="hit"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.6
+damage = 12
+knockback = 160.0
+warn_sound = &"warden_throw"
+strike_sound = &"warden_slam"
+cast_animation = "anchor"
+warn_texture = ExtResource("warn")
+warn_frames = 2
+warn_fps = 8.0
+warn_color = Color(0.55, 0.8, 0.9, 0.6)
+strike_color = Color(0.35, 0.35, 0.4, 1)
+reach = 230.0
+fly_speed = 440.0
+reel_speed = 320.0
+pause = 0.3
+head_radius = 10.0
+chain_half_width = 4.0
+impact_radius = 22.0
+anchor_texture = ExtResource("anchor")
+anchor_frames = 4
+chain_texture = ExtResource("chain")
+impact_texture = ExtResource("hit")
+impact_frames = 5

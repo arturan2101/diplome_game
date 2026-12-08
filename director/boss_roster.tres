@@ -18,8 +18,8 @@ final_ids = Array[StringName]([&"mycelium_mother"])
 [sub_resource type="Resource" id="flooded"]
 script = ExtResource("2")
 style = &"flooded"
-intermediate_id = &""
-final_ids = Array[StringName]([&"tide_warden"])
+intermediate_id = &"tide_warden"
+final_ids = Array[StringName]([&"abyss_siren", &"drowned_king"])
 
 [sub_resource type="Resource" id="sand"]
 script = ExtResource("2")
@@ -30,8 +30,8 @@ final_ids = Array[StringName]([&"sun_pharaoh"])
 [sub_resource type="Resource" id="fire"]
 script = ExtResource("2")
 style = &"fire"
-intermediate_id = &""
-final_ids = Array[StringName]([&"molten_warden"])
+intermediate_id = &"molten_warden"
+final_ids = Array[StringName]([&"flame_smith", &"ifrit"])
 
 [resource]
 script = ExtResource("1")

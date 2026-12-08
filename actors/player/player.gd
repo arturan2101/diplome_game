@@ -97,6 +97,10 @@ var _sure_crit_left: float = 0.0
 var _slow_left: float = 0.0
 var _step_left: float = 0.0
 var _slow_multiplier: float = 1.0
+## Stage 55: something pulls the player along (a whirlpool, the Abyss Siren's song): this
+## velocity is added to the walk while _drift_left lasts. A dash breaks free of it.
+var _drift: Vector2 = Vector2.ZERO
+var _drift_left: float = 0.0
 ## The grip round the legs (the drowned's seaweed, the mummy's bandages), made when first
 ## shown and hidden when the slow ends.
 var _slow_mark: StripSprite = null
@@ -136,6 +140,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_sure_crit_left = maxf(_sure_crit_left - delta, 0.0)
 	_slow_left = maxf(_slow_left - delta, 0.0)
+	_drift_left = maxf(_drift_left - delta, 0.0)
 	if _slow_mark != null and _slow_mark.visible and not is_slowed():
 		_slow_mark.visible = false
 	_move(delta)
@@ -252,6 +257,18 @@ func slow(multiplier: float, seconds: float) -> void:
 	if _slow_left <= 0.0 or multiplier < _slow_multiplier:
 		_slow_multiplier = clampf(multiplier, 0.0, 1.0)
 	_slow_left = maxf(_slow_left, seconds)
+
+
+## Pulls the player with this velocity for a moment (stage 55); a stronger pull wins.
+func drift(pull: Vector2, seconds: float) -> void:
+	if _drift_left <= 0.0 or pull.length() >= _drift.length():
+		_drift = pull
+	_drift_left = maxf(_drift_left, seconds)
+
+
+## The pull on the player now (zero when nothing pulls).
+func get_drift() -> Vector2:
+	return _drift if _drift_left > 0.0 else Vector2.ZERO
 
 
 func is_slowed() -> bool:
@@ -419,7 +436,10 @@ func _move(delta: float) -> void:
 		velocity = velocity.move_toward(input_dir * speed, acceleration * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, deceleration * delta)
+	var pull: Vector2 = get_drift()
+	velocity += pull
 	move_and_slide()
+	velocity -= pull
 	_step_sounds(delta)
 
 

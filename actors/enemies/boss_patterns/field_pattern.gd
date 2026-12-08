@@ -5,7 +5,9 @@ extends BossPattern
 ## several waves the next one lights the other half as the first bursts, so the player
 ## steps into the cells that have just burst.
 
-enum Layout { STRIPES, CHECKER, RINGS }
+## HALVES (stage 55, the Drowned King's flood): one half of the room on one side of
+## the boss, then the other.
+enum Layout { STRIPES, CHECKER, RINGS, HALVES }
 
 @export var layout: Layout = Layout.CHECKER
 ## STRIPES and CHECKER: the width of a stripe or a square, in tiles.
@@ -22,6 +24,13 @@ enum Layout { STRIPES, CHECKER, RINGS }
 ## Seconds a burst hurts after the strike, and how long its art plays.
 @export var active_time: float = 0.15
 @export var burst_time: float = 0.4
+## Stage 55 (a flood that stays): seconds between two waves' strikes (0 = warn_time, the
+## next wave warns while the last bursts); the burst art loops at strike_fps instead of
+## playing once; a player on a burst cell is slowed.
+@export var wave_interval: float = 0.0
+@export var burst_loops: bool = false
+@export_range(0.0, 1.0) var slow_multiplier: float = 1.0
+@export var slow_time: float = 0.0
 
 
 func cast(host: Node, origin: Vector2, _target: Vector2, caster: Node, source_id: StringName,
@@ -64,8 +73,16 @@ func is_lit(cell: Vector2i, center: Vector2i, distance: float, parity: int, alon
 			return posmod((bx if along_x else by) + parity, 2) == 0
 		Layout.RINGS:
 			return posmod(floori(distance / maxf(ring_width, 1.0)) + parity, 2) == 0
+		Layout.HALVES:
+			var offset: int = cell.x - center.x if along_x else cell.y - center.y
+			return (offset >= 0) == (parity == 0)
 	return posmod(bx + by + parity, 2) == 0
 
 
+## Seconds between two waves' strikes.
+func interval() -> float:
+	return wave_interval if wave_interval > 0.0 else warn_time
+
+
 func get_duration() -> float:
-	return warn_time * maxi(waves, 1) + active_time
+	return warn_time + interval() * (maxi(waves, 1) - 1) + active_time

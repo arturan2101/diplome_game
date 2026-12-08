@@ -20,18 +20,29 @@ func run() -> void:
 			"on in the full game, off in the clean series and the playtest")
 
 
-## The roster as shipped (until the new bosses' art is in): every style's own boss on
-## its last depth, nothing on the first, as before the roster.
+## The roster as shipped (stage 55, step 6): the ruins, fungal and sand floors as before
+## (their new bosses are still to come), the flooded and fire floors with their Warden
+## first and a final boss of two after.
 func _test_same_as_before() -> void:
 	var director: Director = GameManager.make_director()
 	check(director.settings.boss_roster != null, "the full game uses the roster")
 	var table: FloorStyleTable = director.settings.floor_styles
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var same: bool = true
-	for depth in DEPTHS:
-		var old: StringName = director.boss_for_depth(depth).id if (depth + 1) % 2 == 0 else &""
-		same = same and director.settings.boss_roster.boss_id_at(depth, table, rng) == old
-	check(same, "the shipped roster gives the same bosses as before")
+	for style: StringName in [&"ruins", &"fungal", &"sand"]:
+		var depth: int = _first_depth(table, style)
+		same = same and director.settings.boss_roster.boss_id_at(depth, table, rng) == &"" 				and director.settings.boss_roster.boss_id_at(depth + 1, table, rng) == director.boss_for_depth(depth + 1).id
+	check(same, "the ruins, fungal and sand floors keep their one boss at the end")
+	var flooded: StyleBosses = director.settings.boss_roster.for_style(&"flooded")
+	var fire: StyleBosses = director.settings.boss_roster.for_style(&"fire")
+	check(flooded.intermediate_id == &"tide_warden" and flooded.final_ids == ([&"abyss_siren", &"drowned_king"] as Array[StringName])
+			and fire.intermediate_id == &"molten_warden" and fire.final_ids == ([&"flame_smith", &"ifrit"] as Array[StringName]),
+			"flooded: the Tide Warden, then the Abyss Siren or the Drowned King; fire: the Molten Warden, then the Flame Smith or the Ifrit")
+	var known: bool = true
+	for entry: StyleBosses in director.settings.boss_roster.styles:
+		for id: StringName in [entry.intermediate_id] + Array(entry.final_ids):
+			known = known and (id == &"" or director.catalog.get_by_id(id) != null)
+	check(known, "every boss of the roster is in the enemy catalog")
 
 
 func _test_roles() -> void:

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MinePattern" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/mine_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ingot_mine.png" id="lying"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ingot.png" id="ingot"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ingot_hit.png" id="hit"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.7
+damage = 12
+knockback = 160.0
+warn_sound = &"warden_throw"
+strike_sound = &"lava_crack"
+cast_animation = "throw"
+warn_color = Color(1, 0.45, 0.1, 0.35)
+count = 4
+spread = 64.0
+fly_time = 0.5
+fuse_time = 1.8
+blast_radius = 24.0
+arc_height = 28.0
+fly_texture = ExtResource("ingot")
+fly_frames = 4
+blast_texture = ExtResource("hit")
+blast_frames = 5
+lying_texture = ExtResource("lying")
+lying_frames = 4

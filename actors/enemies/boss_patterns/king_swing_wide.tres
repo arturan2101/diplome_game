@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="OrbitPattern" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/orbit_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/anchor.png" id="anchor"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/anchor_chain.png" id="chain"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 1.0
+damage = 12
+knockback = 180.0
+strike_sound = &"warden_throw"
+cast_animation = "wave"
+warn_color = Color(0.55, 0.8, 0.9, 0.6)
+strike_color = Color(0.35, 0.35, 0.4, 1)
+radius_from = 44.0
+radius_to = 175.0
+spin_time = 5.0
+turns_per_second = 0.6
+head_radius = 12.0
+head_texture = ExtResource("anchor")
+head_frames = 4
+chain_texture = ExtResource("chain")
+chain_half_width = 4.0

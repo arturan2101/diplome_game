@@ -103,6 +103,18 @@ enum SpecialPattern { LINE, AROUND_TARGET }
 ## Music while it fights.
 @export var boss_music: StringName = &"boss_warden"
 
+@export_group("Home prop (stage 55)")
+## Something that stands where the boss wakes, home_prop_offset from it (the Flame
+## Smith's anvil): a still frame, and from the second phase a looping strip (it glows
+## hot). Only for the look; the boss's spark rings fly from it. Null = none.
+@export var home_prop_texture: Texture2D
+@export var home_prop_hot_texture: Texture2D
+@export var home_prop_hot_frames: int = 4
+@export var home_prop_hot_fps: float = 8.0
+@export var home_prop_offset: Vector2 = Vector2(0.0, -24.0)
+## Row of the prop's frame it stands on (its foot is put on the spot).
+@export var home_prop_foot_row: float = 30.0
+
 @export_group("Own animations (stage 48)")
 ## Animation names ("<name>_<dir>") of the slam and the shockwave for a boss whose art
 ## names them differently from the Warden's "slam" and "wave"; empty = the Warden's.

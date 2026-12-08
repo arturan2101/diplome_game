@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ChasePattern" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/chase_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_pillar.png" id="pillar"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_pillar_warn.png" id="warn"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.8
+damage = 11
+knockback = 150.0
+warn_sound = &"meteor_fall"
+cast_animation = "meteor"
+warn_color = Color(1, 0.5, 0.1, 0.5)
+strike_color = Color(1, 0.55, 0.15, 1)
+count = 1
+speed = 62.0
+chase_time = 5.0
+radius = 12.0
+warn_texture = ExtResource("warn")
+pillar_texture = ExtResource("pillar")
+warn_frames = 2
+warn_fps = 8.0
+pillar_frames = 6
+foot_row = 30.0
+strike_fps = 10.0
