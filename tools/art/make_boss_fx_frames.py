@@ -5,6 +5,8 @@ them). Animations:
   lava_crack   - lava_crack_pool.png frames 0-3, 32x32, loop 6 fps (slam and boulder)
   geyser_warn  - geyser_warn.png, 16x16 x 4, loop 8 fps (ripples before a geyser)
   geyser       - geyser.png, 16x32 x 6, once 12 fps (the water column)
+  whirlpool_warn - whirlpool_warn.png, 32x32 x 4, loop 8 fps (the Abyss Siren's, stage 55)
+  whirlpool    - whirlpool.png, 32x32 x 4, loop 8 fps
 Usage: python tools/art/make_boss_fx_frames.py
 """
 
@@ -15,6 +17,8 @@ ANIMS = [
     ("lava_crack", "lava_crack_pool.png", 32, 32, 0, 4, 6.0, True),
     ("geyser_warn", "geyser_warn.png", 16, 16, 0, 4, 8.0, True),
     ("geyser", "geyser.png", 16, 32, 0, 6, 12.0, False),
+    ("whirlpool_warn", "whirlpool_warn.png", 32, 32, 0, 4, 8.0, True),
+    ("whirlpool", "whirlpool.png", 32, 32, 0, 4, 8.0, True),
 ]
 
 ext = []

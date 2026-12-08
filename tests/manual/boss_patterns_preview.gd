@@ -7,6 +7,7 @@ extends Node
 ## walk round them. With fight on the boss is awake and fights you as in the game, both
 ## phases (no servants come; you cannot die). Not part of the test suite.
 ## Usage: godot --path . res://tests/manual/boss_patterns_preview.tscn [-- <folder> [pharaoh]]
+## Any boss (stage 55): [-- <folder> <boss.tres> <theme.tres>]
 
 const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
 const ARENA: String = "res://rooms/arena.txt"
@@ -32,6 +33,9 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _label: Label = null
 var _boss: Guardian = null
 var _patterns: Array[BossPattern] = []
+## A boss and floor theme given on the command line (stage 55), else the Mother or Pharaoh.
+var _boss_path: String = ""
+var _theme_path: String = ""
 
 
 func _ready() -> void:
@@ -39,6 +43,11 @@ func _ready() -> void:
 	if args.size() > 0:
 		_out_dir = args[0]
 	pharaoh = pharaoh or args.has(PHARAOH_ARG)
+	for arg: String in args:
+		if arg.ends_with(".tres") and _boss_path == "":
+			_boss_path = arg
+		elif arg.ends_with(".tres"):
+			_theme_path = arg
 	Telemetry.write_enabled = false
 	GameManager.start_run(5050)
 	_rng.seed = 5050
@@ -61,7 +70,8 @@ func _ready() -> void:
 func _build() -> void:
 	_level = Level.new()
 	add_child(_level)
-	_level.set_theme(load(PHARAOH_THEME if pharaoh else MOTHER_THEME) as TileTheme)
+	var theme_path: String = _theme_path if _theme_path != "" else (PHARAOH_THEME if pharaoh else MOTHER_THEME)
+	_level.set_theme(load(theme_path) as TileTheme)
 	var rows: PackedStringArray = PackedStringArray()
 	for line: String in FileAccess.get_file_as_string(ARENA).split("\n"):
 		if line.strip_edges() != "" and not line.begins_with(";"):
@@ -70,7 +80,8 @@ func _build() -> void:
 	var middle: Vector2i = Vector2i(rows[0].length() / 2, rows.size() / 2)
 	# Where the game puts the boss: the floor cell nearest the arena's middle.
 	_center = _level.cell_center(_level.nearest_floor_cell(middle))
-	var stats: GuardianData = load(PHARAOH if pharaoh else MOTHER) as GuardianData
+	var boss_path: String = _boss_path if _boss_path != "" else (PHARAOH if pharaoh else MOTHER)
+	var stats: GuardianData = load(boss_path) as GuardianData
 	for pattern: BossPattern in stats.patterns_phase_one + stats.patterns_phase_two:
 		if not pattern in _patterns:
 			_patterns.append(pattern)

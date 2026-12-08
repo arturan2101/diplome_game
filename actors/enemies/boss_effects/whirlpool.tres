@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ZoneData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/spells/zone_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/boss_fx_frames.tres" id="frames"]
+
+[resource]
+script = ExtResource("1")
+impact_sound = &"water_wave"
+id = &"abyss_siren"
+display_name = "Whirlpool"
+color = Color(0.16, 0.45, 0.66, 1)
+tick_damage = PackedInt32Array(3, 3, 3)
+tick_interval = 0.5
+duration = PackedFloat32Array(3, 3, 3)
+radius = PackedFloat32Array(14, 14, 14)
+slow_multiplier = 0.55
+slow_time = 0.4
+impact_delay = 0.9
+impact_damage = PackedInt32Array(9, 9, 9)
+impact_radius = 14.0
+impact_knockback = 60.0
+frames = ExtResource("frames")
+level_animations = Array[StringName]([&"whirlpool", &"whirlpool", &"whirlpool"])
+look_radius = PackedFloat32Array(16, 16, 16)
+shadow_animation = &"whirlpool_warn"
