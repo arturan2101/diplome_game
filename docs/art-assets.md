@@ -809,3 +809,30 @@ Drawn in code: `tools/art/make_boss_patterns.py` (`python tools/art/make_boss_pa
 | C | Spore burst: a puff of toxic spores rising out of the cell, thinning into loose puffs, violet sparks | assets/art/fx/spore_burst.png | 16x16, 4, once | centre (8, 8), the cloud rises about 2 px | generated |
 | N | Sun cell warning (Sand Pharaoh's sun rings): a golden glow kindles on the sand from the centre, dark amber edge #8a4a10, gold #e09a20 / #ffd860, a white-gold heart #f4f0e0, a shimmering wavy edge, glinting grains; on the last frame the whole cell glows, with short rays and gold corner marks (like spore_cell_warn) | assets/art/fx/sun_cell_warn.png | 16x16, 3, once | hold frame 2 until the burst; replaces the sand ripple with a colour fill | generated |
 | N | Sun cell burst: a sun flash out of the cell, a white core with long rays (four, then eight), a burning ring spreading out, embers; sun_beam / sun_beam_hit colours | assets/art/fx/sun_cell_burst.png | 16x16, 4, once | centre (8, 8); replaces the beam flash | generated |
+
+## Batch 19 (final bosses)
+
+Four final bosses (plan "Bosses and visible growth of power", step 6); the Tide and Molten Wardens stay as mid bosses. Each is its own PixelLab v3 character (96 px, high top-down), finished by `tools/art/finish_final_bosses.py <key>=<zip>` like the batch 15 bosses (scale 0.6, palette snap, 1 px #08070b outline, #0f0e14 shadow rows 91-93, **feet (48, 92)** in every frame; character ids in its docstring). Strips `<id>_<anim>_<dir>.png` plus `<id>_death.png`, SpriteFrames `<id>_frames.tres` (animations `<anim>_<dir>` and `death`; idle and walk loop). Frame counts and speeds for every boss: idle 4 (6 fps), walk 6 (10), each attack 8 (10), summon 6 (8), roar 8 (10), hurt 4 (12), death 8 (10, last frame held). PixelLab does not keep frame numbers, so the finisher reorders the generated frames (table `ORDER`) until every attack reads **wind-up 1-3 (hold 3), strike 4, 5-7 back**: the wind-up pose itself is the telegraph, no red circles needed. Effects: `tools/art/make_final_bosses.py`.
+
+### 1. Abyss Siren (id abyss_siren, flooded)
+
+A siren queen of the deep: pale aqua skin, teal hair under a glowing jellyfish-bell hood with a coral crown, a pearl-shell bodice, a jellyfish skirt with teal tentacles down to the floor, a fish tail behind, a gold and coral trident.
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: floats, the skirt pulses, tentacles sway | assets/art/enemies/abyss_siren_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: glides, the tentacles ripple along the floor | abyss_siren_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Beam: draws the trident back to the shoulder, thrusts it forward (down view: points it down-right towards the viewer) | abyss_siren_beam_<dir>.png | 96x96, 8 (10 fps) | trident drawn back 1-3 (hold 3), **thrust 4-6** (spawn water_beam from the prongs), 7 back | generated |
+| C | Whirlpool: spins the trident overhead, stabs it into the floor | abyss_siren_whirlpool_<dir>.png | 96x96, 8 (10 fps) | trident overhead 1-3 (hold 3), **stab 4** (whirlpools appear), 5-6 held in the floor, 7 back | generated |
+| C | Summon: trident and free hand raised, the hood glows (calls the drowned) | abyss_siren_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |
+| C | Roar (phase 2): curls in, then bursts with arms and tentacles thrown wide | abyss_siren_roar_<dir>.png | 96x96, 8 (10 fps) | crouch 0-3, burst 4-7 | generated |
+| C | Hurt: flinches back | abyss_siren_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: the trident falls, she sinks and lies down, tentacles limp | abyss_siren_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Siren | abyss_siren_frames.tres | - | idle/walk loop | generated |
+| C | Water beam: a piece of the jet, repeated along it (white foam core, light blue and teal water, blue edges, foam knots running along) | assets/art/fx/water_beam.png | 16x8, 4, loop | seamless left-right; tile along x, rotate for the direction (as sun_beam) | generated |
+| C | Water beam warning: thin line of glinting drops, blinking | assets/art/fx/water_beam_warn.png | 16x8, 2, loop | as water_beam (as sun_beam_warn) | generated |
+| N | Water beam hit: foam burst with a flickering splash crown and drops where the jet meets a wall | assets/art/fx/water_beam_hit.png | 16x16, 4, loop | centre (8, 8) | generated |
+| C | Whirlpool warning: two broken ripple rings circling in opposite ways, bubbles; no fill (the floor shows through) | assets/art/fx/whirlpool_warn.png | 32x32, 4, loop | centre (16, 16), reach 14 x 11 | generated |
+| C | Whirlpool: three foam arms spiralling into a dark eye, deep blue water, foam rim, outlined | assets/art/fx/whirlpool.png | 32x32, 4, loop | centre (16, 16), reach 14 x 11; turns 30 degrees per frame | generated |
+
+Reused: the drowned (summon). No sound yet: the CC0 source packs of `tools/audio/make_audio.py` are not on this machine.
