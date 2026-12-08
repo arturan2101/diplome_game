@@ -881,3 +881,25 @@ A dark skeleton king from the abyss: stained grey-brown bones, a blackened gold 
 | C | Anchor hit: white-teal flash, a star of cracks with sea water seeping in, stone chips and spray flying out, the cracks fading | assets/art/fx/anchor_hit.png | 32x32, 5, once | centre (16, 16) | generated |
 
 Reused: geyser_warn, geyser, tide_ring.
+
+### 4. Ifrit (id ifrit, fire)
+
+A lean fire spirit in chains (the author's choice after five concepts): a slim body of white-hot yellow and orange flame, a narrow black iron mask with glowing eye slits and flames rising from it like hair, a black iron collar, thin shackles with broken chains, a chain across the chest; no legs, the lower body is one tapering fire tail. **He hovers**: the shadow stays on rows 91-93 under (48, 92) and the lowest pixel of the body is 6 rows higher (row 86) in every frame except the death, where he sinks to the floor. v3 kept growing legs, losing the tail, darkening the body or turning the side views to the viewer, so most clips were generated again per direction with the tail, colours and facing spelled out, and the finisher keeps only the clean frames (table ORDER in `tools/art/finish_final_bosses.py`). Seen from the side, the tail bends under the body like in the concept itself.
+
+| Prio | What | File | Size / frames | Wind-up / strike | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Idle: hovers, the flames and chains flicker | assets/art/enemies/ifrit_idle_<dir>.png | 96x96, 4, loop (6 fps) | - | generated |
+| C | Walk: glides, the tail streaming behind | ifrit_walk_<dir>.png | 96x96, 6, loop (10 fps) | - | generated |
+| C | Beam: hands drawn to the chest, palms thrust forward | ifrit_beam_<dir>.png | 96x96, 8 (10 fps) | hands at the chest 1-3 (hold 3), **thrust 4-6** (spawn fire_beam from the palms), 7 back | generated |
+| C | Meteor: both arms raised, fire growing over the hands, flung up (like molten_warden_meteor) | ifrit_meteor_<dir>.png | 96x96, 8 (10 fps) | arms up, fire grows 1-3 (hold 3), **throw 4** (fire leaves upward; spawn meteor_shadow / meteor), 5-6 arms up empty, 7 back | generated |
+| C | Wheel: curls up with arms crossed, flings the arms wide | ifrit_wheel_<dir>.png | 96x96, 8 (10 fps) | curled 1-3 (hold 3), **arms flung wide 4** (spawn the rotating fire_beam spokes), 5-6 held, 7 back | generated |
+| C | Summon: one clawed hand raised to the sky | ifrit_summon_<dir>.png | 96x96, 6 (8 fps) | raise 1, hold 2-4 (spawn), lower 5 | generated |
+| C | Roar (phase 2): curls up, bursts with arms and chains thrown wide | ifrit_roar_<dir>.png | 96x96, 8 (10 fps) | curl 0-3, burst 4-7 | generated |
+| C | Hurt: jerks back | ifrit_hurt_<dir>.png | 96x96, 4 (12 fps) | - | generated |
+| C | Death: sinks from the hover, burns out into embers and black smoke | ifrit_death.png | 96x96, 8 (10 fps), last frame held | - | generated |
+| C | SpriteFrames of the Ifrit | ifrit_frames.tres | - | idle/walk loop | generated |
+| C | Fire beam: a piece of the beam, gold-white core, orange and red flame with tongues licking off both edges | assets/art/fx/fire_beam.png | 16x8, 4, loop | seamless left-right; tile along x, rotate for the direction (as sun_beam) | generated |
+| C | Fire beam warning: thin smouldering line, blinking | assets/art/fx/fire_beam_warn.png | 16x8, 2, loop | as fire_beam | generated |
+| N | Fire beam hit: a ragged ball of flame with a white-gold heart, tongues licking out and up, embers | assets/art/fx/fire_beam_hit.png | 16x16, 4, loop | centre (8, 8) | generated |
+
+Reused: meteor, meteor_shadow, meteor_impact. Effects drawn by `tools/art/make_final_bosses.py`.

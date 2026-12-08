@@ -17,6 +17,13 @@
                from the front and turned sideways from the back); skeleton-v3 summon_sk
                (arms_overhead), roar_sk (power_up), hurt_sk (hit; its frame 0 is a smear,
                so it is left out) and death_sk (fall_forward).
+  Ifrit        1863effe-3f66-4792-a81e-d4f508dc06eb "ifrit_lean_v3" (same settings; the
+               author's choice after five concepts): all v3. A floating body with a fire
+               tail: v3 often grew legs, lost the tail, darkened the body or turned the
+               side views to the viewer, so beam, meteor, wheel, roar and summon were
+               generated again per direction ("<anim>_v2", the ZIP folder may carry a
+               "-<group>" suffix) with the tail, the colours and the facing spelled out,
+               and ORDER keeps only the good frames. HOVER lifts him above his shadow.
 
 PixelLab's v3 clips do not keep the frame numbers asked for in the prompt (the thrust of a
 beam comes on frame 5, 6 or 7 depending on the direction), so ORDER picks the source
@@ -36,7 +43,7 @@ from finish_biome_bosses import lift  # noqa: E402
 
 FPS = {"idle": 6.0, "walk": 10.0, "summon": 8.0, "roar": 10.0, "hurt": 12.0, "death": 10.0,
        "beam": 10.0, "whirlpool": 10.0, "hammer": 10.0, "throw": 10.0, "rings": 10.0,
-       "anchor": 10.0, "wave": 10.0, "geyser": 10.0}
+       "anchor": 10.0, "wave": 10.0, "geyser": 10.0, "meteor": 10.0, "wheel": 10.0}
 
 # key -> (file id, {game anim: source anim name or {direction: source name}})
 BOSSES = {
@@ -55,6 +62,17 @@ BOSSES = {
         "idle": "idle", "walk": "walk",
         "anchor": {"south": "anchor_south_v2", "east": "anchor", "north": "anchor_north_v2", "west": "anchor"},
         "wave": "wave", "geyser": "geyser", "summon": "summon_sk", "roar": "roar_sk", "hurt": "hurt_sk",
+    }),
+    "ifrit": ("ifrit", {
+        "idle": {"south": "idle", "east": "idle", "north": "idle", "west": "idle_v2"},
+        "walk": {"south": "walk", "east": "walk_v2", "north": "walk", "west": "walk_v2-644f46fb"},
+        "beam": {"south": "beam_v2-e5712b83", "east": "beam_v2-c9e4c9dc", "north": "beam", "west": "beam_v2"},
+        "meteor": {"south": "meteor_v2-7271d1f7", "east": "meteor_v2-a8c7e15f", "north": "meteor_v2-dc347d73",
+                   "west": "meteor_v2"},
+        "wheel": {"south": "wheel", "east": "wheel_v2-34b8106d", "north": "wheel", "west": "wheel_v2"},
+        "summon": {"south": "summon", "east": "summon_v2-9bd9c23b", "north": "summon", "west": "summon_v2"},
+        "roar": {"south": "roar_v2-5b8d3a73", "east": "roar_v2-56cc3c30", "north": "roar_v2-4ec1e1bd", "west": "roar_v2"},
+        "hurt": "hurt",
     }),
 }
 # Source animation of the death strip (south only).
@@ -97,6 +115,23 @@ ORDER = {
     # summon: the side clips start with the arms forward, so they start on the rest pose
     ("king", "summon"): {"south": [0, 1, 2, 3, 3, 4], "east": [5, 1, 2, 3, 3, 4], "west": [5, 1, 2, 3, 3, 4]},
     ("king", "hurt"): {d: [1, 2, 2, 3] for d in ("south", "east", "north", "west")},
+    # beam: hands drawn to the chest 1-3, palms thrust forward on 4 (spawn fire_beam);
+    # the white flashes of some frames are left out
+    ("ifrit", "beam"): {"south": [0, 2, 3, 4, 7, 7, 7, 0], "east": [0, 2, 3, 5, 7, 7, 7, 0],
+                        "north": [0, 1, 2, 4, 7, 7, 7, 0], "west": [0, 1, 3, 4, 5, 6, 7, 0]},
+    # meteor: fire grows over the raised hands 1-3, thrown up on 4 (spawn meteor)
+    ("ifrit", "meteor"): {"south": [0, 1, 2, 4, 5, 6, 7, 0], "east": [0, 2, 4, 5, 6, 6, 3, 0],
+                          "north": [0, 1, 2, 4, 5, 6, 7, 0], "west": [0, 2, 3, 4, 5, 6, 7, 0]},
+    # wheel: curled up, arms crossed 1-3, flung wide on 4 (spawn the rotating beams)
+    ("ifrit", "wheel"): {"south": [0, 2, 3, 5, 7, 7, 6, 0], "east": [0, 2, 3, 4, 6, 6, 5, 0],
+                         "north": [0, 2, 3, 5, 6, 7, 7, 0], "west": [0, 1, 2, 4, 6, 6, 5, 0]},
+    # death: frames 1-3 of the clip stand on legs, so he sinks straight from the hover
+    ("ifrit", "death"): {"south": [0, 0, 0, 4, 5, 6, 7, 7]},
+    # hurt: the side clips grow legs on frames 2-3
+    ("ifrit", "hurt"): {"east": [0, 1, 1, 0], "west": [0, 1, 1, 0]},
+    # roar: curl 0-3, burst 4-7
+    ("ifrit", "roar"): {"south": [0, 2, 3, 5, 6, 7, 7, 6], "east": [0, 2, 3, 5, 6, 7, 7, 6],
+                        "north": [0, 2, 3, 4, 5, 6, 7, 7], "west": [0, 1, 2, 3, 5, 6, 6, 5]},
 }
 
 # Floor-range colours lifted on the bodies (see finish_biome_bosses.py).
@@ -107,11 +142,38 @@ LIFT = {
     "smith": {(76, 78, 95): (118, 122, 140), (63, 64, 80): (93, 96, 114), (52, 52, 66): (31, 30, 41),
               (42, 41, 53): (23, 22, 31)},
     "king": {},
+    "ifrit": {(76, 78, 95): (118, 122, 140), (63, 64, 80): (93, 96, 114), (52, 52, 66): (31, 30, 41),
+              (42, 41, 53): (23, 22, 31)},
 }
+
+
+# Hovering bosses: the lowest pixel of the body sits this many rows above the feet row,
+# while the shadow stays on rows 91-93 under (48, 92). The death strip is not lifted
+# (the body falls to the floor).
+HOVER = {"ifrit": 6}
 
 
 def pick(frames, order):
     return [frames[i] for i in order] if order else frames
+
+
+def place(frames, short, hover=0):
+    """finish_warden.place, but with the body raised by hover rows above its shadow."""
+    if not hover:
+        return fw.place(frames, short)
+    shadow = fw.shadow_layer(short)
+    keep_shadow, keep_y = fw.shadow_layer, fw.FEET_Y
+    fw.shadow_layer = lambda _s: fw.Image.new("RGBA", (fw.F, fw.F))
+    fw.FEET_Y = keep_y - hover
+    try:
+        body = fw.place(frames, short)
+    finally:
+        fw.shadow_layer, fw.FEET_Y = keep_shadow, keep_y
+    out = fw.Image.new("RGBA", body.size)
+    for i in range(body.width // fw.F):
+        out.paste(shadow, (i * fw.F, 0))
+    out.alpha_composite(body)
+    return out
 
 
 def main():
@@ -128,7 +190,7 @@ def main():
                     print("missing", name, anim, direction)
                     continue
                 f = pick(f, ORDER.get((key, anim), {}).get(direction))
-                lift(fw.place(f, short), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
+                lift(place(f, short, HOVER.get(key, 0)), LIFT[key]).save(os.path.join(fw.SRC, f"{name}_{anim}_{short}.png"))
         death = frames.get((DEATH.get(key, "death"), "south"))
         if death:
             death = pick(death, ORDER.get((key, "death"), {}).get("south"))
