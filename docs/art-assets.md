@@ -1053,3 +1053,11 @@ The flooded ruins were the ruins tiles with blue specks and moss. Redrawn by `to
 | C | Shallow water still frame (no drops) | assets/art/tiles/flooded_hazards.png, slot 2 | 16x16 | only slot 2 changed | generated (v2) |
 
 Unchanged: flooded_hazards.png (deep water, spikes), flooded_decals.png, flooded_wall_details.png, flooded_door_seal.png, the obstacles and the lamp.
+
+## Batch 22 (camp: backdrop, cliff edge, stations, furnishing; hero skins)
+
+Ordered by the code session on 2026-12-11. Camp art by `tools/art/make_camp_v2.py` (parts: `python tools/art/make_camp_v2.py <part>`; nature theme colours as in `make_camp.py`).
+
+| Prio | What | File | Size / frames | Notes | Status |
+| --- | --- | --- | --- | --- | --- |
+| C | Camp backdrop: dark forest crowns seen from above (lobed crowns lit from the top-left, leaf clumps, cast shadows lower right), grey rocks with moss caps and mossy forest floor in the gaps | assets/art/tiles/camp_backdrop.png | 128x128, seamless | mean brightness 47 (the camp grass is ~116), so the map edge reads; TileTheme.backdrop of camp_theme; part `backdrop` | generated |
