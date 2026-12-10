@@ -1083,8 +1083,104 @@ def make_scorpion_fx():
     print("scorpion fx done")
 
 
+# ------------------------------------------------------------------ Colossus scorpion
+
+SPRAY_O = (2, 16)            # where the sand leaves the claws
+SPRAY_HALF = math.radians(30)
+
+
+def _hash(x, y, seed):
+    """A repeatable 0-1 value per pixel."""
+    return random.Random(x * 7349 + y * 131 + seed * 1000003).random()
+
+
+def _outline_with(c, key):
+    """Like Canvas.outline but in a dark colour of the theme, so it reads on dark sand."""
+    edge = [(x, y) for y in range(c.h) for x in range(c.w) if c.get(x, y) == "." and any(
+        c.get(x + dx, y + dy) not in (".", key) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge:
+        c.set(x, y, key)
+
+
+def sand_spray(frame):
+    """The colossus scorpion's sand fan, 32x32, 5 frames once: sand and clods thrown to the
+    right from (2, 16) in a cone of +-30 degrees. 0-1 a dense burst at the base, 2-3 the jet
+    reaches the right edge and breaks into clods, 4 settling dust. Sand colours, outline in
+    dark sand (#2e251c), not black. The code rotates and stretches it to a ~96 px sector."""
+    c = Canvas(32, 32)
+    ox, oy = SPRAY_O
+    rnd = random.Random(800)
+    # the dense jet: a wedge from the base out to `reach`, brightest along the axis
+    reach = (9, 18, 29, 0, 0)[frame]
+    start = (0, 0, 6, 0, 0)[frame]
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x + 0.5 - ox, y + 0.5 - oy
+            r = math.hypot(dx, dy)
+            if r < start or r > reach or dx <= 0:
+                continue
+            a = abs(math.atan2(dy, dx)) / SPRAY_HALF
+            ragged = 0.75 + 0.25 * math.sin(r * 1.3 + y * 0.9 + frame)
+            if a > ragged:
+                continue
+            tip = r > reach - 4
+            if tip and _hash(x, y, frame) < (r - reach + 4) / 5:
+                continue
+            ray = math.sin(math.atan2(dy, dx) * 11 + frame)  # streaks along the rays
+            k = "D" if a < 0.35 and ray > -0.3 else "S" if ray > -0.2 else "9"
+            if a > 0.7 or (ray < -0.75 and r > 6):
+                k = "9" if k != "9" else "8"
+            c.set(x, y, k)
+    # grains and clods flying along the cone
+    bits = [(rnd.uniform(-1, 1) * SPRAY_HALF, rnd.uniform(0.35, 1.0), rnd.random() < 0.3,
+             rnd.choice("DS9")) for _ in range(34)]
+    fly = (8, 16, 27, 30, 30)[frame]
+    for ang, f, clod, k in bits:
+        d = fly * f
+        if frame <= 1 and d > reach + 2:
+            d = reach + rnd.uniform(0, 2)
+        if frame == 2 and f < 0.6:   # the base has emptied
+            continue
+        if frame >= 3 and f < 0.45:
+            continue
+        drop = (0, 0, 0, 1.5, 3.5)[frame] * f
+        x, y = ox + math.cos(ang) * d, oy + math.sin(ang) * d + drop
+        if x > 31:
+            continue
+        if frame == 4:               # settling: pale dust puffs, a few clods on the ground
+            if clod:
+                c.set(x, y, "8")
+                c.set(x + 1, y, "9")
+            elif (int(x) + int(y)) % 2 == 0:
+                c.set(x, y, "9")
+            continue
+        c.set(x, y, k)
+        if clod:
+            c.set(x + 1, y, k)
+            c.set(x, y + 1, "9")
+            c.set(x + 1, y + 1, "8")
+        elif frame >= 2:             # a short speed streak behind each grain
+            c.set(x - 1, y - math.sin(ang), "9")
+    if frame == 4:                   # a thin dust haze along the cone
+        for y in range(32):
+            for x in range(10, 31):
+                dx, dy = x + 0.5 - ox, y + 0.5 - oy
+                if abs(math.atan2(dy, dx)) < SPRAY_HALF * 0.75 and _hash(x, y, 9) < 0.12 \
+                        and c.get(x, y) == ".":
+                    c.set(x, y, "8")
+    _outline_with(c, "6")
+    return c.img
+
+
+def make_colossus_fx():
+    """fx/sand_spray.png: 32x32 x 5, once, origin (2, 16), fan to the right (+-30 degrees)."""
+    strip([sand_spray(i) for i in range(5)]).save(f"{FX}/sand_spray.png")
+    print("colossus fx done")
+
+
 PARTS = {"siren": make_siren, "smith": make_smith, "king": make_king, "ifrit": make_ifrit,
-         "knight": make_knight, "siren_attacks": make_siren_attacks, "attacks": make_attacks, "slime": make_slime_fx, "scorpion": make_scorpion_fx}
+         "knight": make_knight, "siren_attacks": make_siren_attacks, "attacks": make_attacks, "slime": make_slime_fx, "scorpion": make_scorpion_fx,
+         "colossus": make_colossus_fx}
 
 
 def main():

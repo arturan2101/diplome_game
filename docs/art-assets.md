@@ -972,6 +972,7 @@ A colossal scorpion of cracked dark sandstone with jagged edges and blackened br
 | C | Burrow mound: a long low ridge of pushed-up sand moving under the floor, cracking crest, grains rolling off, dark clods behind | assets/art/fx/burrow_mound.png | 32x32, 4, loop | moves up the frame (rotate for the direction), centre (16, 15) | generated |
 | C | Emerge burst: a fountain of sand and stone thrown up and out, falling back into a ring of loose sand | assets/art/fx/emerge_burst.png | 64x64, 6, once | centre (32, 40) = the floor point | generated |
 | C | Venom hit: a bright toxic-green splash crown with droplets, then a sizzling puddle that fades | assets/art/fx/venom_hit.png | 32x32, 5, once | centre (16, 18) | generated |
+| C | Sand spray (Colossus scorpion, 2026-12-10): a streaky jet of sand and clods thrown right in a cone of +-30 degrees; 0-1 a dense burst at the base, 2 the jet reaches the right edge, 3 it breaks into clods, 4 settling dust; outline in dark sand #2e251c, not black | assets/art/fx/sand_spray.png | 32x32, 5, once | origin (2, 16); the code rotates it and stretches it to a ~96 px sector; part `colossus` | generated |
 
 Reused: the scarabs (escort).
 
