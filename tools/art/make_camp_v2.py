@@ -6,6 +6,10 @@ Parts (python tools/art/make_camp_v2.py <part> ...; no argument: all of them):
   backdrop   assets/art/tiles/camp_backdrop.png, 128x128, seamless: dark forest crowns
              seen from above, rocks and moss in the gaps; darker and calmer than the camp
              floor so the map edge reads
+  cliff      assets/art/tiles/camp_tiles_atlas.png slots 6-8 (slots 0-5 untouched): 6 cliff
+             front with an overhanging grass lip and the shadow under it, 7 seamless grassy
+             plateau top, 8 new: the side of a cliff that runs vertically, the edge towards the
+             floor on the right (TileTheme.wall_side_tile, mirrored for a floor on the left)
 """
 import math
 import os
@@ -167,12 +171,171 @@ def mock_backdrop(path):
     im.resize((W * 3, H * 3), Image.NEAREST).save(path)
 
 
-PARTS = {"backdrop": lambda: backdrop().save(f"{TILES}/camp_backdrop.png")}
+# ---------------------------------------------------------------- cliff edge
+
+def _camp():
+    import make_camp  # noqa: F401  (adds the nature colours to make_world_props.P)
+    return make_camp
+
+
+def plateau(seed=55):
+    """Slot 7: the top of the cliff, seamless in every direction (no rim): rock overgrown
+    with moss and grass, darker and rougher than the camp floor so the step reads: patches of
+    dark moss, grass tufts, grey-brown stones breaking through."""
+    mc = _camp()
+    rng = random.Random(seed)
+    lat = [[rng.random() for _ in range(4)] for _ in range(4)]
+    g = mc.Grid(16, 16)
+    for y in range(16):
+        for x in range(16):
+            fx, fy = x / 4, y / 4
+            x0, y0 = int(fx), int(fy)
+            tx, ty = fx - x0, fy - y0
+            v = (lat[y0 % 4][x0 % 4] * (1 - tx) + lat[y0 % 4][(x0 + 1) % 4] * tx) * (1 - ty) + \
+                (lat[(y0 + 1) % 4][x0 % 4] * (1 - tx) + lat[(y0 + 1) % 4][(x0 + 1) % 4] * tx) * ty
+            g.set(x, y, "N" if v < 0.38 else "G")
+    for _ in range(7):
+        x, y = rng.randrange(16), rng.randrange(16)
+        if g.get(x, y) == "G":
+            g.set(x, y, "V")
+    for pts in (((2, 3, "X"), (3, 3, "w"), (2, 4, "v"), (3, 4, "v"), (4, 4, "w"), (3, 5, "n"), (4, 5, "n")),
+                ((11, 10, "X"), (12, 10, "v"), (11, 11, "n"))):          # stones breaking through
+        for x, y, k in pts:
+            g.set(x, y, k)
+    return g
+
+
+def _blocks(g, y0, y1, splits):
+    """A band of rock blocks between rows y0..y1, split at the x in splits (wrapping): a light
+    top row and left column, a dark lower right, cracks between the blocks."""
+    edges = sorted(splits)
+    for x in range(16):
+        start = max([e for e in edges if e <= x] or [edges[-1] - 16])
+        nxt = min([e for e in edges if e > x] or [edges[0] + 16])
+        u = (x - start) / (nxt - start)
+        for y in range(y0, y1 + 1):
+            vv = (y - y0) / max(1, y1 - y0)
+            k = "w"
+            if x == start:
+                k = "k"
+            elif x == start + 1 or y == y0:
+                k = "X"
+            elif u + vv > 1.25:
+                k = "v"
+            if y == y1:
+                k = "k"
+            g.set(x, y, k)
+
+
+FRONT_ROCKS = ((3, 6, 5.5, 4.0), (11, 5.5, 5.5, 3.6), (16, 11, 4.5, 3.8), (7, 11.5, 5.5, 3.6),
+               (0, 11, 4.5, 3.8))
+
+
+def cliff_front():
+    """Slot 6: rows 0-1 the plateau's mossy lip (lit edge on row 0), moss hanging over rows
+    2-3, a deep shadow under it, then the rock face as rounded boulders piled on each other
+    (lit top-left, dark lower right, dark cracks between them), and the contact shadow on
+    row 15. Seamless left to right (the boulders wrap)."""
+    mc = _camp()
+    g = mc.Grid(16, 16)
+    g.rect(0, 2, 15, 14, "s")
+    for cx, cy, rx, ry in FRONT_ROCKS:
+        for y in range(16):
+            for x in range(16):
+                dx = (x + 0.5 - cx + 8) % 16 - 8
+                dy = y + 0.5 - cy
+                d = math.hypot(dx / rx, dy / ry)
+                if d > 1:
+                    continue
+                lit = -(dx / rx * 0.8 + dy / ry)
+                k = "X" if lit > 0.55 else "w" if lit > -0.35 else "v"
+                if d > 0.86:
+                    k = "k" if lit < 0.2 else "v"
+                g.set(x, y, k)
+    g.set(2, 4, "x")
+    g.set(9, 4, "x")
+    g.set(5, 9, "x")
+    for x in range(16):
+        g.set(x, 0, "V" if x % 5 else "G")
+        g.set(x, 1, "G" if x % 3 else "N")
+        hang = (1, 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 2, 1, 1, 1)[x]
+        for y in range(2, 2 + hang):
+            g.set(x, y, "N")
+        g.set(x, 2 + hang, "s")          # shadow under the lip
+        g.set(x, 15, "o")
+    return g
+
+
+def cliff_side():
+    """Slot 8: a cliff running vertically, floor on the right: the plateau, a lit grass lip at
+    x 9, the rock of the cliff side (x 10-14, light, mid, dark, with cracks) and a dark foot at
+    x 15. Seamless top to bottom."""
+    g = plateau(55)
+    for y in range(16):
+        g.set(9, y, "V" if y % 4 else "G")
+        g.set(10, y, "X")
+        g.set(11, y, "w")
+        g.set(12, y, "w")
+        g.set(13, y, "v")
+        g.set(14, y, "v")
+        g.set(15, y, "s")
+    for x, y in ((10, 5), (11, 5), (12, 6), (12, 12), (13, 12), (14, 13), (11, 9)):   # cracks
+        g.set(x, y, "k")
+        g.set(x, y + 1, "X" if x < 13 else "w")
+    for y in (2, 8, 14):
+        g.set(10, y, "N")                  # moss hanging over the edge
+    return g
+
+
+def apply_cliff():
+    atlas = Image.open(f"{TILES}/camp_tiles_atlas.png").convert("RGBA")
+    out = Image.new("RGBA", (16 * 9, 16))
+    out.paste(atlas.crop((0, 0, 16 * 6, 16)), (0, 0))
+    for i, t in ((6, cliff_front()), (7, plateau()), (8, cliff_side())):
+        out.paste(t.image(), (i * 16, 0))
+    out.save(f"{TILES}/camp_tiles_atlas.png")
+
+
+def mock_cliff(path):
+    """Preview: a camp clearing walled by cliffs 2-3 cells thick, over the backdrop."""
+    atlas = Image.open(f"{TILES}/camp_tiles_atlas.png").convert("RGBA")
+    tiles = {i: atlas.crop((i * 16, 0, i * 16 + 16, 16)) for i in range(6)}
+    tiles[6], tiles[7], tiles[8] = cliff_front().image(), plateau().image(), cliff_side().image()
+    mirrored = tiles[8].transpose(Image.FLIP_LEFT_RIGHT)
+    W, H = 16 * 16, 16 * 12
+    im = Image.new("RGBA", (W, H))
+    bd = backdrop()
+    for y in range(0, H, N):
+        for x in range(0, W, N):
+            im.paste(bd, (x, y))
+    wall = lambda x, y: x < 3 or x > 12 or y < 3 or (y > 9 and not 6 <= x <= 9) or y > 10  # noqa: E731
+    for ty in range(12):
+        for tx in range(16):
+            if tx in (0, 15) or ty in (0, 11):
+                continue
+            if not wall(tx, ty):
+                t = tiles[(0, 0, 1, 0, 4, 0, 0)[(tx * 3 + ty * 5) % 7]]
+            elif not wall(tx, ty + 1):
+                t = tiles[6]
+            elif not wall(tx + 1, ty):
+                t = tiles[8]
+            elif not wall(tx - 1, ty):
+                t = mirrored
+            else:
+                t = tiles[7]
+            im.paste(t, (tx * 16, ty * 16))
+    im.resize((W * 3, H * 3), Image.NEAREST).save(path)
+
+
+PARTS = {"backdrop": lambda: backdrop().save(f"{TILES}/camp_backdrop.png"), "cliff": apply_cliff}
 
 
 def main():
     if sys.argv[1:2] == ["--mock"]:
         mock_backdrop(sys.argv[2])
+        return
+    if sys.argv[1:2] == ["--mock-cliff"]:
+        mock_cliff(sys.argv[2])
         return
     for name in sys.argv[1:] or list(PARTS):
         PARTS[name]()
