@@ -17,6 +17,9 @@ Usage:
   python tools/art/make_flooded_v2.py --apply    write the chosen set to
       assets/art/tiles/flooded_tiles_atlas.png, flooded_backdrop.png (128x128 now) and the
       flooded floor plate (row 1 of assets/art/ui/floor_plates.png)
+  python tools/art/make_flooded_v2.py --apply-shallow    write the shallow water over the
+      slate (drop rings, 8 frames) to assets/art/tiles/flooded_shallow.png and its still
+      frame to slot 2 of flooded_hazards.png
   python tools/art/make_flooded_v2.py <out dir>  every experiment there
 """
 import math
@@ -692,6 +695,66 @@ def backdrop_rain():
     return c.img
 
 
+# ------------------------------------------------------------ shallow water
+
+SHALLOW_FRAMES = 8
+# Two drops per tile, landing four frames apart: x, y, frame offset.
+DROPS = [(5, 5, 0), (12, 11, 4)]
+
+
+def _slate_seam(x, y, pts):
+    ds = sorted(_wrap_d(x + 0.5, y + 0.5, px, py) for px, py in pts)
+    return ds[1] - ds[0] < 0.7
+
+
+def _drop_ring(c, cx, cy, rad, key, dotted=False):
+    """An ellipse (top-down, squashed 1.4 vertically) around a drop, wrapping at the tile edge."""
+    for y in range(T):
+        for x in range(T):
+            dx = min(abs(x - cx), T - abs(x - cx))
+            dy = min(abs(y - cy), T - abs(y - cy)) * 1.4
+            if abs(math.hypot(dx, dy) - rad) < 0.55 and (not dotted or (x + y) % 2 == 0):
+                c.set(x, y, key)
+
+
+def shallow_water(frame=None):
+    """Shallow water over the calm slate floor: dark blue with the slate seams under it.
+    frame None is the still water; frames 0-7 loop: a drop falls, splashes, its ring spreads
+    and fades, the second drop does the same four frames later."""
+    c = Canvas(T, T)
+    pts = voronoi(36, 2)  # the same seams as floor_calm_slate
+    for y in range(T):
+        for x in range(T):
+            c.set(x, y, "g" if _slate_seam(x, y, pts) else "j")
+    if frame is None:
+        return c.img
+    for cx, cy, off in DROPS:
+        t = (frame - off) % SHALLOW_FRAMES
+        if t == 0:
+            c.set(cx, (cy - 2) % T, "L")
+        elif t == 1:
+            c.set(cx, cy, "A")
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                c.set((cx + dx) % T, (cy + dy) % T, "L")
+        elif t == 2:
+            for dx, dy in ((-1, -1), (0, -1), (1, -1), (-2, 0), (2, 0), (-1, 1), (0, 1), (1, 1)):
+                c.set((cx + dx) % T, (cy + dy) % T, "L")
+        elif t == 3:
+            _drop_ring(c, cx, cy, 2.5, "L")
+        elif t == 4:
+            _drop_ring(c, cx, cy, 3.5, "l")
+        elif t == 5:
+            _drop_ring(c, cx, cy, 4.5, "l", dotted=True)
+    return c.img
+
+
+def shallow_strip():
+    out = Canvas(T * SHALLOW_FRAMES, T).img
+    for f in range(SHALLOW_FRAMES):
+        out.paste(shallow_water(f), (f * T, 0))
+    return out
+
+
 SETS = {
     "1": (floor_seabed, barnacle_top, barnacle_front),
     "2": (floor_algae, kelp_top, kelp_front),
@@ -765,6 +828,14 @@ def main():
         plates.paste(floor_plate(), (0, 16))
         plates.save("assets/art/ui/floor_plates.png")
         print("flooded style v2 applied: flooded_tiles_atlas.png, flooded_backdrop.png, floor_plates.png row 1")
+        return
+    if sys.argv[1:] == ["--apply-shallow"]:
+        from PIL import Image
+        shallow_strip().save("assets/art/tiles/flooded_shallow.png")
+        hz = Image.open("assets/art/tiles/flooded_hazards.png").convert("RGBA")
+        hz.paste(shallow_water(), (2 * T, 0))
+        hz.save("assets/art/tiles/flooded_hazards.png")
+        print("shallow water applied: flooded_shallow.png (8 frames), flooded_hazards.png slot 2")
         return
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)

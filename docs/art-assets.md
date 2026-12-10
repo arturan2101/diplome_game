@@ -348,7 +348,7 @@ Style atlases keep the ruins layout, so a new TileTheme only swaps textures: `<s
 |---|---|---|---|---|---|---|
 | C | Flooded ruins tiles: wet floor with puddles (slots 1-2), moss, wall with water running down (slot 8) | assets/art/tiles/flooded_tiles_atlas.png | 16x16 slots, 9 in a row (144x16) | 1 each | ruins layout + slot 8 | generated |
 | C | Flooded hazards: 0 deep water edge (stone rim, water below), 1 spikes, 2 shallow water still frame, 7 deep water inside | assets/art/tiles/flooded_hazards.png | 16x16 slots (128x16) | 1 each | deep water works like a pit; shallow water is walkable (slows) | generated |
-| C | Shallow water over the floor, ripples drifting right | assets/art/tiles/flooded_shallow.png | 16x16 per frame (64x16) | 4, loop (6 fps), tiles seamlessly | - | generated |
+| C | Shallow water over the floor, ripples drifting right (replaced by the v2 drop rings, 8 frames, see "Flooded style v2") | assets/art/tiles/flooded_shallow.png | 16x16 per frame (64x16) | 4, loop (6 fps), tiles seamlessly | - | replaced |
 | C | Fire ruins tiles: basalt floor (embers on slots 1-2), dark basalt walls, glowing crack on slot 8 | assets/art/tiles/fire_tiles_atlas.png | 16x16 slots, 9 in a row (144x16) | 1 each | ruins layout + slot 8 | generated |
 | C | Fire hazards: 0 lava edge, 1 spikes on basalt, 2 cooled crust (walkable, red seams), 7 lava inside | assets/art/tiles/fire_hazards.png | 16x16 slots (128x16) | 1 each (still frames of the animation) | lava works like a pit | generated |
 | C | Lava animation: row 0 edge, row 1 inside | assets/art/tiles/fire_lava.png | 16x16 per frame (64x32) | 4 per row, loop (6 fps), tiles seamlessly | - | generated |
@@ -1048,4 +1048,7 @@ The flooded ruins were the ruins tiles with blue specks and moss. Redrawn by `to
 | C | Backdrop: a lightless deep with faint murk and, far below, the soft lights of small glowing jellyfish and drifting plankton | assets/art/tiles/flooded_backdrop.png | 128x128 (was 64x64), seamless | mean brightness 17.7 | generated (v2) |
 | N | Floor plate, row 1 (flooded), v2: a pale marble rim, a dark face, the teal wave frieze and the water line along the bottom, blue diamonds | assets/art/ui/floor_plates.png, row 1 | 64x16 | the title area x 12-51, y 5-10 stays plain | generated (v2) |
 
-Unchanged: flooded_hazards.png (deep water), flooded_shallow.png (shallow water, still tinted from the old floor), flooded_decals.png, flooded_wall_details.png, flooded_door_seal.png, the obstacles and the lamp.
+| C | Shallow water over the slate (2026-12-10): dark blue with the slate seams under it, two drops per tile land four frames apart; each falls, splashes, its ring spreads and fades | assets/art/tiles/flooded_shallow.png | 16x16 per frame, 8 frames (128x16, was 4 frames 64x16) | loop at 8 fps, tiles seamlessly; `--apply-shallow` | generated (v2) |
+| C | Shallow water still frame (no drops) | assets/art/tiles/flooded_hazards.png, slot 2 | 16x16 | only slot 2 changed | generated (v2) |
+
+Unchanged: flooded_hazards.png (deep water, spikes), flooded_decals.png, flooded_wall_details.png, flooded_door_seal.png, the obstacles and the lamp.
