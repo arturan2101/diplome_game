@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LeapPattern" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/leap_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/slime_ring.png" id="ring"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 1.0
+damage = 13
+knockback = 180.0
+warn_sound = &"mushroom_squish"
+strike_sound = &"spore_burst"
+cast_animation = "leap"
+warn_color = Color(0.62, 0.88, 0.3, 0.35)
+leaps = 3
+next_warn_time = 0.55
+max_leap = 160.0
+fly_time = 0.5
+arc_height = 36.0
+land_radius = 30.0
+ring_texture = ExtResource("ring")
+ring_frames = 6
+ring_fps = 14.0
+ring_art_radius = 30.0

@@ -25,6 +25,8 @@ var age: float = 0.0
 ## Hurtbox instance id -> age when it was last hit.
 var _hit_at: Dictionary = {}
 var _strike_played: bool = false
+## True while this hazard holds its boss out of reach (_bury).
+var _buried_caster: bool = false
 
 
 ## Adds the hazard to the level's floor-effects layer (over the floor, under the actors)
@@ -113,16 +115,95 @@ func _caster_gone() -> bool:
 	return enemy != null and enemy.health != null and enemy.health.is_dead()
 
 
-## Hits a target once per REHIT_TIME, pushing it along push (a unit vector).
-func _hit(hurtbox: Hurtbox, push: Vector2) -> void:
+## Hits a target once per REHIT_TIME, pushing it along push (a unit vector). True if
+## the hit landed.
+func _hit(hurtbox: Hurtbox, push: Vector2) -> bool:
 	var id: int = hurtbox.get_instance_id()
 	if _hit_at.has(id) and age - float(_hit_at[id]) < REHIT_TIME:
-		return
+		return false
 	var source: Node = caster if is_instance_valid(caster) else null
 	var info: DamageInfo = DamageInfo.new(damage, source, source_id, push * pattern.knockback)
 	info.direction = push
 	if hurtbox.receive_hit(info):
 		_hit_at[id] = age
+		return true
+	return false
+
+
+# --- the caster (stage 55) ---------------------------------------------------
+
+## Shows the boss in a pose while it casts (Guardian.set_pattern_pose); a plain node
+## standing in for it in the tests is left alone.
+func _pose(pose: StringName, frame: int = -1) -> void:
+	if is_instance_valid(caster) and caster.has_method("set_pattern_pose"):
+		caster.call("set_pattern_pose", pose, frame)
+
+
+## Back to the pattern's own cast pose.
+func _release_pose() -> void:
+	if is_instance_valid(caster) and caster.has_method("clear_pattern_pose"):
+		caster.call("clear_pattern_pose")
+
+
+## Takes the boss out of reach (under the sand, vanished) or brings it back
+## (Enemy.set_buried). Whatever happens, it is back when this hazard goes.
+func _bury(buried: bool) -> void:
+	_buried_caster = buried
+	var enemy: Enemy = caster as Enemy if is_instance_valid(caster) else null
+	if enemy != null:
+		enemy.set_buried(buried)
+
+
+func _exit_tree() -> void:
+	if _buried_caster:
+		_bury(false)
+
+
+## Moves the boss (a plain node in the tests too).
+func _move_caster(to: Vector2) -> void:
+	if is_instance_valid(caster) and caster is Node2D:
+		(caster as Node2D).global_position = to
+
+
+## Where the boss is now, or fallback without one.
+func _caster_position(fallback: Vector2) -> Vector2:
+	return (caster as Node2D).global_position if is_instance_valid(caster) and caster is Node2D else fallback
+
+
+## The nearest target's position (the player's hurtbox), or fallback when none is in
+## the tree: later strikes of a pattern aim again where the player went.
+func _target_position(fallback: Vector2) -> Vector2:
+	var best: Vector2 = fallback
+	var best_distance: float = INF
+	for node: Node in get_tree().get_nodes_in_group(Player.GROUP):
+		var body: Node2D = node as Node2D
+		if body == null:
+			continue
+		var distance: float = body.global_position.distance_squared_to(global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = body.global_position
+	return best
+
+
+func _find_level() -> Level:
+	return get_tree().get_first_node_in_group(Level.GROUP) as Level if is_inside_tree() else null
+
+
+## A floor spot near at (at itself when it is floor, else the nearest floor cell's
+## middle within a few cells), for a boss coming down or up.
+func _floor_spot(at: Vector2) -> Vector2:
+	var level: Level = _find_level()
+	if level == null or level.grid == null or level.cell_type_at(at) == LevelGrid.Cell.FLOOR:
+		return at
+	var cell: Vector2i = level.cell_at(at)
+	for ring in range(1, 4):
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				var near: Vector2i = cell + Vector2i(dx, dy)
+				if level.grid.is_walkable(near) and level.cell_type_at(level.cell_center(near)) == LevelGrid.Cell.FLOOR:
+					return level.cell_center(near)
+	return at
 
 
 ## The target hurtboxes overlapping a band: from a point along an angle, length long,
@@ -226,6 +307,18 @@ func _draw_strike(reach: float, frame: int) -> void:
 		var flash_frame: int = BossHazard.frame_at(age, pattern.end_fps, pattern.end_frames)
 		draw_texture_rect_region(pattern.end_texture, Rect2(reach - flash * 0.5, -flash * 0.5, flash, flash),
 				Rect2(flash_frame * flash, 0.0, flash, flash))
+
+
+## A frame of a strip of square frames, its pivot (frame pixels; the middle when
+## negative) on at, scaled; tinted by modulate.
+func _draw_strip(texture: Texture2D, frames: int, frame: int, at: Vector2, size_scale: float = 1.0,
+		pivot: Vector2 = -Vector2.ONE, modulate_color: Color = Color.WHITE) -> void:
+	if texture == null:
+		return
+	var size: float = float(texture.get_height())
+	var anchor: Vector2 = pivot if pivot.x >= 0.0 else Vector2.ONE * size * 0.5
+	draw_texture_rect_region(texture, Rect2(at - anchor * size_scale, Vector2.ONE * size * size_scale),
+			Rect2(posmod(frame, maxi(frames, 1)) * size, 0.0, size, size), modulate_color)
 
 
 ## A strip's frame at a time, looping at fps.

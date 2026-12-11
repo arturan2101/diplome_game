@@ -276,6 +276,8 @@ func buy_traps(plan: SectionPlan, rng: RandomNumberGenerator) -> int:
 
 
 func _can_buy(enemy_data: EnemyData, depth: int) -> bool:
+	if enemy_data.summon_only:
+		return false
 	if enemy_data.is_extra and not (settings.extra_enemies and depth >= enemy_data.min_depth):
 		return false
 	# A floor's own enemies (stage 42): only with floor styles on, only on their floors.

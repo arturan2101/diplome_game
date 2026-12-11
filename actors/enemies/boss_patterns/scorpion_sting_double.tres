@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StingPattern" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/sting_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/venom_hit.png" id="venom"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.7
+damage = 12
+knockback = 140.0
+warn_sound = &"crab_snap"
+strike_sound = &"death_sting"
+cast_animation = "sting"
+warn_color = Color(0.55, 0.95, 0.3, 0.35)
+stings = 2
+interval = 0.5
+reach = 56.0
+min_reach = 20.0
+radius = 16.0
+slow_multiplier = 0.5
+slow_time = 2.0
+hit_texture = ExtResource("venom")
+hit_frames = 5
+hit_fps = 12.0
+hit_pivot = Vector2(16, 18)

@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 		# Turned to the player once, as the pose starts (it does not restart while held).
 		if not String(animation).begins_with(pose):
 			_face(_to_player())
-		if _hold_pose(pose):
+		if _hold_pose(pose, enemy.get_pose_frame()):
 			return
 	if enemy != null:
 		var winding: bool = enemy.state == Enemy.State.WINDUP
@@ -189,6 +189,11 @@ func _start_windup(enemy: Enemy) -> void:
 func _on_struck() -> void:
 	if _windup_animation == &"" or not sprite_frames.has_animation(_windup_animation):
 		return
+	var enemy: Enemy = _body as Enemy
+	if enemy != null and enemy.get_pose_frame() >= 0:
+		# The pattern holds the boss in its wind-up (stage 55): the blow plays later.
+		_windup_animation = &""
+		return
 	var anim: StringName = _windup_animation
 	_windup_animation = &""
 	animation = anim
@@ -208,19 +213,28 @@ func _on_summon_requested() -> void:
 	var enemy: Enemy = _body as Enemy
 	if _action_left > 0.0 or (enemy != null and enemy.state == Enemy.State.WINDUP):
 		return
-	play_action("summon", summon_time)
+	play_action((_body as Guardian).get_summon_animation() if _body is Guardian else "summon", summon_time)
 
 
 ## Plays "<action>_<dir>" (or "<action>" without directions: the scarab's burrow) once
-## and stays on its last frame while the action lasts.
-func _hold_pose(action: String) -> bool:
+## and stays on its last frame while the action lasts. With held_frame (stage 55) it
+## stands still on that frame instead; let go, it plays on from there.
+func _hold_pose(action: String, held_frame: int = -1) -> bool:
 	var anim: StringName = StringName(action + "_" + _direction)
 	if not sprite_frames.has_animation(anim):
 		anim = StringName(action)
 	if not sprite_frames.has_animation(anim):
 		return false
-	if animation != anim:
+	var last: int = sprite_frames.get_frame_count(anim) - 1
+	if held_frame >= 0:
+		if animation != anim:
+			animation = anim
+		pause()
+		frame = mini(held_frame, last)
+	elif animation != anim:
 		play(anim)
+	elif not is_playing() and frame < last:
+		play()
 	_action_left = 0.0
 	return true
 

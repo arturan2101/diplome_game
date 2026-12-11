@@ -7,6 +7,8 @@ them). Animations:
   geyser       - geyser.png, 16x32 x 6, once 12 fps (the water column)
   whirlpool_warn - whirlpool_warn.png, 32x32 x 4, loop 8 fps (the Abyss Siren's, stage 55)
   whirlpool    - whirlpool.png, 32x32 x 4, loop 8 fps
+  acid_puddle  - acid_puddle.png frames 2-5 (the bubbling), 32x32, loop 8 fps (the Mold
+                 Slime's spit, stage 55)
 Usage: python tools/art/make_boss_fx_frames.py
 """
 
@@ -19,6 +21,7 @@ ANIMS = [
     ("geyser", "geyser.png", 16, 32, 0, 6, 12.0, False),
     ("whirlpool_warn", "whirlpool_warn.png", 32, 32, 0, 4, 8.0, True),
     ("whirlpool", "whirlpool.png", 32, 32, 0, 4, 8.0, True),
+    ("acid_puddle", "acid_puddle.png", 32, 32, 2, 4, 8.0, True),
 ]
 
 ext = []

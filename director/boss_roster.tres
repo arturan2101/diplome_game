@@ -6,13 +6,16 @@
 [sub_resource type="Resource" id="ruins"]
 script = ExtResource("2")
 style = &"ruins"
-intermediate_id = &""
-final_ids = Array[StringName]([&"guardian"])
+intermediate_id = &"guardian"
+final_ids = Array[StringName]([&"ghost_knight"])
+first_round_own = true
+first_round_intermediate_id = &""
+first_round_final_ids = Array[StringName]([&"guardian"])
 
 [sub_resource type="Resource" id="fungal"]
 script = ExtResource("2")
 style = &"fungal"
-intermediate_id = &""
+intermediate_id = &"mold_slime"
 final_ids = Array[StringName]([&"mycelium_mother"])
 
 [sub_resource type="Resource" id="flooded"]
@@ -24,7 +27,7 @@ final_ids = Array[StringName]([&"abyss_siren", &"drowned_king"])
 [sub_resource type="Resource" id="sand"]
 script = ExtResource("2")
 style = &"sand"
-intermediate_id = &""
+intermediate_id = &"sand_scorpion"
 final_ids = Array[StringName]([&"sun_pharaoh"])
 
 [sub_resource type="Resource" id="fire"]

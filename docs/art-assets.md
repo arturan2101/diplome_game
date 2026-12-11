@@ -1082,3 +1082,5 @@ Recolours (5a) by `tools/art/make_player_recolors.py`: palette swaps the game ap
 | Prio | What | File | Notes | Status |
 | --- | --- | --- | --- | --- |
 | N | Recolours: ash (Пепельный: pale grey hood, slate tunic), emerald (Изумрудный: green hood, leather tunic), royal (Королевский: purple hood, gold tunic), shadow (Теневой: black hood, crimson tunic), frost (Морозный: ice-blue hood, white tunic) | assets/art/characters/player_recolors.json | {"id": {"name", "from", "to"}}, 5 colours each | generated |
+
+Integrated in stage 55, step 7: ghost_knight (drawn at 0.7 opacity), mold_slime, mold_slimelet, sand_scorpion (`actors/enemies/<id>.tres`, patterns in `actors/enemies/boss_patterns/`), ghost_blade, ghost_blade_hit, ghost_charge_trail, slime_ring, acid_glob, acid_puddle (frames 2-5 as `acid_puddle` in `boss_fx_frames.tres`), burrow_mound, emerge_burst, venom_hit, sand_spray (tiled at its own size along the fan).

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SpitPattern" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/spit_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/acid_glob.png" id="glob"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_effects/acid_puddle_long.tres" id="puddle"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 0.75
+damage = 6
+knockback = 60.0
+warn_sound = &"mushroom_squish"
+strike_sound = &"steam_burst"
+cast_animation = "spit"
+warn_color = Color(0.62, 0.88, 0.3, 0.35)
+count = 5
+spread = 72.0
+stagger = 0.12
+arc_height = 30.0
+splash_radius = 12.0
+puddle = ExtResource("puddle")
+glob_texture = ExtResource("glob")
+glob_frames = 4
+glob_fps = 12.0

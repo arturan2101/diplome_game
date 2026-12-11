@@ -20,6 +20,8 @@ extends Resource
 ## are the wind-up, stretched over the windup and held on the last one, the rest plays
 ## when the attack comes. -1 = the whole animation is stretched over the windup.
 @export var attack_strike_frame: int = -1
+## Animation of its attack ("<name>_<dir>"), stage 55: the mold slimelet leaps ("leap").
+@export var attack_animation: String = "attack"
 ## Radius of the body collision in pixels; the hurtbox is one pixel larger.
 @export var body_radius: float = 6.0
 ## Points of the director's danger budget one spawn of this type costs
@@ -65,6 +67,9 @@ extends Resource
 ## A type added after the comparison series (stage 29 on: the golem, the ghost): bought
 ## only with DirectorSettings.extra_enemies, from min_depth on.
 @export var is_extra: bool = false
+## Only a boss calls it (stage 55: the mold slimelets torn off the Mold Slime): never
+## bought from the danger budget.
+@export var summon_only: bool = false
 ## A floor's own enemy (stage 42): bought only on floors of this style (TileTheme.style_id,
 ## &"flooded", &"fire"), with ExperimentConfig.floor_styles. &"" = any floor.
 @export var floor_style: StringName = &""

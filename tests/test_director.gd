@@ -29,7 +29,9 @@ func _test_buy_enemies() -> void:
 	var director: Director = Director.new()
 	var cheapest: int = 1000
 	for enemy_data: EnemyData in director.catalog.enemies:
-		cheapest = mini(cheapest, enemy_data.danger_cost)
+		# A boss's own servants (the mold slimelet) are never bought.
+		if not enemy_data.summon_only:
+			cheapest = mini(cheapest, enemy_data.danger_cost)
 	var always_fits: bool = true
 	for i in SEEDS:
 		var budget: int = i % 15

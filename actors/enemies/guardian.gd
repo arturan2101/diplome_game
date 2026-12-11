@@ -67,6 +67,11 @@ var _burrow_left: float = 0.0
 var _burrow_to: Vector2 = Vector2.ZERO
 ## The prop standing at home (GuardianData.home_prop_texture), made on the first frame.
 var _home_prop: AnimatedSprite2D = null
+## A pose a pattern's hazard sets while the boss casts it (stage 55: the Ghost Knight
+## coiled, then lunging; the Mold Slime squashed before its leap), and its held frame
+## (-1 = played through). Cleared when the cast is over.
+var _pattern_pose: StringName = &""
+var _pattern_pose_frame: int = -1
 
 
 func _ready() -> void:
@@ -83,6 +88,10 @@ func _ready() -> void:
 	# The first special attack waits half its cooldown after the boss wakes.
 	_special_cooldown_left = _stats.special_cooldown * 0.5
 	_pattern_cooldown_left = _stats.first_pattern_delay
+	if _stats.summon_in_phase_one:
+		_summon_left = _stats.summon_interval * 0.5
+	if _stats.body_opacity < 1.0:
+		modulate.a = _stats.body_opacity
 
 
 func _physics_process(delta: float) -> void:
@@ -98,10 +107,11 @@ func _physics_process(delta: float) -> void:
 	_casting = _casting and state == State.RECOVER
 	if not _casting:
 		_pattern_cooldown_left = maxf(_pattern_cooldown_left - delta, 0.0)
-	if phase == 2:
+		_pattern_pose = &""
+	if phase == 2 or _stats.summon_in_phase_one:
 		_summon_left -= delta
 		if _summon_left <= 0.0:
-			_summon_left = _stats.summon_interval
+			_summon_left = _summon_interval()
 			Sound.play_at(_stats.summon_sound, global_position)
 			summon_requested.emit(self, _stats.summon_count)
 	if _roar_left > 0.0:
@@ -163,8 +173,11 @@ func get_home() -> Vector2:
 	return _home
 
 
-## Standing for a pattern, the boss holds the last frame of its cast animation.
+## Standing for a pattern, the boss holds the last frame of its cast animation, or the
+## pose the pattern's hazard sets.
 func get_pose() -> StringName:
+	if _pattern_pose != &"":
+		return _pattern_pose
 	if _burrow == Burrow.SINKING:
 		return StringName(_stats.sink_animation)
 	if _burrow == Burrow.EMERGING:
@@ -172,6 +185,35 @@ func get_pose() -> StringName:
 	if _casting and _pattern != null and _pattern.cast_animation != "":
 		return StringName(_pattern.cast_animation)
 	return &""
+
+
+func get_pose_frame() -> int:
+	return _pattern_pose_frame if _pattern_pose != &"" else -1
+
+
+## A pattern's hazard shows the boss in a pose while the cast lasts: "<pose>_<dir>"
+## held on frame (or played through and held on its last frame with -1). Ignored when
+## the boss is not casting.
+func set_pattern_pose(pose: StringName, frame: int = -1) -> void:
+	if _casting:
+		_pattern_pose = pose
+		_pattern_pose_frame = frame
+
+
+## Back to the pattern's own cast pose (a held frame plays on from where it stood).
+func clear_pattern_pose() -> void:
+	_pattern_pose = &""
+
+
+## The animation it plays as it calls servants.
+func get_summon_animation() -> String:
+	return _stats.summon_animation if _stats != null and _stats.summon_animation != "" else "summon"
+
+
+func _summon_interval() -> float:
+	if phase == 2 and _stats.summon_interval_phase_two > 0.0:
+		return _stats.summon_interval_phase_two
+	return _stats.summon_interval
 
 
 func is_roaring() -> bool:
@@ -390,12 +432,14 @@ func _burrow_spot() -> Vector2:
 ## it is over.
 func _cast_pattern() -> void:
 	var aim: Vector2 = _target.global_position if is_instance_valid(_target) else global_position + _attack_direction
+	# Casting before the pattern places its hazards: they may set the boss's pose.
+	_casting = true
+	_pattern_pose = &""
 	_pattern.cast(get_parent(), global_position, aim, self, data.id, damage_multiplier, player_hurtbox_mask,
 			GameManager.rng)
 	struck.emit()
 	_enter(State.RECOVER)
 	_state_time_left = _pattern.get_duration()
-	_casting = true
 	_pattern_cooldown_left = _stats.pattern_cooldown_phase_two if phase == 2 else _stats.pattern_cooldown
 
 
@@ -523,12 +567,13 @@ func _enter_phase_two() -> void:
 	phase = 2
 	_home_walk_left = 0.0
 	_casting = false
+	_pattern_pose = &""
 	_burrow = Burrow.NONE
 	if weapon != null:
 		weapon.cancel_attack()
 	_enter(State.CHASE)
 	_roar_left = _stats.roar_time
-	_summon_left = _stats.summon_interval
+	_summon_left = _summon_interval()
 	_shockwave_next = true
 	Sound.play(_stats.roar_sound)
 	phase_changed.emit(phase)

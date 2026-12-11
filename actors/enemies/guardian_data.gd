@@ -37,6 +37,16 @@ extends EnemyData
 @export var summon_count: int = 2
 @export var summon_interval: float = 9.0
 @export var summon_max_alive: int = 4
+## Stage 55: servants from the first phase on (the Mold Slime tears off slimelets); the
+## second phase calls them every summon_interval_phase_two seconds (0 = summon_interval);
+## the boss plays summon_animation ("<name>_<dir>") as it calls them.
+@export var summon_in_phase_one: bool = false
+@export var summon_interval_phase_two: float = 0.0
+@export var summon_animation: String = "summon"
+
+@export_group("Look (stage 55)")
+## How opaque the boss is drawn (the Ghost Knight: about 0.7, a ghost you see through).
+@export_range(0.1, 1.0) var body_opacity: float = 1.0
 
 @export_group("Attack patterns (stage 50)")
 ## Room-wide patterns (BossPattern) of each phase: one at a time, while the player is

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BlinkPattern" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/blink_pattern.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ghost_blade_hit.png" id="hit"]
+
+[resource]
+script = ExtResource("1")
+warn_time = 1.1
+damage = 14
+knockback = 200.0
+warn_sound = &"teleport_out"
+strike_sound = &"heavy_slash"
+cast_animation = "vanish"
+warn_color = Color(0.55, 0.88, 0.98, 0.35)
+blinks = 2
+behind_distance = 28.0
+slash_radius = 34.0
+appear_time = 0.6
+vanish_time = 0.6
+next_warn_time = 0.9
+slash_texture = ExtResource("hit")
+slash_frames = 4
+slash_fps = 14.0
+slash_bursts = 6

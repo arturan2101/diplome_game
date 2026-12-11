@@ -439,10 +439,16 @@ func get_pose() -> StringName:
 	return &""
 
 
+## The frame of get_pose() held still (stage 55: the Ghost Knight coiled before his
+## charge), -1 = the pose plays and stays on its last frame.
+func get_pose_frame() -> int:
+	return -1
+
+
 ## Name of the animation of the attack being wound up ("<name>_<dir>"); the boss has
 ## one per attack.
 func get_attack_animation() -> String:
-	return "attack"
+	return data.attack_animation if data != null else "attack"
 
 
 func _update_recover(delta: float) -> void:

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="GuardianData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/guardian_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/guardian.tres" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/mold_slime_slam.tres" id="3"]
+[ext_resource type="PackedScene" path="res://actors/enemies/guardian.tscn" id="4"]
+[ext_resource type="SpriteFrames" path="res://assets/art/enemies/mold_slime_frames.tres" id="frames"]
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/boss_pattern.gd" id="pattern_script"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/slime_ring.png" id="ring"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/slime_leap.tres" id="slime_leap"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/slime_spit.tres" id="slime_spit"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/slime_leap_chain.tres" id="slime_leap_chain"]
+[ext_resource type="Resource" path="res://actors/enemies/boss_patterns/slime_spit_more.tres" id="slime_spit_more"]
+
+[resource]
+script = ExtResource("1")
+attack_sound = &"mushroom_squish"
+hurt_sound = &"mushroom_squish"
+death_sound = &"spore_burst"
+shockwave_sound = &"spore_burst"
+roar_sound = &"mother_roar"
+summon_sound = &"mushroom_squish"
+boss_music = &"boss_mother"
+display_name = "Mold Slime"
+max_hp = 450
+move_speed = 30.0
+attack_range = 30.0
+windup = 0.8
+escort_ids = Array[StringName]([&"sporeling"])
+floor_style = &"fungal"
+shockwave_radius = 48.0
+shockwave_damage = 10
+shockwave_ring = ExtResource("ring")
+summon_id = &"mold_slimelet"
+summon_count = 2
+summon_interval = 11.0
+summon_max_alive = 4
+summon_in_phase_one = true
+summon_interval_phase_two = 8.0
+summon_animation = "split"
+slam_animation = "leap"
+wave_animation = "leap"
+pattern_cooldown = 3.8
+pattern_cooldown_phase_two = 2.8
+shard_drop = 5
+id = &"mold_slime"
+sprite = ExtResource("2")
+sprite_frames = ExtResource("frames")
+sprite_scale = 2.0
+body_radius = 11.0
+danger_cost = 16
+detection_range = 150.0
+attack_strike_frame = 4
+feet_row = 92
+recovery = 0.8
+weapon = ExtResource("3")
+scene = ExtResource("4")
+is_boss = true
+phase_two_speed_multiplier = 1.2
+patterns_phase_one = Array[ExtResource("pattern_script")]([ExtResource("slime_leap"), ExtResource("slime_spit")])
+patterns_phase_two = Array[ExtResource("pattern_script")]([ExtResource("slime_leap_chain"), ExtResource("slime_spit_more")])
