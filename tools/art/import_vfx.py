@@ -23,6 +23,15 @@ Output, assets/art/fx/:
   quicksand_l3.png      level 3: biggest, stones sink into the middle
                         all three: 12 frames of 64x40, 12 fps, loop; flat on the floor,
                         centre (32, 20); patch radius 20 / 27 / 29 px across, flattened 0.55
+  steam_orb.png         fire + water (steam), the projectile: a small hot core with a tail
+                        of steam puffs, 4 frames of 24x16, 12 fps, loop; flies right, core
+                        centre (16, 8)
+  steam_burst_l1.png    steam, level 1: the burst: an orange shock ring, a cloud of boiling
+                        pink-white steam thrown out, water drops
+  steam_burst_l2.png    level 2: bigger cloud, more drops
+  steam_burst_l3.png    level 3: biggest, a second ring, bubbles rising
+                        all three: 10 frames of 80x68, 14 fps, play once (empty from frame 9);
+                        impact point (40, 36); ring radius 22 / 30 / 33 px across, flattened 0.55
   element3_frames.tres  SpriteFrames with all of the above (names = file names)
 
 Sources (pixel tools image id, export name, anchor in the export canvas):
@@ -46,6 +55,16 @@ Wind: own layers, orbit particles climbing a widening funnel (streaks, leaves, s
                    My effects 5b916239-134e-44f6-9da4-979ad9332778
   quicksand_l3     b48592d2-d84a-412e-a85f-0d9859a867d0  quicksand-l3     (32, 20)
                    My effects 33df1d98-1c0b-43c1-b79e-5c2cb0f9c83b
+  steam_orb        62adb66a-6b53-40b1-8c91-dc127bece7f6  steam-orb             (12, 8)
+                   My effects a549fd36-5519-4e36-9ffc-3fa546ed07e4
+  steam_burst_l1   89a8af92-52e9-4202-a0f7-f94bcd693c7d  steam-burst-l1        (36, 32)
+                   My effects b184cff5-433b-48c9-8554-b46877dc11a6
+  steam_burst_l2   9d691d3b-4611-4889-b68d-e4620e24de17  steam-c-boiling-ring  (36, 32)
+                   My effects 2fc0ce4a-ba69-4aff-8528-52f3a661cfd9
+  steam_burst_l3   7e08c83d-4d7f-4a3f-854c-44a09206ab6e  steam-burst-l3        (38, 36)
+                   My effects 8412a237-6aec-4dc4-8334-c4436606c574
+Steam: own layers, a hot ring, a puffs burst, droplets (and on level 3 a second ring and
+bubbles); the orb is two glows with a trail of steam dots.
 Quicksand: own layers, two noise discs (sand, dark middle), popping bubbles with a ring,
 grains (and on level 3 stones) drawn into the middle.
 
@@ -72,6 +91,10 @@ EFFECTS = {
     "quicksand_l1": ("11bf036d-d954-4d34-9ac0-974a8bdd657d", "quicksand-l1", (32, 20), (32, 20), 64, 40, 12.0, True),
     "quicksand_l2": ("81e2dcef-7666-438a-b676-c16512c24719", "quicksand-c-bog", (32, 20), (32, 20), 64, 40, 12.0, True),
     "quicksand_l3": ("b48592d2-d84a-412e-a85f-0d9859a867d0", "quicksand-l3", (32, 20), (32, 20), 64, 40, 12.0, True),
+    "steam_orb": ("62adb66a-6b53-40b1-8c91-dc127bece7f6", "steam-orb", (12, 8), (12, 8), 24, 16, 12.0, True),
+    "steam_burst_l1": ("89a8af92-52e9-4202-a0f7-f94bcd693c7d", "steam-burst-l1", (36, 32), (40, 36), 80, 68, 14.0, False),
+    "steam_burst_l2": ("9d691d3b-4611-4889-b68d-e4620e24de17", "steam-c-boiling-ring", (36, 32), (40, 36), 80, 68, 14.0, False),
+    "steam_burst_l3": ("7e08c83d-4d7f-4a3f-854c-44a09206ab6e", "steam-burst-l3", (38, 36), (40, 36), 80, 68, 14.0, False),
 }
 
 

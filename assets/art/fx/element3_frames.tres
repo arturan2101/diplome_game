@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=100 format=3]
+[gd_resource type="SpriteFrames" load_steps=138 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/quicksand_l1.png" id="quicksand_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/quicksand_l2.png" id="quicksand_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/quicksand_l3.png" id="quicksand_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/steam_orb.png" id="steam_orb"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l1.png" id="steam_burst_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l2.png" id="steam_burst_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l3.png" id="steam_burst_l3"]
 
 [sub_resource type="AtlasTexture" id="water_splash_l1_0"]
 atlas = ExtResource("water_splash_l1")
@@ -370,6 +374,142 @@ region = Rect2(640, 0, 64, 40)
 atlas = ExtResource("quicksand_l3")
 region = Rect2(704, 0, 64, 40)
 
+[sub_resource type="AtlasTexture" id="steam_orb_0"]
+atlas = ExtResource("steam_orb")
+region = Rect2(0, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="steam_orb_1"]
+atlas = ExtResource("steam_orb")
+region = Rect2(24, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="steam_orb_2"]
+atlas = ExtResource("steam_orb")
+region = Rect2(48, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="steam_orb_3"]
+atlas = ExtResource("steam_orb")
+region = Rect2(72, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_0"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(0, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_1"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(80, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_2"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(160, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_3"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(240, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_4"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(320, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_5"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(400, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_6"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(480, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_7"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(560, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_8"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(640, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l1_9"]
+atlas = ExtResource("steam_burst_l1")
+region = Rect2(720, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_0"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(0, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_1"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(80, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_2"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(160, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_3"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(240, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_4"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(320, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_5"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(400, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_6"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(480, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_7"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(560, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_8"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(640, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l2_9"]
+atlas = ExtResource("steam_burst_l2")
+region = Rect2(720, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_0"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(0, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_1"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(80, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_2"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(160, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_3"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(240, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_4"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(320, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_5"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(400, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_6"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(480, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_7"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(560, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_8"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(640, 0, 80, 68)
+
+[sub_resource type="AtlasTexture" id="steam_burst_l3_9"]
+atlas = ExtResource("steam_burst_l3")
+region = Rect2(720, 0, 80, 68)
+
 [resource]
 animations = [{
 "frames": [{
@@ -686,4 +826,126 @@ animations = [{
 "loop": true,
 "name": &"quicksand_l3",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("steam_orb_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_orb_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_orb_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_orb_3")
+}],
+"loop": true,
+"name": &"steam_orb",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l1_9")
+}],
+"loop": false,
+"name": &"steam_burst_l1",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l2_9")
+}],
+"loop": false,
+"name": &"steam_burst_l2",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("steam_burst_l3_9")
+}],
+"loop": false,
+"name": &"steam_burst_l3",
+"speed": 14.0
 }]
