@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=138 format=3]
+[gd_resource type="SpriteFrames" load_steps=198 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -13,6 +13,12 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l1.png" id="steam_burst_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l2.png" id="steam_burst_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l3.png" id="steam_burst_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_back.png" id="vines_snare_l1_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_front.png" id="vines_snare_l1_front"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_back.png" id="vines_snare_l2_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_front.png" id="vines_snare_l2_front"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l3_back.png" id="vines_snare_l3_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l3_front.png" id="vines_snare_l3_front"]
 
 [sub_resource type="AtlasTexture" id="water_splash_l1_0"]
 atlas = ExtResource("water_splash_l1")
@@ -510,6 +516,222 @@ region = Rect2(640, 0, 80, 68)
 atlas = ExtResource("steam_burst_l3")
 region = Rect2(720, 0, 80, 68)
 
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_0"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_1"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_2"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_3"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_4"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_5"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_6"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_7"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_back_8"]
+atlas = ExtResource("vines_snare_l1_back")
+region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_0"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_1"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_2"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_3"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_4"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_5"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_6"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_7"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l1_front_8"]
+atlas = ExtResource("vines_snare_l1_front")
+region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_0"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_1"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_2"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_3"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_4"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_5"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_6"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_7"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_back_8"]
+atlas = ExtResource("vines_snare_l2_back")
+region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_0"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_1"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_2"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_3"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_4"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_5"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_6"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_7"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l2_front_8"]
+atlas = ExtResource("vines_snare_l2_front")
+region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_0"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_1"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_2"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_3"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_4"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_5"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_6"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_7"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_back_8"]
+atlas = ExtResource("vines_snare_l3_back")
+region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_0"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(0, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_1"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(60, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_2"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(120, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_3"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(180, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_4"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(240, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_5"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(300, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_6"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(360, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_7"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(420, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="vines_snare_l3_front_8"]
+atlas = ExtResource("vines_snare_l3_front")
+region = Rect2(480, 0, 60, 56)
+
 [resource]
 animations = [{
 "frames": [{
@@ -947,5 +1169,197 @@ animations = [{
 }],
 "loop": false,
 "name": &"steam_burst_l3",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_back_8")
+}],
+"loop": false,
+"name": &"vines_snare_l1_back",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l1_front_8")
+}],
+"loop": false,
+"name": &"vines_snare_l1_front",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_back_8")
+}],
+"loop": false,
+"name": &"vines_snare_l2_back",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l2_front_8")
+}],
+"loop": false,
+"name": &"vines_snare_l2_front",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_back_8")
+}],
+"loop": false,
+"name": &"vines_snare_l3_back",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("vines_snare_l3_front_8")
+}],
+"loop": false,
+"name": &"vines_snare_l3_front",
 "speed": 14.0
 }]

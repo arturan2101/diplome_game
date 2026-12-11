@@ -32,6 +32,15 @@ Output, assets/art/fx/:
   steam_burst_l3.png    level 3: biggest, a second ring, bubbles rising
                         all three: 10 frames of 80x68, 14 fps, play once (empty from frame 9);
                         impact point (40, 36); ring radius 22 / 30 / 33 px across, flattened 0.55
+  vines_snare_l1_back.png / vines_snare_l1_front.png
+                        water + earth (vines), level 1: a dark swamp pool, a ring of short
+                        thorns stabs up out of it and holds
+  vines_snare_l2_*      level 2: the same with leaves flying off the thorns
+  vines_snare_l3_*      level 3: thicker, taller thorns, a wider pool
+                        all six: 9 frames of 60x56, 14 fps, play once and hold the last
+                        frame; the pool centre (the rooted enemy's feet) at (30, 34); pool
+                        radius 22 / 22 / 24 px across, flattened ~0.4. Two layers each:
+                        draw _back under the enemies, _front over them (the near thorns)
   element3_frames.tres  SpriteFrames with all of the above (names = file names)
 
 Sources (pixel tools image id, export name, anchor in the export canvas):
@@ -65,15 +74,26 @@ Wind: own layers, orbit particles climbing a widening funnel (streaks, leaves, s
                    My effects 8412a237-6aec-4dc4-8334-c4436606c574
 Steam: own layers, a hot ring, a puffs burst, droplets (and on level 3 a second ring and
 bubbles); the orb is two glows with a trail of steam dots.
+  vines_snare_l1   806cfb79-cb2e-4b21-be77-fd53a0f4d614 / 21eb8430-6b85-40f6-8cf1-123094d5be0f (game pack)
+                   vines-v3-l1, My effects d07d651f-6f54-4c3e-8476-9e1ebbc80366
+  vines_snare_l2   b78bd5d9-09ed-4678-89c4-0bf5964e51a2  vines-v3-l2 (game pack)
+                   My effects 5bd0cbb2-0012-40fd-8839-4179f640d395
+  vines_snare_l3   236dedea-29c5-4f18-b8f0-1456c707e008  vines-v3-l3 (game pack)
+                   My effects b0d3605b-51e7-449d-b112-1ef6c2c2c001
+Vines: parts shadow_snare (the pool, its rims and wisps removed, a darker green ramp) and
+thorn_ring (its near thorns are in front of the subject); the editor's game pack splits the
+effect into "behind" and "front" clips, placed here at anchor + offset.
 Quicksand: own layers, two noise discs (sand, dark middle), popping bubbles with a ring,
 grains (and on level 3 stones) drawn into the middle.
 
 Run from the project root: python tools/art/import_vfx.py
 """
+import io
 import json
 import os
 import tempfile
 import urllib.request
+import zipfile
 
 from PIL import Image
 
@@ -96,6 +116,15 @@ EFFECTS = {
     "steam_burst_l2": ("9d691d3b-4611-4889-b68d-e4620e24de17", "steam-c-boiling-ring", (36, 32), (40, 36), 80, 68, 14.0, False),
     "steam_burst_l3": ("7e08c83d-4d7f-4a3f-854c-44a09206ab6e", "steam-burst-l3", (38, 36), (40, 36), 80, 68, 14.0, False),
 }
+
+# Two-layer effects from the editor's game pack (behind / front of the sprite).
+# name: (image id, export name, anchor in the output, canvas w, h, fps, loop, frames kept)
+PACKS = {
+    "vines_snare_l1": ("21eb8430-6b85-40f6-8cf1-123094d5be0f", "vines-v3-l1", (30, 34), 60, 56, 14.0, False, 9),
+    "vines_snare_l2": ("b78bd5d9-09ed-4678-89c4-0bf5964e51a2", "vines-v3-l2", (30, 34), 60, 56, 14.0, False, 9),
+    "vines_snare_l3": ("236dedea-29c5-4f18-b8f0-1456c707e008", "vines-v3-l3", (30, 34), 60, 56, 14.0, False, 9),
+}
+PACK_CLIPS = {"behind": "back", "front": "front"}
 
 
 def download(image_id, name, folder):
@@ -121,6 +150,34 @@ def place(png, js, src, dst, w, h):
         cell.paste(piece, (o["x"] + dx, o["y"] + dy), piece)
         strip.alpha_composite(cell, (i * w, 0))
     return strip, len(frames)
+
+
+def pack_strips(image_id, export, dst, w, h, keep, folder):
+    """The behind / front clips of a game pack as strips of the first `keep` frames."""
+    zip_path = os.path.join(folder, f"{export}-game.zip")
+    urllib.request.urlretrieve(URL.format(id=image_id, name=f"{export}-game", ext="zip"), zip_path)
+    out = {}
+    with zipfile.ZipFile(zip_path) as pack:
+        manifest = json.loads(pack.read("manifest.json"))
+        for clip in manifest["clips"]:
+            if clip["name"] not in PACK_CLIPS:
+                continue
+            fw, fh = clip["frame"]["w"], clip["frame"]["h"]
+            x, y = dst[0] + clip["offset"]["x"], dst[1] + clip["offset"]["y"]
+            assert x >= 0 and y >= 0 and x + fw <= w and y + fh <= h, f"{export} {clip['name']} cut off"
+            frames = []
+            for sheet in clip["sheets"]:
+                image = Image.open(io.BytesIO(pack.read(sheet["file"]))).convert("RGBA")
+                for k in range(sheet["frames"]):
+                    cx, cy = (k % sheet["columns"]) * fw, (k // sheet["columns"]) * fh
+                    frames.append(image.crop((cx, cy, cx + fw, cy + fh)))
+            strip = Image.new("RGBA", (w * keep, h))
+            for i in range(keep):
+                j = i - clip["start_frame"]
+                if 0 <= j < len(frames):
+                    strip.alpha_composite(frames[j], (i * w + x, y))
+            out[PACK_CLIPS[clip["name"]]] = strip
+    return out
 
 
 def frames_tres(entries, path):
@@ -152,6 +209,11 @@ def main():
             strip.save(f"{OUT}/{name}.png")
             entries.append((name, w, h, count, (fps, loop)))
             print(f"{name}: {count} x {w}x{h}")
+        for name, (image_id, export, dst, w, h, fps, loop, keep) in PACKS.items():
+            for layer, strip in pack_strips(image_id, export, dst, w, h, keep, tmp).items():
+                strip.save(f"{OUT}/{name}_{layer}.png")
+                entries.append((f"{name}_{layer}", w, h, keep, (fps, loop)))
+                print(f"{name}_{layer}: {keep} x {w}x{h}")
     frames_tres(entries, f"{OUT}/element3_frames.tres")
     print("element3_frames.tres written")
 
