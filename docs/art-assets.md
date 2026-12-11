@@ -1090,3 +1090,13 @@ Templar: PixelLab character `e5dda490-245d-41af-8f33-3ae8086a7643` ("ruins_hero_
 Integrated in stage 55, step 7: ghost_knight (drawn at 0.7 opacity), mold_slime, mold_slimelet, sand_scorpion (`actors/enemies/<id>.tres`, patterns in `actors/enemies/boss_patterns/`), ghost_blade, ghost_blade_hit, ghost_charge_trail, slime_ring, acid_glob, acid_puddle (frames 2-5 as `acid_puddle` in `boss_fx_frames.tres`), burrow_mound, emerge_burst, venom_hit, sand_spray (tiled at its own size along the fan).
 
 Integrated in stage 56: camp_backdrop (`level/camp_theme.tres` backdrop), cliff slots 6-8 (slot 8 as `wall_side_tile`), weapon_rack, training_dummy_camp (on the training post and on the dummy next to it), mirror with mirror_glint, crates_barrels, log_bench, lantern_post (with a light), banner_pole, woodpile, cooking_pot, camp_rocks, camp_decor (map letters in `camp/camp.gd`); the five recolours from player_recolors.json via `tools/make_skins.py` into `progression/skins.tres` (shader `actors/player/palette_swap.gdshader`); the templar and the ranger as skins with their own SpriteFrames (50 shards each).
+
+## Element effects v3 (the author's choice from variants, 2026-12-12)
+
+The author picks each element's look from 3-4 variants. Made in the PixelLab VFX editor (free, no generations; editable copies in "My effects" on pixellab.ai), imported by `tools/art/import_vfx.py` (sources and anchors in its docstring). All in `assets/art/fx/element3_frames.tres` (names = file names). The batch 11 water files stay but are no longer the chosen look.
+
+| P | Asset | File | Size / frames | Anchor / use | Status |
+|---|---|---|---|---|---|
+| C | Water, level 1: three splashes in a line, one after another (replaces water_l1) | assets/art/fx/water_splash_l1.png | 56x32, 10, 14 fps, once | caster at the left edge, middle row (0, 16); points right, rotate and stretch to the range like water_l* | generated |
+| C | Water, level 2: four splashes in a diamond, the last one bigger (replaces water_l2) | assets/art/fx/water_splash_l2.png | 56x32, 10, 14 fps, once | as water_splash_l1 | generated |
+| C | Water, level 3 (ice): ice spikes break out at the level 2 points, then melt to frost (replaces ice_burst_l3) | assets/art/fx/ice_spikes_l3.png | 56x32, 10, 14 fps, once | as water_splash_l1 | generated |

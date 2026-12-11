@@ -1,0 +1,233 @@
+[gd_resource type="SpriteFrames" load_steps=34 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/ice_spikes_l3.png" id="ice_spikes_l3"]
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_0"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(0, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_1"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(56, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_2"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(112, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_3"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(168, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_4"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(224, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_5"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(280, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_6"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(336, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_7"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(392, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_8"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(448, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l1_9"]
+atlas = ExtResource("water_splash_l1")
+region = Rect2(504, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_0"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(0, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_1"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(56, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_2"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(112, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_3"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(168, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_4"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(224, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_5"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(280, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_6"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(336, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_7"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(392, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_8"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(448, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="water_splash_l2_9"]
+atlas = ExtResource("water_splash_l2")
+region = Rect2(504, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_0"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(0, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_1"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(56, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_2"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(112, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_3"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(168, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_4"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(224, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_5"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(280, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_6"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(336, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_7"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(392, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_8"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(448, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="ice_spikes_l3_9"]
+atlas = ExtResource("ice_spikes_l3")
+region = Rect2(504, 0, 56, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l1_9")
+}],
+"loop": false,
+"name": &"water_splash_l1",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("water_splash_l2_9")
+}],
+"loop": false,
+"name": &"water_splash_l2",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("ice_spikes_l3_9")
+}],
+"loop": false,
+"name": &"ice_spikes_l3",
+"speed": 14.0
+}]
