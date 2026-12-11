@@ -754,11 +754,11 @@ The rock behind the one-tile walls, instead of the flat near-black clear colour.
 
 | Prio | What | File | Size | Mean brightness: backdrop / floor / wall top | Status |
 | --- | --- | --- | --- | --- | --- |
-| C | Ruins, v2 (batch 23, `tools/art/make_backdrops_v2.py`): looking down into a dark abyss; far below fallen fluted column pieces, masonry blocks and slabs, broken pillar stumps, rubble, dust; no glow | assets/art/tiles/ruins_backdrop.png | 128x128, seamless | 15 / 54 / 121 | generated (v2) |
-| C | Fungal, v2 (batch 23): a dark cave; roots and mycelium threads hang into the depth; far below mounds of earth with dim teal and purple glowing mushrooms and rising spores | assets/art/tiles/fungal_backdrop.png | 128x128, seamless | 20 / 50 / 120 | generated (v2) |
+| C | Ruins, v2 (batch 23, drawn by PixelLab and made seamless by `tools/art/make_backdrops_ai.py`; the code-drawn take of `tools/art/make_backdrops_v2.py` was rejected): looking down into a dark abyss, slabs, chunks of brick wall and gravel floating at different depths; no glow | assets/art/tiles/ruins_backdrop.png | 128x128, seamless | 25 / 54 / 121 | generated (v2) |
+| C | Fungal, v2 (batch 23, PixelLab, same tool): ledges overgrown with roots above a dark depth, dim teal glowing mushrooms on their edges | assets/art/tiles/fungal_backdrop.png | 128x128, seamless | 24 / 50 / 120 | generated (v2) |
 | C | Flooded: wet stone with dark blue-green patches, water streaks running down (a wet glint at the top of some), rare moss clumps | assets/art/tiles/flooded_backdrop.png | 64x64, seamless | 39 / 54 / 120 | generated |
 | C | Fire: black basalt, small stones, cracks, three rare dark-red veins with a dull orange core in places (no glow) | assets/art/tiles/fire_backdrop.png | 64x64, seamless | 17 / 43 / 96 | generated |
-| C | Sand, v2 (batch 23): a dark pit; far below the tops of a buried sandstone temple (stepped terraces with a shrine and a dull gold cap, obelisk tips, pillar stumps), thin streams of falling sand, dust | assets/art/tiles/sand_backdrop.png | 128x128, seamless | 19 / 49 / 146 | generated (v2) |
+| C | Sand, v2 (batch 23, PixelLab, same tool): a dark pit, the stepped tops of buried sandstone temples and pillars in a haze of falling sand | assets/art/tiles/sand_backdrop.png | 128x128, seamless | 22 / 49 / 146 | generated (v2) |
 | C | Glade (the merchant's glade), v2 (batch 17): the glade going on at dusk, see Batch 17 | assets/art/tiles/glade_backdrop.png | 128x128, seamless | 81 / 117 / 115 | generated (v2) |
 
 Integrated after stage 48: `TileTheme.backdrop` of ruins, fungal, flooded, fire and glade themes (`level/*_theme.tres`); the level repeats it under its tiles (`Level._update_backdrop`). sand_backdrop is used by the sand theme since stage 49.
