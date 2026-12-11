@@ -1102,3 +1102,6 @@ The author picks each element's look from 3-4 variants. Made in the PixelLab VFX
 | C | Water, level 3 (ice): ice spikes break out at the level 2 points, then melt to frost (replaces ice_burst_l3) | assets/art/fx/ice_spikes_l3.png | 56x32, 10, 14 fps, once | as water_splash_l1 | generated |
 
 Integrated after stage 56: water_splash_l1, water_splash_l2, ice_spikes_l3 as the water levels (`combat/spells/water.tres`: frames `element3_frames.tres`, look_reach 56). The hit stays instant on the cast, the splashes play after it.
+| C | Air (whirlwind), level 1: a thin, low funnel of wind streaks (replaces wind_l1) | assets/art/fx/wind_tornado_l1.png | 64x64, 8, 12 fps, loop | the caster's feet at (32, 50); the near side of the funnel passes in front of the caster, so draw it over the player; scale to the radius like wind_l* | generated |
+| C | Air, level 2: taller, a dust ring at the base, leaves in the wind (replaces wind_l2) | assets/art/fx/wind_tornado_l2.png | 64x64, 8, 12 fps, loop | as wind_tornado_l1 | generated |
+| C | Air, level 3: tallest and densest, stones carried in the funnel (replaces wind_l3) | assets/art/fx/wind_tornado_l3.png | 64x64, 8, 12 fps, loop | as wind_tornado_l1 | generated |

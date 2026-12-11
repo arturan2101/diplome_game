@@ -1,8 +1,11 @@
-[gd_resource type="SpriteFrames" load_steps=34 format=3]
+[gd_resource type="SpriteFrames" load_steps=61 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/ice_spikes_l3.png" id="ice_spikes_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/wind_tornado_l1.png" id="wind_tornado_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/wind_tornado_l2.png" id="wind_tornado_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/wind_tornado_l3.png" id="wind_tornado_l3"]
 
 [sub_resource type="AtlasTexture" id="water_splash_l1_0"]
 atlas = ExtResource("water_splash_l1")
@@ -124,6 +127,102 @@ region = Rect2(448, 0, 56, 32)
 atlas = ExtResource("ice_spikes_l3")
 region = Rect2(504, 0, 56, 32)
 
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_0"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_1"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_2"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_3"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_4"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_5"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_6"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l1_7"]
+atlas = ExtResource("wind_tornado_l1")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_0"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_1"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_2"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_3"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_4"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_5"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_6"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l2_7"]
+atlas = ExtResource("wind_tornado_l2")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_0"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_1"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_2"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_3"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_4"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_5"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_6"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="wind_tornado_l3_7"]
+atlas = ExtResource("wind_tornado_l3")
+region = Rect2(448, 0, 64, 64)
+
 [resource]
 animations = [{
 "frames": [{
@@ -230,4 +329,91 @@ animations = [{
 "loop": false,
 "name": &"ice_spikes_l3",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l1_7")
+}],
+"loop": true,
+"name": &"wind_tornado_l1",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l2_7")
+}],
+"loop": true,
+"name": &"wind_tornado_l2",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("wind_tornado_l3_7")
+}],
+"loop": true,
+"name": &"wind_tornado_l3",
+"speed": 12.0
 }]

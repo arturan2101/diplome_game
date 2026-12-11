@@ -11,9 +11,15 @@ Output, assets/art/fx/:
   ice_spikes_l3.png     water, level 3 (ice): ice spikes break out at the level 2 points
                         all three: 10 frames of 56x32, 14 fps, play once; the caster is at
                         the left edge, middle row (0, 16); the effect points right
+  wind_tornado_l1.png   air (whirlwind), level 1: a thin, low funnel of wind streaks
+  wind_tornado_l2.png   level 2: taller, a dust ring at the base, leaves in the wind
+  wind_tornado_l3.png   level 3: tallest and densest, stones carried in the funnel
+                        all three: 8 frames of 64x64, 12 fps, loop; the caster's feet at
+                        (32, 50); the near side of the funnel passes in front of the
+                        caster, so draw it over the player
   element3_frames.tres  SpriteFrames with all of the above (names = file names)
 
-Sources (pixel tools image id, export name, caster position in the export canvas):
+Sources (pixel tools image id, export name, anchor in the export canvas):
   water_splash_l1  d9428889-74f5-4879-ba5d-af0eadde3887  water-splash-l1      (1, 9)
                    My effects e6b5ef6c-813c-47a0-a003-28c0add27cd6
   water_splash_l2  7c283781-5afe-40c9-bd22-d9bf20e1d666  water-splash-l2      (1, 15)
@@ -21,6 +27,13 @@ Sources (pixel tools image id, export name, caster position in the export canvas
   ice_spikes_l3    e25da118-b5c4-4254-869a-8e1e6e890922  water-ice-spikes-l3  (0, 16)
                    My effects 6431a53d-cd09-4ae2-8fe3-e6dce40f803f
 Water parts: water_splash x0.28-0.38 and ice_spikes x0.3-0.36, staggered in time.
+  wind_tornado_l1  8af3b8d8-a38f-486f-964e-0fe401487e2e  wind-tornado-l1  (32, 50)
+                   My effects 21716bf2-1293-42bd-859e-c910a1aafd2d
+  wind_tornado_l2  7bdd2f94-92fb-47da-bbb2-0da31b1ea667  wind-b-tornado   (32, 50)
+                   My effects d9f58a10-00fd-4e3b-a6fb-59b6af9fb19f
+  wind_tornado_l3  66972f49-99a1-4e03-9b96-fb95b4c7433f  wind-tornado-l3  (32, 50)
+                   My effects 2c0b58fb-552e-447a-8097-64dce2cacb23
+Wind: own layers, orbit particles climbing a widening funnel (streaks, leaves, stones).
 
 Run from the project root: python tools/art/import_vfx.py
 """
@@ -34,11 +47,14 @@ from PIL import Image
 OUT = "assets/art/fx"
 URL = "https://api.pixellab.ai/mcp/pixel-tools/{id}/{name}.{ext}"
 
-# name: (image id, export name, caster x, caster y, canvas w, canvas h, fps, loop)
+# name: (image id, export name, anchor in the export, anchor in the output, canvas w, h, fps, loop)
 EFFECTS = {
-    "water_splash_l1": ("d9428889-74f5-4879-ba5d-af0eadde3887", "water-splash-l1", 1, 9, 56, 32, 14.0, False),
-    "water_splash_l2": ("7c283781-5afe-40c9-bd22-d9bf20e1d666", "water-splash-l2", 1, 15, 56, 32, 14.0, False),
-    "ice_spikes_l3": ("e25da118-b5c4-4254-869a-8e1e6e890922", "water-ice-spikes-l3", 0, 16, 56, 32, 14.0, False),
+    "water_splash_l1": ("d9428889-74f5-4879-ba5d-af0eadde3887", "water-splash-l1", (1, 9), (0, 16), 56, 32, 14.0, False),
+    "water_splash_l2": ("7c283781-5afe-40c9-bd22-d9bf20e1d666", "water-splash-l2", (1, 15), (0, 16), 56, 32, 14.0, False),
+    "ice_spikes_l3": ("e25da118-b5c4-4254-869a-8e1e6e890922", "water-ice-spikes-l3", (0, 16), (0, 16), 56, 32, 14.0, False),
+    "wind_tornado_l1": ("8af3b8d8-a38f-486f-964e-0fe401487e2e", "wind-tornado-l1", (32, 50), (32, 50), 64, 64, 12.0, True),
+    "wind_tornado_l2": ("7bdd2f94-92fb-47da-bbb2-0da31b1ea667", "wind-b-tornado", (32, 50), (32, 50), 64, 64, 12.0, True),
+    "wind_tornado_l3": ("66972f49-99a1-4e03-9b96-fb95b4c7433f", "wind-tornado-l3", (32, 50), (32, 50), 64, 64, 12.0, True),
 }
 
 
@@ -51,8 +67,9 @@ def download(image_id, name, folder):
     return paths
 
 
-def place(png, js, cx, cy, w, h):
-    """Frames of the export on a w x h canvas with the anchor (cx, cy) moved to (0, h/2)."""
+def place(png, js, src, dst, w, h):
+    """Frames of the export on a w x h canvas with the anchor moved from src to dst."""
+    dx, dy = dst[0] - src[0], dst[1] - src[1]
     sheet = Image.open(png).convert("RGBA")
     frames = json.load(open(js, encoding="utf-8"))["frames"]
     frames = frames if isinstance(frames, list) else list(frames.values())
@@ -61,7 +78,7 @@ def place(png, js, cx, cy, w, h):
         r, o = f["frame"], f["spriteSourceSize"]
         piece = sheet.crop((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]))
         cell = Image.new("RGBA", (w, h))
-        cell.paste(piece, (o["x"] - cx, o["y"] - (cy - h // 2)), piece)
+        cell.paste(piece, (o["x"] + dx, o["y"] + dy), piece)
         strip.alpha_composite(cell, (i * w, 0))
     return strip, len(frames)
 
@@ -89,9 +106,9 @@ def frames_tres(entries, path):
 def main():
     entries = []
     with tempfile.TemporaryDirectory() as tmp:
-        for name, (image_id, export, cx, cy, w, h, fps, loop) in EFFECTS.items():
+        for name, (image_id, export, src, dst, w, h, fps, loop) in EFFECTS.items():
             paths = download(image_id, export, tmp)
-            strip, count = place(paths["png"], paths["json"], cx, cy, w, h)
+            strip, count = place(paths["png"], paths["json"], src, dst, w, h)
             strip.save(f"{OUT}/{name}.png")
             entries.append((name, w, h, count, (fps, loop)))
             print(f"{name}: {count} x {w}x{h}")
