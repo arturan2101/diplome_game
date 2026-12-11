@@ -17,6 +17,12 @@ Output, assets/art/fx/:
                         all three: 8 frames of 64x64, 12 fps, loop; the caster's feet at
                         (32, 50); the near side of the funnel passes in front of the
                         caster, so draw it over the player
+  quicksand_l1.png      earth + air (replaces the sandstorm), level 1: a small patch of
+                        quicksand, dark sinking middle, sand bubbles pop, grains slide in
+  quicksand_l2.png      level 2: bigger, more bubbles
+  quicksand_l3.png      level 3: biggest, stones sink into the middle
+                        all three: 12 frames of 64x40, 12 fps, loop; flat on the floor,
+                        centre (32, 20); patch radius 20 / 27 / 29 px across, flattened 0.55
   element3_frames.tres  SpriteFrames with all of the above (names = file names)
 
 Sources (pixel tools image id, export name, anchor in the export canvas):
@@ -34,6 +40,14 @@ Water parts: water_splash x0.28-0.38 and ice_spikes x0.3-0.36, staggered in time
   wind_tornado_l3  66972f49-99a1-4e03-9b96-fb95b4c7433f  wind-tornado-l3  (32, 50)
                    My effects 2c0b58fb-552e-447a-8097-64dce2cacb23
 Wind: own layers, orbit particles climbing a widening funnel (streaks, leaves, stones).
+  quicksand_l1     11bf036d-d954-4d34-9ac0-974a8bdd657d  quicksand-l1     (32, 20)
+                   My effects f31014ce-24ea-46f9-9004-2f154209d479
+  quicksand_l2     81e2dcef-7666-438a-b676-c16512c24719  quicksand-c-bog  (32, 20)
+                   My effects 5b916239-134e-44f6-9da4-979ad9332778
+  quicksand_l3     b48592d2-d84a-412e-a85f-0d9859a867d0  quicksand-l3     (32, 20)
+                   My effects 33df1d98-1c0b-43c1-b79e-5c2cb0f9c83b
+Quicksand: own layers, two noise discs (sand, dark middle), popping bubbles with a ring,
+grains (and on level 3 stones) drawn into the middle.
 
 Run from the project root: python tools/art/import_vfx.py
 """
@@ -55,6 +69,9 @@ EFFECTS = {
     "wind_tornado_l1": ("8af3b8d8-a38f-486f-964e-0fe401487e2e", "wind-tornado-l1", (32, 50), (32, 50), 64, 64, 12.0, True),
     "wind_tornado_l2": ("7bdd2f94-92fb-47da-bbb2-0da31b1ea667", "wind-b-tornado", (32, 50), (32, 50), 64, 64, 12.0, True),
     "wind_tornado_l3": ("66972f49-99a1-4e03-9b96-fb95b4c7433f", "wind-tornado-l3", (32, 50), (32, 50), 64, 64, 12.0, True),
+    "quicksand_l1": ("11bf036d-d954-4d34-9ac0-974a8bdd657d", "quicksand-l1", (32, 20), (32, 20), 64, 40, 12.0, True),
+    "quicksand_l2": ("81e2dcef-7666-438a-b676-c16512c24719", "quicksand-c-bog", (32, 20), (32, 20), 64, 40, 12.0, True),
+    "quicksand_l3": ("b48592d2-d84a-412e-a85f-0d9859a867d0", "quicksand-l3", (32, 20), (32, 20), 64, 40, 12.0, True),
 }
 
 
