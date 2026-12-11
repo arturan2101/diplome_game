@@ -4,6 +4,10 @@ extends Node2D
 ## between runs on). The player walks around a grass clearing under the cliffs: the
 ## arch in the cliff starts a run, the skill altar opens the permanent skills (stage 35),
 ## the shelf of books the spell unlocks (stage 36); a campfire and a tent for the look.
+## Stage 56: the starting weapon is taken from the weapon rack and the basic skill chosen
+## at the training post (a dummy to try them on stands by it), the mirror sells and
+## dresses skins; crates, benches, lanterns, banners and small things on the grass fill
+## the clearing.
 ## The clearing is a hand-made map (camp/camp_map.txt) drawn by the real Level code
 ## with the camp tiles. Letters in the map put things on cells.
 
@@ -22,6 +26,17 @@ const MARK_TENT: String = "T"
 const MARK_ALTAR: String = "A"
 const MARK_SHELF: String = "S"
 const MARK_START: String = "P"
+const MARK_RACK: String = "W"
+const MARK_POST: String = "D"
+const MARK_MIRROR: String = "M"
+## Things for the look (several of each): crates, a bench, a lantern, a banner, a
+## woodpile, a pot over embers, rocks (solid), and small decor on the grass (not solid).
+const DECOR_MARKS: Dictionary = {
+	"c": "crates_barrels", "b": "log_bench", "l": "lantern_post", "n": "banner_pole",
+	"w": "woodpile", "o": "cooking_pot", "r": "camp_rocks",
+}
+const SMALL_DECOR_MARK: String = "d"
+const ART_DIR: String = "res://assets/art/level/"
 const MARK_PATH: String = ":"
 const WALL_CHAR: String = "#"
 const COVER_CHAR: String = "%"
@@ -49,16 +64,34 @@ const COVER_CHAR: String = "%"
 ## (stage 36).
 @export var perk_tree: PerkTree = preload("res://progression/perks.tres")
 @export var spell_pool: SpellPool = preload("res://combat/spells/spell_pool.tres")
+## Stage 56: the starting weapons and skills, the skins of the mirror, and the dummy to
+## try weapons on.
+@export var loadout: LoadoutOptions = preload("res://camp/loadout_options.tres")
+@export var skin_catalog: SkinCatalog = preload("res://progression/skins.tres")
+@export var dummy_scene: PackedScene = preload("res://actors/enemies/training_dummy.tscn")
+## Frames of the strips of the things for the look (1 = a still picture).
+@export var decor_frames: Dictionary = {"lantern_post": 4, "banner_pole": 4, "cooking_pot": 4}
+@export var small_decor_variants: int = 8
 
 ## The altar's and the shelf's screens, made in code.
 var skill_screen: SkillTreeScreen = null
 var shelf_screen: SpellShelfScreen = null
 
-## Cells of the letters in the map: {letter: cell}.
+## Cells of the letters in the map: {letter: cell} (the last one of a letter), and every
+## cell of each decor letter: {letter: [cells]}.
 var marks: Dictionary = {}
+var decor_cells: Dictionary = {}
 var entrance: CampStation = null
 var altar: CampStation = null
 var shelf: CampStation = null
+var rack: CampStation = null
+var post: CampStation = null
+var mirror: CampStation = null
+var dummy: TrainingDummy = null
+## The list the rack, the post and the mirror show.
+var choice_screen: CampChoiceScreen = null
+## What the list is choosing now: "weapon", "skill" or "skin".
+var _choosing: String = ""
 
 
 func _ready() -> void:
@@ -78,6 +111,10 @@ func _ready() -> void:
 	shelf_screen.name = "SpellShelfScreen"
 	add_child(shelf_screen)
 	spells_requested.connect(func() -> void: shelf_screen.open(spell_pool))
+	choice_screen = CampChoiceScreen.new()
+	choice_screen.name = "CampChoiceScreen"
+	add_child(choice_screen)
+	choice_screen.chosen.connect(_on_chosen)
 	hud.show_banner("The camp at the ruins")
 
 
@@ -87,6 +124,7 @@ func read_map() -> LevelGrid:
 	var rows: PackedStringArray = PackedStringArray()
 	var paved: Array[Vector2i] = []
 	marks.clear()
+	decor_cells.clear()
 	for y in lines.size():
 		var row: String = lines[y].strip_edges(false, true)
 		var plain: String = ""
@@ -97,6 +135,10 @@ func read_map() -> LevelGrid:
 				continue
 			if letter == MARK_PATH:
 				paved.append(Vector2i(x, y))
+			elif DECOR_MARKS.has(letter) or letter == SMALL_DECOR_MARK:
+				if not decor_cells.has(letter):
+					decor_cells[letter] = []
+				decor_cells[letter].append(Vector2i(x, y))
 			elif letter != ".":
 				marks[letter] = Vector2i(x, y)
 			plain += "."
@@ -115,6 +157,9 @@ func _place_things() -> void:
 	if marks.has(MARK_FIRE):
 		_add_picture(campfire_texture, campfire_frames, marks[MARK_FIRE], true)
 		_add_glow(marks[MARK_FIRE])
+	# The lantern posts glow like the fire, smaller.
+	for cell: Vector2i in decor_cells.get("l", []):
+		_add_glow(cell, 0.6)
 	if marks.has(MARK_TENT):
 		_add_picture(tent_texture, 1, marks[MARK_TENT], true)
 	if marks.has(MARK_ALTAR):
@@ -125,6 +170,67 @@ func _place_things() -> void:
 		_add_picture(shelf_texture, 1, marks[MARK_SHELF], true)
 		shelf = _add_station(marks[MARK_SHELF] + Vector2i.DOWN, "Spells on the shelf")
 		shelf.used.connect(_on_shelf_used)
+	if marks.has(MARK_RACK):
+		_add_picture(_art("weapon_rack"), 1, marks[MARK_RACK], true)
+		rack = _add_station(marks[MARK_RACK] + Vector2i.DOWN, "Take a weapon")
+		rack.used.connect(_on_rack_used)
+	if marks.has(MARK_POST):
+		_add_picture(_art("training_dummy_camp"), 4, marks[MARK_POST], true)
+		post = _add_station(marks[MARK_POST] + Vector2i.DOWN, "Train a skill")
+		post.used.connect(_on_post_used)
+		_add_dummy(marks[MARK_POST] + Vector2i(2, 1))
+	if marks.has(MARK_MIRROR):
+		_add_picture(_art("mirror"), 1, marks[MARK_MIRROR], true)
+		_add_picture(_art("mirror_glint"), 4, marks[MARK_MIRROR], false)
+		mirror = _add_station(marks[MARK_MIRROR] + Vector2i.DOWN, "Look in the mirror")
+		mirror.used.connect(_on_mirror_used)
+	for letter: String in decor_cells:
+		for cell: Vector2i in decor_cells[letter]:
+			if letter == SMALL_DECOR_MARK:
+				_add_small_decor(cell)
+			else:
+				var art: String = DECOR_MARKS[letter]
+				_add_picture(_art(art), int(decor_frames.get(art, 1)), cell, true)
+
+
+## A picture of the camp art by name, or null while it is not drawn yet.
+func _art(art_name: String) -> Texture2D:
+	var path: String = ART_DIR + art_name + ".png"
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## One of the small things on the grass, picked by the cell (the same every time).
+func _add_small_decor(cell: Vector2i) -> void:
+	var sheet: Texture2D = _art("camp_decor")
+	if sheet == null:
+		return
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = sheet
+	sprite.hframes = maxi(small_decor_variants, 1)
+	sprite.frame = posmod(hash(cell), sprite.hframes)
+	sprite.position = level.to_local(level.cell_center(cell))
+	level.add_child(sprite)
+
+
+## The dummy to try weapons on, by the training post.
+func _add_dummy(cell: Vector2i) -> void:
+	if dummy_scene == null or not level.grid.is_walkable(cell):
+		return
+	dummy = dummy_scene.instantiate() as TrainingDummy
+	dummy.position = level.to_local(level.cell_center(cell))
+	level.add_child(dummy)
+	var picture: Texture2D = _art("training_dummy_camp")
+	if picture == null:
+		return
+	# The camp's straw dummy in place of the placeholder shape.
+	(dummy.visual as CanvasItem).visible = false
+	var sprite: StripSprite = StripSprite.new()
+	sprite.texture = picture
+	sprite.hframes = 4
+	sprite.fps = 6.0
+	sprite.position = Vector2(0.0, 8.0 - picture.get_height() * 0.5)
+	dummy.add_child(sprite)
+	dummy.visual = sprite
 
 
 ## A picture standing on a cell (its bottom on the cell's bottom), animated if it is a
@@ -152,12 +258,12 @@ func _add_picture(picture: Texture2D, frames: int, cell: Vector2i, solid: bool) 
 		level.add_child(body)
 
 
-func _add_glow(cell: Vector2i) -> void:
+func _add_glow(cell: Vector2i, size: float = 1.0) -> void:
 	if fire_light == null:
 		return
 	var glow: Sprite2D = Sprite2D.new()
 	glow.texture = fire_light
-	glow.scale = Vector2.ONE * fire_light_scale
+	glow.scale = Vector2.ONE * fire_light_scale * size
 	glow.modulate = fire_light_color
 	var additive: CanvasItemMaterial = CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -188,6 +294,66 @@ func _on_altar_used(_station: CampStation) -> void:
 	if skills_requested.get_connections().is_empty():
 		hud.show_banner("The altar is quiet for now")
 	skills_requested.emit()
+
+
+func _on_rack_used(_station: CampStation) -> void:
+	_choosing = "weapon"
+	var options: Array[Dictionary] = []
+	for weapon_data: WeaponData in loadout.weapons:
+		options.append({"text": weapon_data.display_name, "icon": weapon_data.icon, "value": weapon_data,
+				"pressed": weapon_data == GameManager.starting_weapon})
+	choice_screen.keep_open = false
+	choice_screen.open("The weapon you set out with", options)
+
+
+func _on_post_used(_station: CampStation) -> void:
+	_choosing = "skill"
+	var options: Array[Dictionary] = []
+	for skill_data: SkillData in loadout.offered_skills():
+		options.append({"text": skill_data.display_name, "icon": skill_data.icon, "value": skill_data,
+				"pressed": skill_data == GameManager.starting_skill})
+	choice_screen.keep_open = false
+	choice_screen.open("The skill you trained", options)
+
+
+func _on_mirror_used(_station: CampStation) -> void:
+	_choosing = "skin"
+	choice_screen.keep_open = true
+	choice_screen.open(_mirror_title(), _skin_options())
+
+
+func _mirror_title() -> String:
+	return "The mirror  -  ruin shards: %d" % Progress.shards
+
+
+## The mirror's rows: worn, owned (wear it) or its price (buy it, if the shards are there).
+func _skin_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for skin: SkinData in skin_catalog.skins:
+		var owned: bool = Progress.owns_skin(skin)
+		var worn: bool = skin.id == Progress.skin_id or (Progress.skin_id == &"" and skin == skin_catalog.skins[0])
+		var state: String = "worn" if worn else ("wear it" if owned else "%d shards" % skin.price)
+		options.append({"text": "%s  -  %s" % [skin.display_name, state], "icon": skin.icon, "value": skin,
+				"pressed": worn, "disabled": not owned and skin.price > Progress.shards})
+	return options
+
+
+## A choice from the rack, the post or the mirror: the player changes at once.
+func _on_chosen(value: Variant) -> void:
+	match _choosing:
+		"weapon":
+			GameManager.starting_weapon = value as WeaponData
+			player.replace_weapons(GameManager.starting_weapon)
+		"skill":
+			GameManager.starting_skill = value as SkillData
+			player.set_skill(GameManager.starting_skill)
+		"skin":
+			var skin: SkinData = value as SkinData
+			if not Progress.owns_skin(skin) and not Progress.buy_skin(skin):
+				return
+			Progress.wear_skin(skin.id)
+			player.apply_skin(skin)
+			choice_screen.show_options(_mirror_title(), _skin_options())
 
 
 func _on_shelf_used(_station: CampStation) -> void:

@@ -54,6 +54,9 @@ const GROUP: StringName = &"player"
 ## Centre of an enemy's grip shown round the legs while slowed (show_slow_mark()): the
 ## 16x8 strip sits on the feet row of the 24x24 frame.
 @export var slow_mark_offset: Vector2 = Vector2(0.0, 3.0)
+## The skins of the camp's mirror (stage 56): the one worn (Progress.skin_id) dresses
+## the hero when it comes into the game.
+@export var skin_catalog: SkinCatalog = preload("res://progression/skins.tres")
 
 ## Bonuses of the camp's permanent skills (set by the game at the start of a run; all
 ## neutral by default): weapon damage, what health packs heal, the basic skill's
@@ -104,6 +107,8 @@ var _drift_left: float = 0.0
 ## The grip round the legs (the drowned's seaweed, the mummy's bandages), made when first
 ## shown and hidden when the slow ends.
 var _slow_mark: StripSprite = null
+## The hero's own animations, kept when a skin dresses the sprite in others.
+var _own_frames: SpriteFrames = null
 
 
 func _ready() -> void:
@@ -135,6 +140,9 @@ func _ready() -> void:
 	spell_book.show_behind_parent = true
 	add_child(spell_book)
 	update_camera_limits()
+	# Stage 56: the skin worn since the camp's mirror (only the look).
+	if Progress.skin_id != &"" and skin_catalog != null:
+		apply_skin(skin_catalog.get_by_id(Progress.skin_id))
 
 
 func _physics_process(delta: float) -> void:
@@ -332,6 +340,27 @@ func swap_weapon() -> void:
 		return
 	_activate_slot((_active_slot + 1) % _weapons.size())
 	weapon_changed.emit(_active_slot, weapon.data)
+
+
+## Drops every weapon and takes only this one (the camp's weapon rack, stage 56).
+func replace_weapons(weapon_data: WeaponData) -> void:
+	for carried: Weapon in _weapons:
+		carried.set_active(false)
+		carried.queue_free()
+	_weapons.clear()
+	_active_slot = 0
+	weapon = null
+	add_weapon(weapon_data)
+
+
+## Dresses the hero in a skin (stage 56; null = the hero's own look). Only the look.
+func apply_skin(skin: SkinData) -> void:
+	var sprite: AnimatedSprite2D = get_node_or_null(^"Sprite") as AnimatedSprite2D
+	if sprite == null:
+		return
+	if _own_frames == null:
+		_own_frames = sprite.sprite_frames
+	SkinCatalog.apply(skin, sprite, _own_frames)
 
 
 ## Replaces the basic skill with one built from skill_data.

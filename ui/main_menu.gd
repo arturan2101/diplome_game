@@ -1,6 +1,8 @@
 extends Control
 ## Main menu: a title screen, then the choice of the starting weapon and basic skill,
-## then the run. Also holds the hidden experiment panel (director mode and seed),
+## then the run. With the progress between runs (the full game) the choice is made in
+## the camp instead (its weapon rack and training post, stage 56): Play goes there.
+## Also holds the hidden experiment panel (director mode and seed),
 ## opened by F1 or by holding a finger on the title. The mode is never shown to the
 ## player; it only goes to the log.
 
@@ -60,7 +62,7 @@ func _ready() -> void:
 	if BotPlayer.profile_from_command_line() != null:
 		_start_run.call_deferred()
 		return
-	play_button.pressed.connect(_show_loadout.bind(true))
+	play_button.pressed.connect(_on_play_pressed)
 	back_button.pressed.connect(_show_loadout.bind(false))
 	start_button.pressed.connect(_start_run)
 	quit_button.pressed.connect(get_tree().quit)
@@ -141,6 +143,13 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_menu"):
 		_toggle_debug_panel()
+
+
+func _on_play_pressed() -> void:
+	if GameManager.config.meta_progression:
+		_start_run()
+		return
+	_show_loadout(true)
 
 
 func _show_loadout(show_loadout: bool) -> void:

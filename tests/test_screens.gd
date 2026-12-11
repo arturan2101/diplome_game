@@ -18,6 +18,11 @@ func run() -> void:
 func _test_menu() -> void:
 	var default_weapon: WeaponData = GameManager.starting_weapon
 	var default_skill: SkillData = GameManager.starting_skill
+	# With the progress between runs Play goes to the camp (the choice is made there,
+	# test_camp_loadout); the menu's own choice is for the series without it.
+	var config_before: ExperimentConfig = GameManager.config
+	GameManager.config = GameManager.load_config("clean")
+	check(not GameManager.config.meta_progression, "the clean series has no camp, so the menu offers the choice")
 	var menu: Control = (load(MENU_SCENE) as PackedScene).instantiate() as Control
 	add_child(menu)
 	await physics_frames(2)
@@ -52,6 +57,7 @@ func _test_menu() -> void:
 	GameManager.director_mode = mode_before as GameManager.DirectorMode
 	GameManager.starting_weapon = default_weapon
 	GameManager.starting_skill = default_skill
+	GameManager.config = config_before
 	menu.queue_free()
 	await physics_frames(2)
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LoadoutOptions" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://camp/loadout_options.gd" id="1"]
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="2"]
+[ext_resource type="Resource" path="res://combat/weapons/sword.tres" id="sword"]
+[ext_resource type="Resource" path="res://combat/weapons/bow.tres" id="bow"]
+[ext_resource type="Script" path="res://combat/skills/skill_data.gd" id="5"]
+[ext_resource type="Resource" path="res://combat/skills/dash.tres" id="dash"]
+[ext_resource type="Resource" path="res://combat/skills/block.tres" id="block"]
+[ext_resource type="Resource" path="res://combat/skills/parry.tres" id="parry"]
+[ext_resource type="Resource" path="res://combat/skills/teleport.tres" id="teleport"]
+
+[resource]
+script = ExtResource("1")
+weapons = Array[ExtResource("2")]([ExtResource("sword"), ExtResource("bow")])
+skills = Array[ExtResource("5")]([ExtResource("dash"), ExtResource("block")])
+arsenal_skills = Array[ExtResource("5")]([ExtResource("parry"), ExtResource("teleport")])

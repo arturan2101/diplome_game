@@ -23,6 +23,10 @@ var run_shards: int = 0
 var perks: Dictionary = {}
 ## Spells unlocked for the runs, by id.
 var unlocked_spells: Array[StringName] = []
+## Skins bought at the camp's mirror (stage 56), by id, and the one worn (&"" = the
+## hero's own look).
+var owned_skins: Array[StringName] = []
+var skin_id: StringName = &""
 ## Everything unlocked and bought, for testing; default: on in debug builds.
 var unlock_all: bool = OS.is_debug_build()
 ## Write changes to SAVE_PATH. Off in tests and simulations.
@@ -67,6 +71,27 @@ func unlock_spell(spell_id: StringName) -> void:
 	save_progress()
 
 
+## True if the skin is free, bought, or everything is unlocked for testing.
+func owns_skin(skin: SkinData) -> bool:
+	return skin != null and (skin.price <= 0 or unlock_all or owned_skins.has(skin.id))
+
+
+## Buys a skin with shards. False (nothing spent) if it is owned or there are too few.
+func buy_skin(skin: SkinData) -> bool:
+	if skin == null or owns_skin(skin) or not spend_shards(skin.price):
+		return false
+	owned_skins.append(skin.id)
+	progress_changed.emit()
+	save_progress()
+	return true
+
+
+func wear_skin(id: StringName) -> void:
+	skin_id = id
+	progress_changed.emit()
+	save_progress()
+
+
 ## Level of a permanent skill; with unlock_all its top level (max_level).
 func perk_level(perk_id: StringName, max_level: int = 1) -> int:
 	if unlock_all:
@@ -86,6 +111,8 @@ func reset() -> void:
 	run_shards = 0
 	perks = {}
 	unlocked_spells = []
+	owned_skins = []
+	skin_id = &""
 	shards_changed.emit(shards)
 	progress_changed.emit()
 	save_progress()
@@ -98,7 +125,11 @@ func to_dictionary() -> Dictionary:
 	var perk_levels: Dictionary = {}
 	for perk_id: Variant in perks:
 		perk_levels[String(perk_id)] = int(perks[perk_id])
-	return {"version": SAVE_VERSION, "shards": shards, "perks": perk_levels, "spells": spells}
+	var skins: Array[String] = []
+	for owned: StringName in owned_skins:
+		skins.append(String(owned))
+	return {"version": SAVE_VERSION, "shards": shards, "perks": perk_levels, "spells": spells,
+			"skins": skins, "skin": String(skin_id)}
 
 
 func from_dictionary(data: Dictionary) -> void:
@@ -113,6 +144,13 @@ func from_dictionary(data: Dictionary) -> void:
 	if spells is Array:
 		for spell_id: Variant in spells:
 			unlocked_spells.append(StringName(str(spell_id)))
+	# Stage 56 (older saves have none).
+	owned_skins = []
+	var skins: Variant = data.get("skins", [])
+	if skins is Array:
+		for owned: Variant in skins:
+			owned_skins.append(StringName(str(owned)))
+	skin_id = StringName(str(data.get("skin", "")))
 
 
 func save_progress() -> void:
