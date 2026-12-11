@@ -10,6 +10,9 @@ Parts (python tools/art/make_camp_v2.py <part> ...; no argument: all of them):
              front with an overhanging grass lip and the shadow under it, 7 seamless grassy
              plateau top, 8 new: the side of a cliff that runs vertically, the edge towards the
              floor on the right (TileTheme.wall_side_tile, mirrored for a floor on the left)
+  stations   assets/art/level/weapon_rack.png (32x32), training_dummy_camp.png (32x32 x 4,
+             sway loop), mirror.png (32x48) and mirror_glint.png (32x48 x 4, laid over the
+             mirror); the bottom row of each is the bottom of its cell
 """
 import math
 import os
@@ -327,12 +330,289 @@ def mock_cliff(path):
     im.resize((W * 3, H * 3), Image.NEAREST).save(path)
 
 
-PARTS = {"backdrop": lambda: backdrop().save(f"{TILES}/camp_backdrop.png"), "cliff": apply_cliff}
+# ---------------------------------------------------------------- stations
+
+def _line(g, pts, key):
+    for x, y in pts:
+        g.set(x, y, key)
+
+
+def outline_outer(g, key="o", inner=None):
+    """Outline only the outer silhouette: empty pixels reachable from the frame border that
+    touch a filled pixel. Holes inside (the gaps of a rack) stay see-through; with inner set,
+    the holes' rims get that colour instead (a softer edge)."""
+    outside, stack = set(), [(x, y) for x in range(g.w) for y in (0, g.h - 1)] + \
+        [(x, y) for y in range(g.h) for x in (0, g.w - 1)]
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in outside or not (0 <= x < g.w and 0 <= y < g.h) or g.get(x, y) != ".":
+            continue
+        outside.add((x, y))
+        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    edge = [(x, y) for y in range(g.h) for x in range(g.w) if g.get(x, y) == "." and any(
+        g.get(x + dx, y + dy) not in (".", "d", key) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge:
+        if (x, y) in outside:
+            g.set(x, y, key)
+        elif inner:
+            g.set(x, y, inner)
+
+
+def weapon_rack():
+    """A wooden weapon rack (32x32, the bottom row is the bottom of the cell): two posts, a
+    top beam with three pegs and a lower shelf; from the pegs hang a sword, a bow and a
+    crossbow, a spear leans on the right post, two daggers lie on the shelf. Outlined
+    outside only, so the grass shows between the weapons."""
+    mc = _camp()
+    g = mc.Grid(32, 32)
+    for x0 in (2, 26):                                   # posts
+        g.rect(x0, 7, x0 + 2, 28, "B")
+        g.rect(x0, 7, x0, 28, "c")
+        g.rect(x0 + 2, 7, x0 + 2, 28, "b")
+        g.rect(x0 - 1, 28, x0 + 3, 29, "b")
+        g.rect(x0 - 1, 28, x0 + 3, 28, "B")
+    g.rect(1, 5, 30, 5, "c")                             # top beam
+    g.rect(1, 6, 30, 7, "B")
+    g.rect(1, 8, 30, 8, "b")
+    g.rect(3, 23, 27, 23, "c")                           # lower shelf
+    g.rect(3, 24, 27, 24, "b")
+    for px in (7, 13, 20):                               # pegs
+        g.set(px, 9, "b")
+    # sword on the left peg: pommel, grip, crossguard, blade
+    g.set(7, 10, "Y")
+    _line(g, ((7, 11), (7, 12)), "b")
+    _line(g, ((5, 13), (6, 13), (7, 13), (8, 13), (9, 13)), "Y")
+    _line(g, ((5, 13), (9, 13)), "y")
+    for y in range(14, 22):
+        g.set(6, y, "W")
+        g.set(7, y, "m")
+        g.set(8, y, "T")
+    g.set(7, 22, "m")
+    # bow on the second peg: the string straight, the limbs bulging to the right
+    for y in range(10, 23):
+        t = (y - 10) / 12
+        bx = 11 + int(round(3 * math.sin(math.pi * t)))
+        g.set(bx, y, "c" if t < 0.5 else "B")
+        g.set(bx + 1, y, "b")
+        if bx > 11:
+            g.set(11, y, "m")
+    _line(g, ((14, 15), (14, 16), (14, 17)), "u")       # grip wrap
+    # crossbow on the third peg: stock down, the steel prod across, the string under it
+    for y in range(10, 21):
+        g.set(19, y, "B")
+        g.set(20, y, "b")
+    g.set(19, 10, "c")
+    for x in range(15, 24):
+        g.set(x, 12, "T" if 16 <= x <= 22 else "e")
+    g.set(15, 13, "e")
+    g.set(23, 13, "e")
+    for x in range(16, 23):
+        g.set(x, 14, "m")
+    g.set(21, 17, "e")
+    # two daggers lying on the shelf
+    for x0, y0 in ((4, 22), (12, 22)):
+        _line(g, ((x0, y0), (x0 + 1, y0)), "b")
+        g.set(x0 + 2, y0, "Y")
+        for x in range(x0 + 3, x0 + 7):
+            g.set(x, y0, "W" if x < x0 + 6 else "m")
+    # spear standing between the crossbow and the right post: pale ash shaft, steel head
+    # above the beam
+    for y in range(4, 30):
+        g.set(24, y, "X")
+        g.set(25, y, "v")
+    _line(g, ((24, 0), (25, 0), (23, 1), (24, 1), (25, 1), (26, 1), (24, 2), (25, 2)), "m")
+    _line(g, ((24, 0), (24, 1), (24, 2)), "W")
+    _line(g, ((24, 3), (25, 3)), "Y")
+    outline_outer(g)
+    g.rect(1, 31, 30, 31, "d")
+    return g
+
+
+DUMMY_SWAY = (0, 1, 0, -1)   # px the top leans per frame (a gentle sway)
+
+
+def training_dummy(frame):
+    """A straw training dummy on a pole (32x32, 4 frames loop): a burlap head with stitched
+    eyes, a straw body tied with rope, a crossbar for arms and a round wooden shield strapped
+    on its left arm. It sways from the foot of the pole: the higher the row, the further it
+    leans (DUMMY_SWAY)."""
+    mc = _camp()
+    base = mc.Grid(32, 32)
+    base.rect(15, 6, 16, 29, "B")                        # pole
+    base.rect(15, 6, 15, 29, "c")
+    base.rect(12, 28, 19, 29, "b")                       # foot block
+    base.rect(12, 28, 19, 28, "B")
+    base.rect(6, 12, 25, 13, "B")                        # crossbar arms
+    base.rect(6, 12, 25, 12, "c")
+    for y in range(32):                                  # straw body
+        for x in range(32):
+            dx, dy = (x + 0.5 - 16) / 6.2, (y + 0.5 - 17) / 7.5
+            if dx * dx + dy * dy <= 1:
+                k = "x" if dx + dy * 0.5 < -0.35 else "X" if dx + dy * 0.5 < 0.45 else "w"
+                if x % 3 == 0 and (y + x) % 4 and k != "w":
+                    k = "X" if k == "x" else "w"         # straw strands
+                base.set(x, y, k)
+    for x in range(11, 22):                              # rope ties
+        base.set(x, 14, "b" if x % 2 else "B")
+        base.set(x, 20, "b" if x % 2 else "B")
+    for y in range(24, 27):                              # straw sticking out at the bottom
+        for x in (13, 15, 17, 19):
+            if y - 24 < 1 + (x % 3):
+                base.set(x, y, "X")
+    for y in range(32):                                  # burlap head
+        for x in range(32):
+            dx, dy = (x + 0.5 - 16) / 4.2, (y + 0.5 - 6) / 4.2
+            if dx * dx + dy * dy <= 1:
+                base.set(x, y, "X" if dx + dy < -0.4 else "w" if dx + dy < 0.6 else "v")
+    _line(base, ((14, 5), (13, 6), (14, 6), (15, 6)), "b")   # stitched cross eyes, a seam mouth
+    _line(base, ((18, 5), (17, 6), (18, 6), (19, 6)), "b")
+    _line(base, ((14, 8), (15, 8), (16, 8), (17, 8), (18, 8)), "b")
+    for y in range(32):                                  # shield on the left arm
+        for x in range(32):
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 17)
+            if d <= 5:
+                k = "T" if d > 4 else "c" if (x + y) % 6 < 3 else "B"
+                if d > 4 and x + y > 25:
+                    k = "e"
+                base.set(x, y, k)
+    _line(base, ((7, 16), (8, 16), (7, 17), (8, 17)), "m")    # boss
+    base.set(7, 16, "W")
+    g = mc.Grid(32, 32)
+    lean = DUMMY_SWAY[frame]
+    for y in range(32):
+        off = int(round(lean * max(0, 27 - y) / 14)) if y < 27 else 0
+        for x in range(32):
+            k = base.get(x, y)
+            if k != ".":
+                g.set(x + off, y, k)
+    g.outline()
+    g.rect(9, 31, 22, 31, "d")
+    return g
+
+
+def mirror():
+    """A full-length mirror (32x48, the bottom row is the bottom of the cell): a carved wooden
+    frame with an arched top, gold trim and a crest, dark blue glass with a soft sheen and two
+    still highlights, on two carved legs."""
+    mc = _camp()
+    g = mc.Grid(32, 48)
+    cx = 15.5
+
+    def inside(x, y, shrink):
+        if y < 4 + shrink or y > 41 - shrink:
+            return False
+        hw = 11 - shrink
+        if y < 15:                                       # arched top
+            top = 4 + shrink
+            r = hw
+            cy = top + r
+            if y < cy and math.hypot(x + 0.5 - cx, y + 0.5 - cy) > r:
+                return False
+        return abs(x + 0.5 - cx) <= hw
+    for y in range(48):
+        for x in range(32):
+            if inside(x, y, 0):
+                g.set(x, y, "B")
+                if not inside(x, y, 1):
+                    g.set(x, y, "c" if x + 0.5 < cx else "b")
+                elif not inside(x, y, 2):
+                    g.set(x, y, "Y" if (x + y) % 4 else "y")   # gold trim
+                elif inside(x, y, 3):
+                    t = (y - 7) / 33
+                    k = "j"
+                    if (x - 6) + (y - 8) * 0.35 < 7 * (1 - t) + 3 and (x + y) % 2 == 0:
+                        k = "l"                             # sheen on the upper left
+                    g.set(x, y, k)
+    for x, y in ((8, 14), (9, 13), (10, 12), (11, 11), (9, 16), (10, 15)):   # still highlights
+        g.set(x, y, "L")
+    _line(g, ((22, 33), (23, 32)), "l")
+    # carved crest on top
+    _line(g, ((14, 1), (15, 1), (16, 1), (17, 1), (13, 2), (14, 2), (17, 2), (18, 2), (15, 0), (16, 0)), "Y")
+    _line(g, ((15, 2), (16, 2), (15, 3), (16, 3)), "R")
+    # legs and feet
+    for x0 in (7, 22):
+        g.rect(x0, 42, x0 + 2, 45, "B")
+        g.rect(x0, 42, x0, 45, "c")
+        g.rect(x0 - 1, 45, x0 + 3, 46, "b")
+    g.rect(6, 41, 25, 41, "b")
+    g.outline()
+    g.rect(5, 47, 26, 47, "d")
+    return g
+
+
+def mirror_glint(frame):
+    """The glint on the mirror (32x48, 4 frames, laid over mirror.png): a bright diagonal
+    streak sweeping across the glass from the upper left to the lower right; frame 3 only a
+    sparkle at the top."""
+    mc = _camp()
+    full = mirror()
+    g = mc.Grid(32, 48)
+    pos = (13, 22, 31, None)[frame]
+    for y in range(48):
+        for x in range(32):
+            if full.get(x, y) not in ("j", "l", "L"):
+                continue
+            if pos is not None:
+                u = x + (y - 8) * 0.6 - pos
+                if 0 <= u < 2:
+                    g.set(x, y, "W")
+                elif 2 <= u < 3:
+                    g.set(x, y, "L")
+    if frame == 3:
+        _line(g, ((22, 9), (21, 10), (22, 10), (23, 10), (22, 11)), "L")
+        g.set(22, 10, "W")
+    return g
+
+
+def mock_props(path, items):
+    """Preview: props on a strip of camp grass, 5x."""
+    atlas = Image.open(f"{TILES}/camp_tiles_atlas.png").convert("RGBA")
+    grass = atlas.crop((0, 0, 16, 16))
+    W = sum(i.width for i in items) + 8 * (len(items) + 1)
+    H = max(i.height for i in items) + 16
+    im = Image.new("RGBA", (W, H))
+    for y in range(0, H, 16):
+        for x in range(0, W, 16):
+            im.paste(grass, (x, y))
+    x = 8
+    for it in items:
+        im.alpha_composite(it, (x, H - 8 - it.height))
+        x += it.width + 8
+    im.resize((W * 5, H * 5), Image.NEAREST).save(path)
+
+
+def _strip(imgs):
+    w, h = imgs[0].size
+    out = Image.new("RGBA", (w * len(imgs), h))
+    for i, im in enumerate(imgs):
+        out.paste(im, (i * w, 0))
+    return out
+
+
+def apply_stations():
+    weapon_rack().image().save(f"{LEVEL}/weapon_rack.png")
+    _strip([training_dummy(i).image() for i in range(4)]).save(f"{LEVEL}/training_dummy_camp.png")
+    mirror().image().save(f"{LEVEL}/mirror.png")
+    _strip([mirror_glint(i).image() for i in range(4)]).save(f"{LEVEL}/mirror_glint.png")
+
+
+PARTS = {"backdrop": lambda: backdrop().save(f"{TILES}/camp_backdrop.png"), "cliff": apply_cliff,
+         "stations": apply_stations}
 
 
 def main():
     if sys.argv[1:2] == ["--mock"]:
         mock_backdrop(sys.argv[2])
+        return
+    if sys.argv[1:2] == ["--mock-stations"]:
+        items = [weapon_rack().image()] + [training_dummy(i).image() for i in range(4)]
+        m = mirror().image()
+        items.append(m)
+        for i in range(4):
+            mm = m.copy()
+            mm.alpha_composite(mirror_glint(i).image())
+            items.append(mm)
+        mock_props(sys.argv[2], items)
         return
     if sys.argv[1:2] == ["--mock-cliff"]:
         mock_cliff(sys.argv[2])
