@@ -13,6 +13,10 @@ Parts (python tools/art/make_camp_v2.py <part> ...; no argument: all of them):
   stations   assets/art/level/weapon_rack.png (32x32), training_dummy_camp.png (32x32 x 4,
              sway loop), mirror.png (32x48) and mirror_glint.png (32x48 x 4, laid over the
              mirror); the bottom row of each is the bottom of its cell
+  furnishing assets/art/level/: crates_barrels.png 32x32, log_bench.png 32x16,
+             lantern_post.png 16x32 x 4 (flicker), banner_pole.png 16x48 x 4 (waving flag),
+             woodpile.png 32x16, cooking_pot.png 16x16 x 4 (steam), camp_rocks.png 16x16,
+             camp_decor.png 8 x 16x16 (no collision)
 """
 import math
 import os
@@ -564,6 +568,282 @@ def mirror_glint(frame):
     return g
 
 
+# ---------------------------------------------------------------- furnishing
+
+def _ellipse(g, cx, cy, rx, ry, key_fn):
+    for y in range(g.h):
+        for x in range(g.w):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if dx * dx + dy * dy <= 1:
+                k = key_fn(x, y, dx, dy)
+                if k:
+                    g.set(x, y, k)
+
+
+def _crate(g, x0, y0, w, h):
+    """A wooden crate seen from the front-top: a lit top face, a front of planks with a dark
+    cross brace."""
+    g.rect(x0, y0, x0 + w - 1, y0 + 2, "u")              # top face
+    g.rect(x0, y0 + 2, x0 + w - 1, y0 + 2, "c")
+    g.rect(x0, y0 + 3, x0 + w - 1, y0 + h - 1, "c")      # front
+    for x in range(x0 + 3, x0 + w - 1, 3):
+        g.rect(x, y0 + 3, x, y0 + h - 1, "B")
+    g.rect(x0, y0 + 3, x0 + w - 1, y0 + 3, "B")
+    g.rect(x0, y0 + h - 1, x0 + w - 1, y0 + h - 1, "b")
+    g.rect(x0, y0 + 3, x0, y0 + h - 1, "B")
+    g.rect(x0 + w - 1, y0 + 3, x0 + w - 1, y0 + h - 1, "b")
+    for i in range(w - 2):                               # the brace
+        g.set(x0 + 1 + i, y0 + 4 + int(i * (h - 6) / (w - 3)), "b")
+
+
+def _barrel(g, x0, y0, w, h):
+    """An upright barrel: a lit round lid, staves shaded left to right, two iron hoops."""
+    for y in range(y0 + 2, y0 + h):
+        bulge = 1 if y0 + 4 <= y <= y0 + h - 4 else 0
+        for x in range(x0 - bulge, x0 + w + bulge):
+            u = (x - x0 + bulge) / (w + 2 * bulge)
+            g.set(x, y, "u" if u < 0.2 else "c" if u < 0.6 else "B" if u < 0.85 else "b")
+    for y in (y0 + 4, y0 + h - 3):
+        for x in range(x0 - 1, x0 + w + 1):
+            if g.get(x, y) != ".":
+                g.set(x, y, "S" if x < x0 + w * 0.6 else "e")
+    _ellipse(g, x0 + w / 2, y0 + 2, w / 2, 2, lambda x, y, dx, dy: "c" if dx * dx + dy * dy > 0.5 else "u")
+
+
+def crates_barrels():
+    """Crates and barrels (32x32): two stacked crates on the left, a barrel and a small
+    barrel lying beside it on the right, a sack leaning on the crates."""
+    mc = _camp()
+    g = mc.Grid(32, 32)
+    _crate(g, 2, 7, 13, 11)                              # upper crate
+    _crate(g, 1, 17, 15, 13)                             # lower crate
+    _barrel(g, 19, 14, 9, 16)
+    _ellipse(g, 15.5, 26.5, 3.6, 3.5, lambda x, y, dx, dy: "X" if dx + dy < -0.3 else "w" if dx + dy < 0.6 else "v")
+    _line(g, ((14, 23), (15, 23), (16, 23)), "b")       # the sack's tie
+    g.outline()
+    g.rect(1, 31, 29, 31, "d")
+    return g
+
+
+def log_bench():
+    """A log bench (32x16): a split log lying on two short stumps, the cut ends showing
+    rings, the flat seat lit."""
+    mc = _camp()
+    g = mc.Grid(32, 16)
+    for x0 in (5, 23):                                   # stump legs
+        g.rect(x0, 10, x0 + 3, 13, "B")
+        g.rect(x0, 10, x0, 13, "c")
+    g.rect(2, 5, 29, 6, "u")                             # flat seat top
+    g.rect(2, 7, 29, 9, "c")                             # bark side
+    g.rect(2, 10, 29, 10, "B")
+    for x in range(4, 28, 5):
+        g.set(x, 8, "B")
+        g.set(x + 1, 9, "b")
+    for x0 in (1, 30):                                   # cut ends with rings
+        g.rect(x0, 5, x0, 10, "x")
+        g.set(x0, 7, "y")
+    g.outline()
+    g.rect(2, 15, 29, 15, "d")
+    return g
+
+
+LANTERN_FLAME = (("Z", "Y", 0), ("Y", "Z", 1), ("Z", "Z", 0), ("Y", "Y", -1))
+
+
+def lantern_post(frame):
+    """A lantern post (16x32, 4 frames, flicker loop): a wooden post with an arm, an iron
+    lantern hanging from it, a flame inside that flickers and a warm halo of glass."""
+    mc = _camp()
+    g = mc.Grid(16, 32)
+    g.rect(3, 4, 4, 29, "B")                             # post
+    g.rect(3, 4, 3, 29, "c")
+    g.rect(2, 28, 6, 29, "b")
+    g.rect(3, 4, 11, 5, "B")                             # arm
+    g.rect(3, 4, 11, 4, "c")
+    g.set(10, 6, "e")                                    # hook
+    g.rect(8, 7, 12, 7, "e")                             # lantern cap
+    g.rect(9, 6, 11, 6, "S")
+    g.rect(8, 8, 12, 13, "y")                            # glass
+    g.rect(8, 8, 8, 13, "e")
+    g.rect(12, 8, 12, 13, "e")
+    g.rect(8, 14, 12, 14, "e")
+    core, outer, up = LANTERN_FLAME[frame]
+    g.rect(9, 9, 11, 13, "Y")
+    _line(g, ((10, 10 - up), (10, 11), (10, 12)), core)
+    g.set(10, 11, "W")
+    g.set(9 + (frame % 2) * 2, 12, outer)
+    g.outline()
+    for x, y in ((7, 10), (13, 11), (10, 15)) if frame % 2 == 0 else ((7, 11), (13, 10), (10, 15), (14, 9)):
+        g.set(x, y, "Y")                                 # light thrown out of the glass
+    g.rect(2, 31, 7, 31, "d")
+    return g
+
+
+def banner_pole(frame):
+    """A banner pole (16x48, 4 frames, the flag waves): a tall pole with a gold finial and a
+    red pennant with a gold emblem, its free end rippling (a wave travels along it)."""
+    mc = _camp()
+    g = mc.Grid(16, 48)
+    g.rect(2, 3, 3, 45, "B")
+    g.rect(2, 3, 2, 45, "c")
+    g.rect(1, 44, 5, 45, "b")
+    _line(g, ((2, 1), (3, 1), (2, 2), (3, 2)), "Y")
+    g.set(2, 0, "Z")
+    for x in range(4, 15):                               # the flag, top edge y 4, 14 tall
+        t = (x - 4) / 10
+        wave = int(round(math.sin(t * 5 - frame * math.pi / 2) * 1.6 * t))
+        top = 4 + wave
+        bottom = 19 - int(t * 4) + wave                  # it narrows to the tip
+        if x >= 13 and (x - 13) % 2 == 0:
+            bottom -= 2                                  # a swallow-tail notch
+        for y in range(top, bottom + 1):
+            shade = math.cos(t * 5 - frame * math.pi / 2)
+            g.set(x, y, "q" if shade > 0.4 else "R" if shade > -0.4 else "r")
+        g.set(x, bottom, "Y")
+    for x, y in ((6, 9), (7, 8), (8, 9), (7, 10), (7, 11)):   # emblem (a small sun cross)
+        w = int(round(math.sin(((x - 4) / 10) * 5 - frame * math.pi / 2) * 1.6 * (x - 4) / 10))
+        g.set(x, y + w, "Y")
+    g.outline()
+    g.rect(1, 47, 6, 47, "d")
+    return g
+
+
+def woodpile():
+    """A woodpile (32x16): logs stacked in a low pyramid (4, 3, 2), their cut ends facing us
+    (bark rim, pale face, a dark heart), dark gaps between them, an axe stuck in the top."""
+    mc = _camp()
+    g = mc.Grid(32, 16)
+    rows = [(13, (5, 11, 17, 23)), (8, (8, 14, 20)), (3, (11, 17))]
+    for cy, xs in rows:                                  # dark wood behind the ends
+        g.rect(xs[0] - 2, cy - 2, xs[-1] + 3, cy + 2, "b")
+    for cy, xs in rows:
+        for cx in xs:
+            _ellipse(g, cx + 0.5, cy + 0.5, 2.9, 2.6,
+                     lambda x, y, dx, dy: "B" if dx * dx + dy * dy > 0.62 else "x" if dx + dy < 0.1 else "X")
+            g.set(cx, cy, "y")
+    g.rect(14, 0, 14, 1, "b")                            # the axe in the top log
+    _line(g, ((15, 0), (16, 0), (15, 1), (16, 1), (17, 1)), "T")
+    g.set(17, 0, "m")
+    g.outline()
+    g.rect(2, 15, 28, 15, "d")
+    return g
+
+
+def cooking_pot(frame):
+    """A cooking pot (16x16, 4 frames loop): a black iron pot on three stones over embers,
+    a stew inside, steam curling up."""
+    mc = _camp()
+    g = mc.Grid(16, 16)
+    _ellipse(g, 8, 10.5, 5.5, 3.8, lambda x, y, dx, dy: "e" if dx + dy < -0.5 else "f" if dx + dy < 0.5 else "s")
+    _ellipse(g, 8, 8, 4.5, 1.6, lambda x, y, dx, dy: "c" if dx * dx + dy * dy < 0.5 else "B")
+    g.rect(3, 7, 3, 8, "S")
+    g.rect(13, 7, 13, 8, "S")
+    for x, k in ((2, "w"), (7, "v"), (12, "w")):         # stones
+        g.set(x, 14, k)
+        g.set(x + 1, 14, "v")
+    _line(g, ((5, 14), (6, 14), (9, 14), (10, 14)), "q")  # embers
+    g.set(8 + (frame % 2), 14, "Y")
+    g.outline()
+    for i in range(3):                                   # two puffs of steam rising and curling
+        y = 5 - ((frame + i * 2) % 6)
+        x = 7 + int(round(math.sin((y + i) * 1.3)))
+        if y < 0:
+            continue
+        g.set(x, y, "W" if y > 3 else "m")
+        g.set(x + 1, y, "m" if y > 2 else "T")
+        if y > 1:
+            g.set(x, y - 1, "m")
+    return g
+
+
+def camp_rocks():
+    """Two rocks with moss (16x16): a big one and a small one in front of it."""
+    mc = _camp()
+    g = mc.Grid(16, 16)
+    _ellipse(g, 7, 8, 5.5, 4.5, lambda x, y, dx, dy: "N" if dy < -0.55 and dx < 0.3 else "X" if dx + dy < -0.4 else "w" if dx + dy < 0.5 else "v")
+    _ellipse(g, 11.5, 12, 3, 2.4, lambda x, y, dx, dy: "X" if dx + dy < -0.3 else "w" if dx + dy < 0.5 else "v")
+    g.outline()
+    g.rect(2, 15, 14, 15, "d")
+    return g
+
+
+def camp_decor():
+    """Small decor (8 x 16x16, no collision): 0 tall grass, 1 fern, 2 flowers (red and
+    yellow), 3 blue flowers, 4 a few mushrooms, 5 one big red mushroom, 6 pebbles, 7 a cut
+    stump. Low and soft: grass and flowers without an outline, the stump and mushrooms with
+    one."""
+    mc = _camp()
+    out = []
+    g = mc.Grid(16, 16)                                  # 0 tall grass: dark base, light blades
+    for x, h, lean in ((4, 6, -1), (6, 9, 0), (7, 7, 1), (9, 10, 0), (10, 7, 1), (12, 8, 1)):
+        for i in range(h):
+            y = 14 - i
+            xx = x + (lean if i > h * 0.6 else 0)
+            g.set(xx, y, "n" if i < 2 else "N" if i < h * 0.5 else "V" if i < h - 1 else "x")
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 1 fern: dark fronds with light tips
+    for side in (-1, 1):
+        for i in range(1, 7):
+            x, y = 8 + side * i, 12 - int(i * 0.7)
+            g.set(x, y, "N")
+            g.set(x, y - 1, "V" if i > 3 else "N")
+            g.set(x, y + 1, "n")
+    g.rect(8, 7, 8, 14, "n")
+    _line(g, ((8, 6), (8, 5)), "V")
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 2 flowers
+    for (x, y, k) in ((4, 8, "q"), (9, 6, "Y"), (12, 9, "q"), (7, 11, "Y")):
+        g.set(x, y + 1, "G")
+        g.set(x, y + 2, "N")
+        _line(g, ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)), k)
+        g.set(x, y, "Z" if k == "q" else "q")
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 3 blue flowers
+    for (x, y) in ((5, 7), (10, 9), (7, 12)):
+        g.set(x, y + 1, "G")
+        g.set(x, y + 2, "N")
+        _line(g, ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)), "l")
+        g.set(x, y, "W")
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 4 three brown mushrooms
+    for (x, y, w) in ((4, 9, 2), (9, 11, 3), (12, 6, 2)):
+        g.rect(x, y + 1, x, y + 3, "W")
+        g.rect(x + 1, y + 1, x + 1, y + 2, "m") if w > 2 else None
+        _line(g, [(x + d, y) for d in range(-w, w + 1)], "c")
+        _line(g, [(x + d, y - 1) for d in range(-w + 1, w)], "u")
+        g.set(x - w + 1, y - 1, "x")
+    g.outline()
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 5 big red mushroom
+    g.rect(7, 9, 8, 13, "W")
+    g.rect(8, 9, 8, 13, "m")
+    _ellipse(g, 8, 7.5, 5, 3.2, lambda x, y, dx, dy: "q" if dx + dy < -0.2 else "R" if dy < 0.6 else "r")
+    for x, y in ((6, 6), (9, 5), (10, 8), (5, 8)):
+        g.set(x, y, "W")
+    g.outline()
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 6 pebbles
+    for (x, y, w) in ((2, 5, 3), (9, 3, 2), (5, 10, 2), (11, 9, 3)):
+        g.rect(x, y, x + w - 1, y, "x")
+        g.rect(x, y + 1, x + w - 1, y + 1, "w")
+        g.set(x + w - 1, y + 1, "v")
+        g.rect(x, y + 2, x + w - 1, y + 2, "v")
+    g.outline("n")
+    out.append(g)
+    g = mc.Grid(16, 16)                                  # 7 stump
+    g.rect(4, 8, 11, 13, "B")
+    g.rect(4, 8, 5, 13, "c")
+    g.rect(10, 8, 11, 13, "b")
+    _ellipse(g, 8, 7.5, 4.5, 2.2, lambda x, y, dx, dy: "x" if dx * dx + dy * dy < 0.45 else "X")
+    g.set(8, 7, "y")
+    _line(g, ((3, 13), (12, 13), (2, 14), (13, 14)), "b")   # roots
+    g.outline()
+    g.set(4, 6, "V")
+    g.set(4, 5, "G")
+    out.append(g)
+    return out
+
+
 def mock_props(path, items):
     """Preview: props on a strip of camp grass, 5x."""
     atlas = Image.open(f"{TILES}/camp_tiles_atlas.png").convert("RGBA")
@@ -596,8 +876,19 @@ def apply_stations():
     _strip([mirror_glint(i).image() for i in range(4)]).save(f"{LEVEL}/mirror_glint.png")
 
 
+def apply_furnishing():
+    crates_barrels().image().save(f"{LEVEL}/crates_barrels.png")
+    log_bench().image().save(f"{LEVEL}/log_bench.png")
+    _strip([lantern_post(i).image() for i in range(4)]).save(f"{LEVEL}/lantern_post.png")
+    _strip([banner_pole(i).image() for i in range(4)]).save(f"{LEVEL}/banner_pole.png")
+    woodpile().image().save(f"{LEVEL}/woodpile.png")
+    _strip([cooking_pot(i).image() for i in range(4)]).save(f"{LEVEL}/cooking_pot.png")
+    camp_rocks().image().save(f"{LEVEL}/camp_rocks.png")
+    _strip([d.image() for d in camp_decor()]).save(f"{LEVEL}/camp_decor.png")
+
+
 PARTS = {"backdrop": lambda: backdrop().save(f"{TILES}/camp_backdrop.png"), "cliff": apply_cliff,
-         "stations": apply_stations}
+         "stations": apply_stations, "furnishing": apply_furnishing}
 
 
 def main():
@@ -612,6 +903,12 @@ def main():
             mm = m.copy()
             mm.alpha_composite(mirror_glint(i).image())
             items.append(mm)
+        mock_props(sys.argv[2], items)
+        return
+    if sys.argv[1:2] == ["--mock-furnishing"]:
+        items = [crates_barrels().image(), log_bench().image(), woodpile().image(), camp_rocks().image()]
+        items += [lantern_post(i).image() for i in range(4)] + [banner_pole(i).image() for i in range(4)]
+        items += [cooking_pot(i).image() for i in range(4)] + [d.image() for d in camp_decor()]
         mock_props(sys.argv[2], items)
         return
     if sys.argv[1:2] == ["--mock-cliff"]:
