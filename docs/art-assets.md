@@ -1100,3 +1100,5 @@ The author picks each element's look from 3-4 variants. Made in the PixelLab VFX
 | C | Water, level 1: three splashes in a line, one after another (replaces water_l1) | assets/art/fx/water_splash_l1.png | 56x32, 10, 14 fps, once | caster at the left edge, middle row (0, 16); points right, rotate and stretch to the range like water_l* | generated |
 | C | Water, level 2: four splashes in a diamond, the last one bigger (replaces water_l2) | assets/art/fx/water_splash_l2.png | 56x32, 10, 14 fps, once | as water_splash_l1 | generated |
 | C | Water, level 3 (ice): ice spikes break out at the level 2 points, then melt to frost (replaces ice_burst_l3) | assets/art/fx/ice_spikes_l3.png | 56x32, 10, 14 fps, once | as water_splash_l1 | generated |
+
+Integrated after stage 56: water_splash_l1, water_splash_l2, ice_spikes_l3 as the water levels (`combat/spells/water.tres`: frames `element3_frames.tres`, look_reach 56). The hit stays instant on the cast, the splashes play after it.

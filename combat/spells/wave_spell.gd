@@ -2,7 +2,7 @@ class_name WaveSpell
 extends Spell
 ## Water's wave (stage 40): one hit on every enemy in an arc in front of the caster
 ## (AreaDamage with an arc). The water form pushes and wets; the ice form (top level)
-## freezes. The look is the level's animation (water_l1-2, ice_burst_l3) turned to the
+## freezes. The look is the level's animation (water_splash_l1-2, ice_spikes_l3) turned to the
 ## aim; without art an arc is drawn for a moment instead.
 
 ## Segments of the placeholder arc.
