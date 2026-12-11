@@ -25,6 +25,15 @@ const TICK_EPSILON: float = 0.001
 @export var slow_multiplier: float = 1.0
 @export var slow_time: float = 0.0
 
+@export_group("Look")
+## false: the look is a ring centred on the caster, stretched so its width covers the
+## radius (the sandstorm). true: an upright funnel (the air element v3 tornado) at the
+## art's own size, its pixel look_pivot standing on the caster's feet, look_feet_offset
+## from the caster's origin.
+@export var look_at_feet: bool = false
+@export var look_pivot: Vector2 = Vector2(32.0, 50.0)
+@export var look_feet_offset: Vector2 = Vector2(0.0, 6.0)
+
 
 ## True if the ticks do more than hurt (freeze or slow).
 func has_status() -> bool:

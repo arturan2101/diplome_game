@@ -3,7 +3,8 @@ extends Spell
 ## A ring of wind around the caster for a few seconds: every tick it hurts the
 ## enemies inside and pushes them out (AreaDamage). The spell node is a child of the
 ## caster, so the wind moves with it. The first tick comes at once.
-## The look is the level's animation of the spell, stretched to the radius; without
+## The look is the level's animation of the spell: a ring stretched to the radius or a
+## tornado standing on the caster's feet (WhirlwindData.look_at_feet); without
 ## one a placeholder is drawn. The sandstorm (a fused spell) uses this script too; its
 ## ticks also slow the enemies they hit.
 
@@ -74,8 +75,10 @@ func _on_hit(hurtbox: Hurtbox) -> void:
 		enemy.slow(stats.slow_multiplier, stats.slow_time)
 
 
-## Starts the level's animation, stretched so the ring's art covers the radius.
+## Starts the level's animation: a ring stretched so its art covers the radius, or a
+## funnel standing on the caster's feet at its own size (WhirlwindData.look_at_feet).
 func _show_look() -> void:
+	var stats: WhirlwindData = data as WhirlwindData
 	var animation: StringName = data.animation_at(level)
 	if animation == &"":
 		return
@@ -85,7 +88,14 @@ func _show_look() -> void:
 		_look.sprite_frames = data.frames
 		add_child(_look)
 	var size: Vector2 = SpellData.frame_size(data.frames, animation)
-	_look.scale = Vector2.ONE * (_radius() * 2.0 / maxf(size.x, 1.0))
+	if stats.look_at_feet:
+		_look.position = stats.look_feet_offset
+		_look.offset = size * 0.5 - stats.look_pivot
+		_look.scale = Vector2.ONE
+	else:
+		_look.position = Vector2.ZERO
+		_look.offset = Vector2.ZERO
+		_look.scale = Vector2.ONE * (_radius() * 2.0 / maxf(size.x, 1.0))
 	_look.visible = true
 	_look.play(animation)
 

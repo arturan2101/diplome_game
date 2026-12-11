@@ -217,12 +217,15 @@ func _test_effects() -> void:
 	wind.try_cast(Vector2.RIGHT)
 	await physics_frames(2)
 	var look: AnimatedSprite2D = wind.get_look()
-	var radius: float = SpellData.float_at((_whirlwind as WhirlwindData).radius, 3)
-	check(look != null and look.visible and look.animation == &"wind_l3"
-			and is_equal_approx(look.scale.x, radius * 2.0 / SpellData.frame_size(_whirlwind.frames, &"wind_l3").x),
-			"a level 3 whirlwind shows the level 3 ring stretched to its radius")
+	var stats: WhirlwindData = _whirlwind as WhirlwindData
+	var size: Vector2 = SpellData.frame_size(_whirlwind.frames, &"wind_tornado_l3")
+	# The pivot pixel of the frame (centred sprite: frame centre at position + offset).
+	var pivot_at: Vector2 = look.position + look.offset - size * 0.5 + stats.look_pivot if look != null else Vector2.INF
+	check(look != null and look.visible and look.animation == &"wind_tornado_l3" and look.scale == Vector2.ONE
+			and pivot_at.is_equal_approx(stats.look_feet_offset),
+			"a level 3 whirlwind shows the level 3 tornado at its own size, standing on the caster's feet")
 	wind.cancel()
-	check(not look.visible, "the ring goes when the wind ends")
+	check(not look.visible, "the tornado goes when the wind ends")
 	var steam: FireballData = load(STEAM) as FireballData
 	book.replace(1, steam)
 	book.get_spell(1).try_cast(Vector2.RIGHT)

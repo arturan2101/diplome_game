@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://combat/spells/whirlwind_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/whirlwind_icon.tres" id="2"]
 [ext_resource type="PackedScene" path="res://combat/spells/whirlwind_spell.tscn" id="3"]
-[ext_resource type="SpriteFrames" path="res://assets/art/fx/element_frames.tres" id="9"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/element3_frames.tres" id="9"]
 
 [resource]
 script = ExtResource("1")
@@ -22,4 +22,5 @@ duration = PackedFloat32Array(2, 2.5, 3)
 tick_interval = 0.25
 knockback = 120.0
 frames = ExtResource("9")
-level_animations = Array[StringName]([&"wind_l1", &"wind_l2", &"wind_l3"])
+level_animations = Array[StringName]([&"wind_tornado_l1", &"wind_tornado_l2", &"wind_tornado_l3"])
+look_at_feet = true
