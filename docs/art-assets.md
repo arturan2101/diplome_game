@@ -1074,3 +1074,11 @@ Ordered by the code session on 2026-12-11. Camp art by `tools/art/make_camp_v2.p
 | C | Cooking pot: a black iron pot with stew on three stones over embers, steam puffs rising and curling | assets/art/level/cooking_pot.png | 16x16, 4 (64x16), loop ~6 fps | | generated |
 | C | Camp rocks: a big mossy rock and a small one in front | assets/art/level/camp_rocks.png | 16x16, 1 | | generated |
 | C | Camp decor (no collision): 0 tall grass, 1 fern, 2 red and yellow flowers, 3 blue flowers, 4 three brown mushrooms, 5 a big red mushroom, 6 pebbles, 7 a cut stump | assets/art/level/camp_decor.png | 8 x 16x16 (128x16) | grass and flowers without an outline; pick one per cell | generated |
+
+### Hero skins
+
+Recolours (5a) by `tools/art/make_player_recolors.py`: palette swaps the game applies with a shader. `from` = the clothing colours of player_*.png: the hood and hair (#e85a3a, #a82a30, #5a1820) and the tunic (#3a7ac0, #1e3f6a); skin, outline, leather, weapons and effects stay. Every `to` colour is from the 32-colour palette. Preview (idle in four directions, attack, bow, dash, cast; on the camp grass and on the ruins floor): [art-player-recolors.png](art-player-recolors.png), the top row is the original.
+
+| Prio | What | File | Notes | Status |
+| --- | --- | --- | --- | --- |
+| N | Recolours: ash (Пепельный: pale grey hood, slate tunic), emerald (Изумрудный: green hood, leather tunic), royal (Королевский: purple hood, gold tunic), shadow (Теневой: black hood, crimson tunic), frost (Морозный: ice-blue hood, white tunic) | assets/art/characters/player_recolors.json | {"id": {"name", "from", "to"}}, 5 colours each | generated |
