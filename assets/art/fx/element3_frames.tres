@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=390 format=3]
+[gd_resource type="SpriteFrames" load_steps=429 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -21,6 +21,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l1.png" id="plasma_orb_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l2.png" id="plasma_orb_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l3.png" id="plasma_orb_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/lava_waves_l1.png" id="lava_waves_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/lava_waves_l2.png" id="lava_waves_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/lava_waves_l3.png" id="lava_waves_l3"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_back.png" id="vines_snare_l1_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_front.png" id="vines_snare_l1_front"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_back.png" id="vines_snare_l2_back"]
@@ -809,6 +812,150 @@ region = Rect2(160, 0, 40, 40)
 [sub_resource type="AtlasTexture" id="plasma_orb_l3_5"]
 atlas = ExtResource("plasma_orb_l3")
 region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_0"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(0, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_1"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(60, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_2"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(120, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_3"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(180, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_4"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(240, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_5"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(300, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_6"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(360, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_7"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(420, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_8"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(480, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_9"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(540, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_10"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(600, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l1_11"]
+atlas = ExtResource("lava_waves_l1")
+region = Rect2(660, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_0"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(0, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_1"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(60, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_2"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(120, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_3"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(180, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_4"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(240, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_5"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(300, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_6"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(360, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_7"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(420, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_8"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(480, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_9"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(540, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_10"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(600, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l2_11"]
+atlas = ExtResource("lava_waves_l2")
+region = Rect2(660, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_0"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(0, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_1"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(60, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_2"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(120, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_3"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(180, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_4"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(240, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_5"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(300, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_6"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(360, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_7"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(420, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_8"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(480, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_9"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(540, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_10"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(600, 0, 60, 48)
+
+[sub_resource type="AtlasTexture" id="lava_waves_l3_11"]
+atlas = ExtResource("lava_waves_l3")
+region = Rect2(660, 0, 60, 48)
 
 [sub_resource type="AtlasTexture" id="vines_snare_l1_back_0"]
 atlas = ExtResource("vines_snare_l1_back")
@@ -2146,6 +2293,129 @@ animations = [{
 "loop": true,
 "name": &"plasma_orb_l3",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l1_11")
+}],
+"loop": true,
+"name": &"lava_waves_l1",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l2_11")
+}],
+"loop": true,
+"name": &"lava_waves_l2",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("lava_waves_l3_11")
+}],
+"loop": true,
+"name": &"lava_waves_l3",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,

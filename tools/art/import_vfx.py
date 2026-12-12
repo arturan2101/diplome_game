@@ -52,6 +52,17 @@ Output, assets/art/fx/:
                         all three: 6 frames of 40x40, 12 fps, loop; orb centre (20, 20);
                         halo radius about 8 / 9.5 / 11 px, arcs reach 11 / 13 / 15 px;
                         round, so no turning is needed (it flies through enemies)
+  lava_waves_l1.png     fire + earth (lava; also the pool the meteor and the volcanic
+                        lightning leave), level 1: thick molten rings roll out from the
+                        centre one after another, a white-hot crest in front, a dark crust
+                        cooling and crumbling behind, glowing cracks pulse from the centre,
+                        a flash at the centre as each ring is born, splashes and embers
+  lava_waves_l2.png     level 2: x1.2 of level 1
+  lava_waves_l3.png     level 3: x1.4 of level 1
+                        all three: 12 frames of 60x48, 10 fps, loop, a new ring every
+                        0.6 s; flat on the floor, centre (the caster's feet) at (30, 28);
+                        rings reach a half-width of about 19 / 23 / 27 px (flattened 0.5);
+                        embers rise up to 27 px above the centre; draw under every actor
   stone_spike_l1_back.png / stone_spike_l1_front.png
                         earth (stone spikes), level 1: jagged stone spikes break out of
                         cracked ground with rock chunks and dust, hold, crumble to rubble
@@ -129,6 +140,15 @@ cool); the burst is parts flash_burst + cooling_sparks + scorch_mark (moved 8 px
                    My effects 644b295c-784a-4a27-980c-c8cdd6048fee
   plasma_orb_l3    730122f2-576a-46f9-9bff-6b25424bc65a  plasma-orb-l3  (18, 17)
                    My effects 2db9965c-dc01-4e3a-adbf-75cd438152ce
+  lava_waves_l1    343e3617-4381-4d03-970c-0d45a3ce644a  lava-waves-l1  (23, 21)
+                   My effects 664c14e0-6f8e-4830-a0ac-0541fdb4fe8d
+  lava_waves_l2    ff0547ec-b914-421b-90f5-77c2747507a7  lava-waves-l2  (27, 26)
+                   My effects 52de05e1-60d8-480b-a756-cc25976cbe24
+  lava_waves_l3    0bb77f21-3bad-4b55-b98f-0260129416b8  lava-waves-c   (31, 30)
+                   My effects 28a44650-e905-4822-843b-cb61824da3e9
+Lava: own layers; each ring is a shape line on a formula curve (radius grows with ease-out,
+a slight wobble) in two phases, plus a hot crest line and a crust line on their own ramps,
+bolt cracks, a core glow, splash and ember particles; levels 1-2 = level 3 scaled 0.7 / 0.85.
 Plasma: own layers, two hard glows (halo, core), bolt layers flickering in turn (no
 outline, their own lighter ramp), sparkles orbiting with depth.
 Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
@@ -182,6 +202,9 @@ EFFECTS = {
     "plasma_orb_l1": ("c91288d5-53d1-4d22-b3f3-608c70f06064", "plasma-b-ball-lightning", (16, 16), (20, 20), 40, 40, 12.0, True),
     "plasma_orb_l2": ("582c7c73-5700-43dc-8414-1f5d7fbc500a", "plasma-orb-l2", (16, 14), (20, 20), 40, 40, 12.0, True),
     "plasma_orb_l3": ("730122f2-576a-46f9-9bff-6b25424bc65a", "plasma-orb-l3", (18, 17), (20, 20), 40, 40, 12.0, True),
+    "lava_waves_l1": ("343e3617-4381-4d03-970c-0d45a3ce644a", "lava-waves-l1", (23, 21), (30, 28), 60, 48, 10.0, True),
+    "lava_waves_l2": ("ff0547ec-b914-421b-90f5-77c2747507a7", "lava-waves-l2", (27, 26), (30, 28), 60, 48, 10.0, True),
+    "lava_waves_l3": ("0bb77f21-3bad-4b55-b98f-0260129416b8", "lava-waves-c", (31, 30), (30, 28), 60, 48, 10.0, True),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
