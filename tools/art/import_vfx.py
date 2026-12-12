@@ -63,6 +63,16 @@ Output, assets/art/fx/:
                         0.6 s; flat on the floor, centre (the caster's feet) at (30, 28);
                         rings reach a half-width of about 19 / 23 / 27 px (flattened 0.5);
                         embers rise up to 27 px above the centre; draw under every actor
+  lightning_bolt.png    water + air (chain lightning, the bolt between two points): a
+                        white-hot yellow bolt with a soft glow, two strands, short branches
+                        that jump every frame, sparks along it, then it thins and breaks up
+                        (the author's choice from three variants, recoloured yellow)
+                        5 frames of 64x24, 16 fps (the game fits them into the bolt time),
+                        once; it runs from (0, 12) to (63, 12): stretch and turn it between
+                        each two points like lightning.png
+  lightning_zap.png     the flash where it hits an enemy: a white flash and a ring, jagged
+                        arcs snapping out and cooling, sparks; 10 frames of 58x40, 18 fps,
+                        once; centred on the enemy (the hit point is the frame centre)
   stone_spike_l1_back.png / stone_spike_l1_front.png
                         earth (stone spikes), level 1: jagged stone spikes break out of
                         cracked ground with rock chunks and dust, hold, crumble to rubble
@@ -149,6 +159,12 @@ cool); the burst is parts flash_burst + cooling_sparks + scorch_mark (moved 8 px
 Lava: own layers; each ring is a shape line on a formula curve (radius grows with ease-out,
 a slight wobble) in two phases, plus a hot crest line and a crust line on their own ramps,
 bolt cracks, a core glow, splash and ember particles; levels 1-2 = level 3 scaled 0.7 / 0.85.
+  lightning_bolt   694746cb-50f6-4490-8192-3a31d1829d38  lightning-a-yellow      (32, 12)
+                   My effects 3e55ade7-cd10-4a74-86f0-4a47ed026287
+  lightning_zap    617b497d-de5c-4068-9943-844d8ddfe932  lightning-a-hit-yellow  (20, 16)
+                   My effects 5965b27f-2aab-4a2a-8171-423ef07ce49e
+Lightning: own layers, one bolt layer with a soft edge (width 1.5 -> 0.75, flicker 1) and
+a thinner second strand, sparkles along a line; the zap is part zap_hit x0.7 in the yellow ramp.
 Plasma: own layers, two hard glows (halo, core), bolt layers flickering in turn (no
 outline, their own lighter ramp), sparkles orbiting with depth.
 Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
@@ -205,6 +221,8 @@ EFFECTS = {
     "lava_waves_l1": ("343e3617-4381-4d03-970c-0d45a3ce644a", "lava-waves-l1", (23, 21), (30, 28), 60, 48, 10.0, True),
     "lava_waves_l2": ("ff0547ec-b914-421b-90f5-77c2747507a7", "lava-waves-l2", (27, 26), (30, 28), 60, 48, 10.0, True),
     "lava_waves_l3": ("0bb77f21-3bad-4b55-b98f-0260129416b8", "lava-waves-c", (31, 30), (30, 28), 60, 48, 10.0, True),
+    "lightning_bolt": ("694746cb-50f6-4490-8192-3a31d1829d38", "lightning-a-yellow", (32, 12), (32, 12), 64, 24, 16.0, False),
+    "lightning_zap": ("617b497d-de5c-4068-9943-844d8ddfe932", "lightning-a-hit-yellow", (20, 16), (29, 20), 58, 40, 18.0, False),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
