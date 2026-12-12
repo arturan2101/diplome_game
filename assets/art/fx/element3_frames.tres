@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=369 format=3]
+[gd_resource type="SpriteFrames" load_steps=390 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l1.png" id="fire_burst_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l2.png" id="fire_burst_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l3.png" id="fire_burst_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l1.png" id="plasma_orb_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l2.png" id="plasma_orb_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/plasma_orb_l3.png" id="plasma_orb_l3"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_back.png" id="vines_snare_l1_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_front.png" id="vines_snare_l1_front"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_back.png" id="vines_snare_l2_back"]
@@ -734,6 +737,78 @@ region = Rect2(1040, 0, 104, 88)
 [sub_resource type="AtlasTexture" id="fire_burst_l3_11"]
 atlas = ExtResource("fire_burst_l3")
 region = Rect2(1144, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_0"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_1"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_2"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_3"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_4"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l1_5"]
+atlas = ExtResource("plasma_orb_l1")
+region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_0"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_1"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_2"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_3"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_4"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l2_5"]
+atlas = ExtResource("plasma_orb_l2")
+region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_0"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_1"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_2"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_3"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_4"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="plasma_orb_l3_5"]
+atlas = ExtResource("plasma_orb_l3")
+region = Rect2(200, 0, 40, 40)
 
 [sub_resource type="AtlasTexture" id="vines_snare_l1_back_0"]
 atlas = ExtResource("vines_snare_l1_back")
@@ -2002,6 +2077,75 @@ animations = [{
 "loop": false,
 "name": &"fire_burst_l3",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l1_5")
+}],
+"loop": true,
+"name": &"plasma_orb_l1",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l2_5")
+}],
+"loop": true,
+"name": &"plasma_orb_l2",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("plasma_orb_l3_5")
+}],
+"loop": true,
+"name": &"plasma_orb_l3",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,

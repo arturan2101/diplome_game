@@ -45,6 +45,13 @@ Output, assets/art/fx/:
                         (where the ball pops, at its flight height) at (52, 32); ring
                         radius at its biggest about 12 / 14 / 17 px, sparks reach up to
                         32 / 41 / 49 px from the hit point; frames 11-12 only the scorch
+  plasma_orb_l1.png     fire + air (plasma), level 1: ball lightning, a violet orb with a
+                        white-hot core, thin arcs snapping out of it, sparks circling
+  plasma_orb_l2.png     level 2: x1.17
+  plasma_orb_l3.png     level 3: x1.35, two more arcs, more sparks
+                        all three: 6 frames of 40x40, 12 fps, loop; orb centre (20, 20);
+                        halo radius about 8 / 9.5 / 11 px, arcs reach 11 / 13 / 15 px;
+                        round, so no turning is needed (it flies through enemies)
   stone_spike_l1_back.png / stone_spike_l1_front.png
                         earth (stone spikes), level 1: jagged stone spikes break out of
                         cracked ground with rock chunks and dust, hold, crumble to rubble
@@ -116,6 +123,14 @@ cool); the burst is parts flash_burst + cooling_sparks + scorch_mark (moved 8 px
                    My effects 3bd7545a-72eb-40d0-8065-b9aee2a4a530
   stone_spike_l3   158fe573-6321-4d5b-ba30-26d9f0171a8f  stone-spikes-l3 (game pack)
                    My effects e9078483-2bba-4908-a9e2-0ffad18ef4b1
+  plasma_orb_l1    c91288d5-53d1-4d22-b3f3-608c70f06064  plasma-b-ball-lightning  (16, 16)
+                   My effects fbb9566f-5510-41d2-bcc7-baafb04b51a2
+  plasma_orb_l2    582c7c73-5700-43dc-8414-1f5d7fbc500a  plasma-orb-l2  (16, 14)
+                   My effects 644b295c-784a-4a27-980c-c8cdd6048fee
+  plasma_orb_l3    730122f2-576a-46f9-9bff-6b25424bc65a  plasma-orb-l3  (18, 17)
+                   My effects 2db9965c-dc01-4e3a-adbf-75cd438152ce
+Plasma: own layers, two hard glows (halo, core), bolt layers flickering in turn (no
+outline, their own lighter ramp), sparkles orbiting with depth.
 Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
 in fire colours; the part's back and front rocks give the behind / front clips.
   vines_snare_l1   806cfb79-cb2e-4b21-be77-fd53a0f4d614 / 21eb8430-6b85-40f6-8cf1-123094d5be0f (game pack)
@@ -164,6 +179,9 @@ EFFECTS = {
     "fire_burst_l1": ("80fa74db-182a-4f50-adfa-e7ebff01154f", "fire-spark-burst-l1", (35, 22), (52, 32), 104, 88, 14.0, False),
     "fire_burst_l2": ("c92b89fd-bcc3-484a-b4b4-d149f5f7ce91", "fire-spark-burst-l2", (43, 27), (52, 32), 104, 88, 14.0, False),
     "fire_burst_l3": ("5bb47e57-7e4f-4251-9c91-abd997bdead5", "fire-spark-burst-l3", (51, 32), (52, 32), 104, 88, 14.0, False),
+    "plasma_orb_l1": ("c91288d5-53d1-4d22-b3f3-608c70f06064", "plasma-b-ball-lightning", (16, 16), (20, 20), 40, 40, 12.0, True),
+    "plasma_orb_l2": ("582c7c73-5700-43dc-8414-1f5d7fbc500a", "plasma-orb-l2", (16, 14), (20, 20), 40, 40, 12.0, True),
+    "plasma_orb_l3": ("730122f2-576a-46f9-9bff-6b25424bc65a", "plasma-orb-l3", (18, 17), (20, 20), 40, 40, 12.0, True),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
