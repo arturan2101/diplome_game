@@ -14,6 +14,11 @@ var _strike_left: float = 0.0
 var _age: float = 0.0
 
 
+## The cloud's art, or null (no art, or not cast yet).
+func get_look() -> AnimatedSprite2D:
+	return _look
+
+
 func is_active() -> bool:
 	return _strikes_left > 0
 
@@ -36,6 +41,9 @@ func _cast(_direction: Vector2) -> void:
 			_look = AnimatedSprite2D.new()
 			_look.name = "Look"
 			_look.sprite_frames = stats.frames
+			# Behind the hero (stage 57: no element covers the hero); its rain reaches
+			# down behind the head.
+			_look.z_index = -1
 			add_child(_look)
 		var size: Vector2 = SpellData.frame_size(stats.frames, stats.cloud_animation)
 		_look.position = Vector2(0.0, -stats.cloud_height)

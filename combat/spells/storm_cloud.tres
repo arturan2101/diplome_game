@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://combat/spells/storm_cloud_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/storm_cloud_icon.tres" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/art/fx/element2_frames.tres" id="frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/element3_frames.tres" id="frames"]
 [ext_resource type="PackedScene" path="res://combat/spells/storm_cloud_spell.tscn" id="3"]
 
 
@@ -23,6 +23,7 @@ duration = PackedFloat32Array(5, 5.5, 6)
 radius = 80.0
 wet_multiplier = 1.5
 frames = ExtResource("frames")
-cloud_animation = &"storm_cloud"
-bolt_animation = &"lightning"
-hit_animation = &"lightning_hit"
+cloud_animation = &"storm_cloud_smoke"
+cloud_pivot = Vector2(28, 17)
+bolt_animation = &"lightning_bolt"
+hit_animation = &"lightning_zap"

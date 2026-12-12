@@ -245,6 +245,9 @@ func _test_storm_cloud() -> void:
 	player.spell_book.learn(cloud)
 	var spell: StormCloudSpell = player.spell_book.get_spell(0) as StormCloudSpell
 	spell.try_cast(Vector2.RIGHT)
+	await physics_frames(2)
+	var look: AnimatedSprite2D = spell.get_look()
+	check(look != null and look.visible and look.z_index < 0, "the cloud hangs behind the hero (no element covers the hero)")
 	await physics_frames(roundi((SpellData.float_at(cloud.duration, 1) + 0.5) * Engine.physics_ticks_per_second))
 	check(not spell.is_active() and target.health.hp == TARGET_HP - roundi(cloud.power_at(1)),
 			"the cloud strikes the enemy in reach %d times (%d damage)" % [cloud.strikes_at(1), TARGET_HP - target.health.hp])
