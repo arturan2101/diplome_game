@@ -28,8 +28,9 @@ var _time_left: float = 0.0
 var _tick_left: float = 0.0
 var _ticks_left: int = 0
 var _age: float = 0.0
-## Art: the patch, and the meteor's falling rock and shadow.
+## Art: the patch (and its layer over the actors), and the meteor's falling rock and shadow.
 var _look: AnimatedSprite2D = null
+var _front: AnimatedSprite2D = null
 var _rock: AnimatedSprite2D = null
 var _shadow: AnimatedSprite2D = null
 
@@ -83,24 +84,37 @@ func _make_look() -> void:
 	_show_patch()
 
 
-## The patch's art, scaled from the art's radius to the patch's.
+## The patch's art, scaled from the art's radius to the patch's, and its layer over the
+## actors if it has one (stage 57: the vines' near thorns).
 func _show_patch() -> void:
-	var animation: StringName = _stats.animation_at(_level)
+	var animation: StringName = _stats.patch_animation(_stats.level_animations, _level)
 	if animation == &"" or _stats.look_radius.is_empty():
 		return
-	_look = _sprite(animation, Vector2.ZERO)
-	_look.scale = Vector2.ONE * (radius() / maxf(SpellData.float_at(_stats.look_radius, _level), 1.0))
+	var art_scale: Vector2 = Vector2.ONE * (radius() / maxf(SpellData.float_at(_stats.look_radius, _level), 1.0))
+	_look = _sprite(animation, _stats.look_pivot, _stats.patch_frames())
+	if _look != null:
+		_look.scale = art_scale
+	var front: StringName = _stats.patch_animation(_stats.front_animations, _level)
+	if front == &"":
+		return
+	_front = _sprite(front, _stats.look_pivot, _stats.patch_frames())
+	if _front != null:
+		_front.scale = art_scale
+		# The patch lies under the actors (floor effects); this layer goes over the
+		# enemies but under the hero (Player.draw_order).
+		_front.z_index = 1
 
 
-## An animation of the spell's frames playing on this patch, its pivot pixel on the
-## patch's centre (zero = the frame's centre); null without that animation.
-func _sprite(animation: StringName, pivot: Vector2) -> AnimatedSprite2D:
-	if animation == &"" or _stats.frames == null or not _stats.frames.has_animation(animation):
+## An animation of the spell's frames (or art_frames) playing on this patch, its pivot
+## pixel on the patch's centre (zero = the frame's centre); null without that animation.
+func _sprite(animation: StringName, pivot: Vector2, art_frames: SpriteFrames = null) -> AnimatedSprite2D:
+	var art: SpriteFrames = art_frames if art_frames != null else _stats.frames
+	if animation == &"" or art == null or not art.has_animation(animation):
 		return null
 	var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
-	sprite.sprite_frames = _stats.frames
+	sprite.sprite_frames = art
 	if pivot != Vector2.ZERO:
-		sprite.offset = SpellData.frame_size(_stats.frames, animation) * 0.5 - pivot
+		sprite.offset = SpellData.frame_size(art, animation) * 0.5 - pivot
 	add_child(sprite)
 	sprite.play(animation)
 	return sprite
@@ -109,6 +123,11 @@ func _sprite(animation: StringName, pivot: Vector2) -> AnimatedSprite2D:
 ## The patch's art, or null.
 func get_look() -> AnimatedSprite2D:
 	return _look
+
+
+## The patch's layer over the actors, or null.
+func get_front() -> AnimatedSprite2D:
+	return _front
 
 
 func radius() -> float:
@@ -141,8 +160,9 @@ func _physics_process(delta: float) -> void:
 		if not is_falling():
 			_impact()
 		return
-	if _look != null:
-		_look.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
+	for layer: AnimatedSprite2D in [_look, _front]:
+		if layer != null:
+			layer.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
 	if _stats.pull_speed > 0.0 and _time_left > 0.0:
 		_pull()
 	# Exactly ticks_at() ticks, the first at once; the patch goes when its time is up.

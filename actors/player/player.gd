@@ -57,6 +57,10 @@ const GROUP: StringName = &"player"
 ## The skins of the camp's mirror (stage 56): the one worn (Progress.skin_id) dresses
 ## the hero when it comes into the game.
 @export var skin_catalog: SkinCatalog = preload("res://progression/skins.tres")
+## The hero's z_index (stage 57, the author's rule: no element effect covers the hero).
+## The effects are drawn at z 1-2 (the near thorns over the enemies, blasts, falling
+## rocks), so the hero stands over all of them; the enemies stay at 0, under them.
+@export var draw_order: int = 3
 
 ## Bonuses of the camp's permanent skills (set by the game at the start of a run; all
 ## neutral by default): weapon damage, what health packs heal, the basic skill's
@@ -115,6 +119,7 @@ func _ready() -> void:
 	# Top-down game: no floor or gravity, every collision is treated as a wall.
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	add_to_group(GROUP)
+	z_index = draw_order
 	_aim_query.shape = _aim_shape
 	_aim_query.collision_mask = aim_target_mask
 	_aim_query.collide_with_areas = true

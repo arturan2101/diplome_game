@@ -5,7 +5,8 @@ extends Node2D
 ## every enemy in the blast that is not behind a wall is hurt and pushed away
 ## (AreaDamage). The blast is drawn for a moment, then the node is freed.
 ## The look comes from the spell (set_look): the level's animation, turned with the
-## flight; without it a placeholder ball is drawn. A level 3 fireball also leaves a
+## flight; without it a placeholder ball is drawn. The steam v3 also has a burst of its
+## own where it pops (set_blast_art). A level 3 fireball also leaves a
 ## trail of burning ground (set_trail), only a look.
 
 ## Emitted once, with the damage the blast dealt (0 if it hit nobody).
@@ -40,6 +41,14 @@ var _look: AnimatedSprite2D = null
 var _blast_look: bool = false
 var _look_scale_from: float = 1.0
 var _look_scale_to: float = 1.0
+## Art of the burst played once where the ball pops (set_blast_art), its pivot pixel and
+## scale; &"" = none.
+var _blast_frames: SpriteFrames = null
+var _blast_animation: StringName = &""
+var _blast_pivot: Vector2 = Vector2.ZERO
+var _blast_scale: float = 1.0
+## The burst spawned at the blast (an EffectSprite in the level), or null.
+var _blast_art: EffectSprite = null
 ## Burning ground left behind (set_trail).
 var _trail_frames: SpriteFrames = null
 var _trail_animation: StringName = &""
@@ -103,6 +112,23 @@ func set_trail(trail_frames: SpriteFrames, trail_animation: StringName, spacing:
 ## The art of the flying ball, or null.
 func get_look() -> AnimatedSprite2D:
 	return _look
+
+
+## The burst where the ball pops (stage 57, the steam v3): an animation of blast_frames
+## played once, its pivot pixel on the blast's centre, at blast_scale; the flying look
+## hides at the blast and no flash is drawn.
+func set_blast_art(blast_frames: SpriteFrames, blast_animation: StringName, pivot: Vector2, blast_scale: float) -> void:
+	if blast_frames == null or not blast_frames.has_animation(blast_animation):
+		return
+	_blast_frames = blast_frames
+	_blast_animation = blast_animation
+	_blast_pivot = pivot
+	_blast_scale = blast_scale
+
+
+## The burst of the last blast, or null (no burst art, or not popped yet).
+func get_blast_art() -> EffectSprite:
+	return _blast_art if is_instance_valid(_blast_art) else null
 
 
 func is_exploding() -> bool:
@@ -195,6 +221,12 @@ func _explode() -> void:
 			_info.amount, _info.source if is_instance_valid(_info.source) else null, _info.source_id, _knockback,
 			_target_mask, _wall_mask, Callable(), Vector2.ZERO, 360.0, _passed)
 	_blast_left = blast_time
+	if _blast_animation != &"":
+		_blast_art = EffectSprite.spawn(get_parent(), global_position, _blast_frames, _blast_animation)
+		_blast_art.offset = SpellData.frame_size(_blast_frames, _blast_animation) * 0.5 - _blast_pivot
+		_blast_art.scale = Vector2.ONE * _blast_scale
+		# Over the actors, like the meteor's impact.
+		_blast_art.z_index = 2
 	if _look != null:
 		if _blast_look:
 			var size: Vector2 = SpellData.frame_size(_look.sprite_frames, _look.animation)
@@ -212,7 +244,7 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, ball_radius, color)
 			draw_circle(Vector2.ZERO, ball_radius * 0.5, Color(1.0, 0.95, 0.7))
 		return
-	if _look != null and _blast_look:
+	if (_look != null and _blast_look) or _blast_animation != &"":
 		return
 	# The blast grows a little and fades out.
 	var t: float = 1.0 - _blast_left / blast_time

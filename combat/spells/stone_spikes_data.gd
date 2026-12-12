@@ -20,6 +20,20 @@ extends SpellData
 @export_group("Look")
 ## Shift of a spike's art so its floor row (22 of 24) sits on the spike point.
 @export var spike_offset: Vector2 = Vector2(0.0, -10.0)
+## Stage 57 (the stone spikes v3): pixels between two spikes of art at levels 1, 2, 3
+## (the art is wider than the damage step; empty = spacing), and a second layer per
+## level drawn over the enemies but under the hero (the near side of a spike), started
+## with the level's animation, which then lies under all actors; empty = one layer.
+@export var art_spacing: PackedFloat32Array = PackedFloat32Array()
+@export var front_animations: Array[StringName] = []
+
+
+## The front layer at a level, &"" without one.
+func front_at(level: int) -> StringName:
+	if front_animations.is_empty() or frames == null:
+		return &""
+	var animation: StringName = front_animations[clampi(level, 1, front_animations.size()) - 1]
+	return animation if frames.has_animation(animation) else &""
 
 
 func power_at(level: int) -> float:

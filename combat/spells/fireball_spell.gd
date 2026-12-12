@@ -18,7 +18,11 @@ func _cast(direction: Vector2) -> void:
 	ball.color = stats.color
 	ball.pierce = stats.pierce
 	ball.blast_time = stats.blast_time
-	ball.set_look(stats.frames, stats.animation_at(level), stats.rotate_look, stats.look_scale, stats.blast_look)
+	if stats.flight_at(level) != &"":
+		ball.set_look(stats.flight_frames(), stats.flight_at(level), stats.rotate_look, stats.look_scale, false)
+		ball.set_blast_art(stats.flight_frames(), stats.blast_at(level), stats.blast_pivot, stats.blast_scale_at(level))
+	else:
+		ball.set_look(stats.frames, stats.animation_at(level), stats.rotate_look, stats.look_scale, stats.blast_look)
 	if level >= stats.trail_min_level:
 		ball.set_trail(stats.frames, stats.trail_animation, stats.trail_spacing, stats.trail_time)
 	# If this spell is forgotten while the ball flies, Godot drops the connection.

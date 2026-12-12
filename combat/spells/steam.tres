@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/steam_icon.tres" id="2"]
 [ext_resource type="PackedScene" path="res://combat/spells/fireball_spell.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://combat/spells/fireball.tscn" id="4"]
-[ext_resource type="SpriteFrames" path="res://assets/art/fx/fusion_frames.tres" id="5"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/element3_frames.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +19,7 @@ cooldown = PackedFloat32Array(5, 6, 7)
 auto_aim_radius = 160.0
 spell_scene = ExtResource("3")
 frames = ExtResource("5")
-level_animations = Array[StringName]([&"steam_l1", &"steam_l2", &"steam_l3"])
+level_animations = Array[StringName]([&"steam_burst_l1", &"steam_burst_l2", &"steam_burst_l3"])
 damage = PackedInt32Array(44, 54, 64)
 radius = PackedFloat32Array(40, 46, 52)
 speed = 160.0
@@ -27,6 +27,6 @@ max_range = 180.0
 knockback = 220.0
 projectile_scene = ExtResource("4")
 blast_time = 0.5
-rotate_look = false
-look_scale = 0.5
-blast_look = true
+flight_animations = Array[StringName]([&"steam_orb"])
+blast_pivot = Vector2(40, 36)
+blast_look_radius = PackedFloat32Array(22, 30, 33)

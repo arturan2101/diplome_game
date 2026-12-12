@@ -1,8 +1,8 @@
 class_name WhirlwindData
 extends SpellData
 ## Whirlwind: a ring of wind around the caster for a few seconds. Every tick it hurts
-## the enemies inside it (not behind walls) and pushes them out. The sandstorm (a fused
-## spell) is a whirlwind too that slows instead of pushing.
+## the enemies inside it (not behind walls) and pushes them out. (Until stage 57 the
+## sandstorm was a whirlwind that slowed; it is quicksand now, a ZoneData patch.)
 
 ## Rounding guard for duration / tick_interval (2.0 / 0.25 must give 8 ticks, not 9).
 const TICK_EPSILON: float = 0.001
@@ -20,16 +20,16 @@ const TICK_EPSILON: float = 0.001
 ## Seconds an enemy hit by a tick stays frozen at levels 1, 2, 3; empty = the wind
 ## does not freeze. Bosses do not freeze.
 @export var freeze_time: PackedFloat32Array = PackedFloat32Array()
-## An enemy hit by a tick walks at slow_multiplier for slow_time seconds (the
-## sandstorm); 0 = no slowing.
+## An enemy hit by a tick walks at slow_multiplier for slow_time seconds; 0 = no
+## slowing.
 @export var slow_multiplier: float = 1.0
 @export var slow_time: float = 0.0
 
 @export_group("Look")
 ## false: the look is a ring centred on the caster, stretched so its width covers the
-## radius (the sandstorm). true: an upright funnel (the air element v3 tornado) at the
+## radius. true: an upright funnel (the air element v3 tornado) at the
 ## art's own size, its pixel look_pivot standing on the caster's feet, look_feet_offset
-## from the caster's origin.
+## from the caster's origin, drawn behind the caster (no element covers the hero).
 @export var look_at_feet: bool = false
 @export var look_pivot: Vector2 = Vector2(32.0, 50.0)
 @export var look_feet_offset: Vector2 = Vector2(0.0, 6.0)

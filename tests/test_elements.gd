@@ -146,6 +146,15 @@ func _test_vines_and_sandstorm() -> void:
 	var at: Vector2 = enemy.global_position
 	await physics_frames(20)
 	check(enemy.is_rooted() and enemy.global_position.distance_to(at) < 1.0, "the vines hold the enemy in place")
+	var snare: SpellZone = null
+	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
+		if node is SpellZone and not node.is_queued_for_deletion():
+			snare = node as SpellZone
+	var back: AnimatedSprite2D = snare.get_look() if snare != null else null
+	var front: AnimatedSprite2D = snare.get_front() if snare != null else null
+	check(back != null and front != null and back.z_index == 0 and front.z_index > 0
+			and front.scale == back.scale and front.offset == back.offset and front.z_index < player.z_index,
+			"the vines have a layer under the enemy and the near thorns over it (under the hero), on one pivot and scale (stage 57)")
 	await _clean_up([enemy])
 
 	# Stage 57: the sandstorm (earth + air) is quicksand, a patch that drags; its id stays

@@ -42,6 +42,29 @@ const TICK_EPSILON: float = 0.001
 @export_group("Look")
 ## Radius of the patch in the art at levels 1, 2, 3 (the art is scaled to the patch).
 @export var look_radius: PackedFloat32Array = PackedFloat32Array()
+## Stage 57 (the vines v3): the pixel of the art on the patch's centre (zero = the
+## frame's centre), and a second layer per level drawn over the actors (the near thorns,
+## so a rooted enemy stands between the pool and them), started with the patch's art on
+## the same pivot and scale; empty = one layer under the actors.
+@export var look_pivot: Vector2 = Vector2.ZERO
+@export var front_animations: Array[StringName] = []
+## Frames of the patch's art (the level's animation and the front layer); null = frames.
+## The meteor keeps its fall, shadow and impact in frames and its lava here.
+@export var look_frames: SpriteFrames
+
+
+func patch_frames() -> SpriteFrames:
+	return look_frames if look_frames != null else frames
+
+
+## The patch's animation at a level from names (level_animations, front_animations),
+## &"" without one or without that art.
+func patch_animation(names: Array[StringName], level: int) -> StringName:
+	var art: SpriteFrames = patch_frames()
+	if names.is_empty() or art == null:
+		return &""
+	var animation: StringName = names[clampi(level, 1, names.size()) - 1]
+	return animation if art.has_animation(animation) else &""
 ## The meteor: the falling rock (loops while it falls from fall_height above the spot),
 ## its shadow on the floor (stretched over impact_delay) and the impact (once). The
 ## centre of the rock and of the impact in their frames, for the pivot.

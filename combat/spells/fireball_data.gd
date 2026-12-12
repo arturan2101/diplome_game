@@ -37,6 +37,46 @@ extends SpellData
 ## Pixels between two flames of the trail and seconds one flame burns.
 @export var trail_spacing: float = 10.0
 @export var trail_time: float = 0.5
+## Stage 57 (the element v3 looks): the ball flies as the level's flight animation (one
+## entry = every level) and the level's animation is the burst where it pops: played
+## once at the blast, at the ball's flight height, its pixel blast_pivot on the blast's
+## centre, scaled from blast_look_radius (the art's radius at each level; empty = the
+## art's own size) to the blast's radius. Both come from art_frames (null = frames;
+## the fireball keeps its trail in frames). Empty = one animation for the flight and
+## the blast, as before.
+@export var flight_animations: Array[StringName] = []
+@export var art_frames: SpriteFrames
+@export var blast_pivot: Vector2 = Vector2.ZERO
+@export var blast_look_radius: PackedFloat32Array = PackedFloat32Array()
+
+
+## The frames of the flight and the burst.
+func flight_frames() -> SpriteFrames:
+	return art_frames if art_frames != null else frames
+
+
+## The flight animation at a level, &"" without one (or without that art).
+func flight_at(level: int) -> StringName:
+	return _named(flight_animations, level)
+
+
+## The burst at a level (the level's animation in flight_frames()), &"" without one.
+func blast_at(level: int) -> StringName:
+	return _named(level_animations, level)
+
+
+## The burst's scale at a level: the blast's radius over the art's (1 = own size).
+func blast_scale_at(level: int) -> float:
+	var art_radius: float = float_at(blast_look_radius, level)
+	return float_at(radius, level) / art_radius if art_radius > 0.0 else 1.0
+
+
+func _named(names: Array[StringName], level: int) -> StringName:
+	var art: SpriteFrames = flight_frames()
+	if names.is_empty() or art == null:
+		return &""
+	var animation: StringName = names[clampi(level, 1, names.size()) - 1]
+	return animation if art.has_animation(animation) else &""
 
 
 func power_at(level: int) -> float:

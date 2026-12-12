@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://combat/spells/fireball_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/plasma_icon.tres" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/art/fx/element2_frames.tres" id="frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/element3_frames.tres" id="frames"]
 [ext_resource type="PackedScene" path="res://combat/spells/fireball_spell.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://combat/spells/fireball.tscn" id="4"]
 
@@ -27,5 +27,5 @@ knockback = 60.0
 projectile_scene = ExtResource("4")
 pierce = true
 frames = ExtResource("frames")
-level_animations = Array[StringName]([&"plasma_l1", &"plasma_l2", &"plasma_l3"])
-rotate_look = true
+level_animations = Array[StringName]([&"plasma_orb_l1", &"plasma_orb_l2", &"plasma_orb_l3"])
+rotate_look = false

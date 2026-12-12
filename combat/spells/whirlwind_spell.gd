@@ -5,8 +5,7 @@ extends Spell
 ## caster, so the wind moves with it. The first tick comes at once.
 ## The look is the level's animation of the spell: a ring stretched to the radius or a
 ## tornado standing on the caster's feet (WhirlwindData.look_at_feet); without
-## one a placeholder is drawn. The sandstorm (a fused spell) uses this script too; its
-## ticks also slow the enemies they hit.
+## one a placeholder is drawn. Ticks may also freeze or slow (WhirlwindData).
 
 ## Placeholder look: how fast the wind lines turn, radians per second.
 @export var spin_speed: float = 9.0
@@ -62,7 +61,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## The enemy whose hurtbox took the tick freezes or slows down (the sandstorm).
+## The enemy whose hurtbox took the tick freezes or slows down.
 func _on_hit(hurtbox: Hurtbox) -> void:
 	var stats: WhirlwindData = data as WhirlwindData
 	var enemy: Enemy = Enemy.owner_of(hurtbox)
@@ -92,9 +91,12 @@ func _show_look() -> void:
 		_look.position = stats.look_feet_offset
 		_look.offset = size * 0.5 - stats.look_pivot
 		_look.scale = Vector2.ONE
+		# Behind the hero (no element covers the hero), still over the enemies.
+		_look.z_index = -1
 	else:
 		_look.position = Vector2.ZERO
 		_look.offset = Vector2.ZERO
+		_look.z_index = 0
 		_look.scale = Vector2.ONE * (_radius() * 2.0 / maxf(size.x, 1.0))
 	_look.visible = true
 	_look.play(animation)

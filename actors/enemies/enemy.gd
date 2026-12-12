@@ -89,7 +89,7 @@ var _frozen_left: float = 0.0
 ## Seconds the stagger lasts at least (a parry's stun, stun()).
 var _stun_left: float = 0.0
 ## Element statuses (stage 40): seconds left wet (lightning hurts more), rooted (vines:
-## no walking, attacks still come), slowed (sandstorm: walking at _slow_multiplier).
+## no walking, attacks still come), slowed (quicksand: walking at _slow_multiplier).
 var _wet_left: float = 0.0
 var _root_left: float = 0.0
 var _slow_left: float = 0.0
@@ -292,7 +292,7 @@ func is_rooted() -> bool:
 	return _root_left > 0.0
 
 
-## Walks at multiplier of its speed for this many seconds (the sandstorm). The stronger
+## Walks at multiplier of its speed for this many seconds (the quicksand). The stronger
 ## slow wins while both last.
 func slow(multiplier: float, seconds: float) -> void:
 	if seconds <= 0.0 or data == null:

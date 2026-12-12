@@ -55,7 +55,9 @@ func _test_looks() -> void:
 	for spell_data: SpellData in [_fireball, _whirlwind]:
 		var names: Array[StringName] = []
 		for level in range(1, SpellData.MAX_LEVEL + 1):
-			names.append(spell_data.animation_at(level))
+			# Stage 57: the fireball's level shows in its burst (the flight art is shared).
+			var fire: FireballData = spell_data as FireballData
+			names.append(fire.blast_at(level) if fire != null and not fire.flight_animations.is_empty() else spell_data.animation_at(level))
 		if names.has(&"") or names[0] == names[1] or names[1] == names[2]:
 			ok = false
 	check(ok, "the fireball and the whirlwind have their own animation on every level")
@@ -201,8 +203,10 @@ func _test_effects() -> void:
 	book.get_spell(0).try_cast(Vector2.RIGHT)
 	await physics_frames(2)
 	var ball: Fireball = _first_child_of(level, "Fireball") as Fireball
-	check(ball != null and ball.get_look() != null and ball.get_look().animation == &"fire_l2" and ball.get_look().is_playing(),
-			"a level 2 fireball flies with the level 2 animation")
+	var fire: FireballData = _fireball as FireballData
+	check(ball != null and ball.get_look() != null and ball.get_look().animation == fire.flight_at(2) and ball.get_look().is_playing()
+			and fire.flight_at(2) != &"" and fire.flight_at(3) != fire.flight_at(1),
+			"a level 2 fireball flies with its spark (level 3 has a bigger one)")
 	await physics_frames(60)
 	_learn(book, _fireball, 1)
 	book.get_spell(0).cancel()
@@ -222,8 +226,8 @@ func _test_effects() -> void:
 	# The pivot pixel of the frame (centred sprite: frame centre at position + offset).
 	var pivot_at: Vector2 = look.position + look.offset - size * 0.5 + stats.look_pivot if look != null else Vector2.INF
 	check(look != null and look.visible and look.animation == &"wind_tornado_l3" and look.scale == Vector2.ONE
-			and pivot_at.is_equal_approx(stats.look_feet_offset),
-			"a level 3 whirlwind shows the level 3 tornado at its own size, standing on the caster's feet")
+			and pivot_at.is_equal_approx(stats.look_feet_offset) and look.z_index < 0,
+			"a level 3 whirlwind shows the level 3 tornado at its own size, standing on the caster's feet, behind the hero")
 	wind.cancel()
 	check(not look.visible, "the tornado goes when the wind ends")
 	var steam: FireballData = load(STEAM) as FireballData
@@ -233,18 +237,18 @@ func _test_effects() -> void:
 	var cloud: Fireball = null
 	for node: Node in _children_of(level, "Fireball"):
 		var candidate: Fireball = node as Fireball
-		if candidate.get_look() != null and candidate.get_look().animation == &"steam_l1":
+		if candidate.get_look() != null and candidate.get_look().animation == steam.flight_at(1):
 			cloud = candidate
-	check(cloud != null and is_zero_approx(cloud.get_look().rotation) and is_equal_approx(cloud.get_look().scale.x, steam.look_scale),
-			"the steam flies as a small cloud that does not turn")
+	check(cloud != null and cloud.get_look().scale == Vector2.ONE and cloud.get_blast_art() == null,
+			"the steam flies as its boiling orb at the art's own size (stage 57)")
 	for _i in 120:
 		if cloud == null or not is_instance_valid(cloud) or cloud.is_exploding():
 			break
 		await physics_frames(1)
-	await physics_frames(int(steam.blast_time * 30.0))
-	var grown: bool = is_instance_valid(cloud) and cloud.is_exploding() and cloud.get_look().visible \
-			and cloud.get_look().scale.x > steam.look_scale * 2.0
-	check(grown, "at the blast the cloud grows to the blast's size")
+	var burst: EffectSprite = cloud.get_blast_art() if is_instance_valid(cloud) else null
+	check(burst != null and burst.animation == &"steam_burst_l1" and not cloud.get_look().visible
+			and is_equal_approx(burst.scale.x, steam.blast_scale_at(1)) and steam.blast_scale_at(1) > 1.0,
+			"where it pops the level 1 burst plays, scaled to the blast's radius, and the orb is gone")
 	player.queue_free()
 	level.queue_free()
 	await physics_frames(2)
