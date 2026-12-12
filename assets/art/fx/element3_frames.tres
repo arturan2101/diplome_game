@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=198 format=3]
+[gd_resource type="SpriteFrames" load_steps=369 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -13,12 +13,23 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l1.png" id="steam_burst_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l2.png" id="steam_burst_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/steam_burst_l3.png" id="steam_burst_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_spark_l1.png" id="fire_spark_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_spark_l3.png" id="fire_spark_l3"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l1.png" id="fire_burst_l1"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l2.png" id="fire_burst_l2"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l3.png" id="fire_burst_l3"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_back.png" id="vines_snare_l1_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_front.png" id="vines_snare_l1_front"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_back.png" id="vines_snare_l2_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_front.png" id="vines_snare_l2_front"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l3_back.png" id="vines_snare_l3_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l3_front.png" id="vines_snare_l3_front"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l1_back.png" id="stone_spike_l1_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l1_front.png" id="stone_spike_l1_front"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l2_back.png" id="stone_spike_l2_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l2_front.png" id="stone_spike_l2_front"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l3_back.png" id="stone_spike_l3_back"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/stone_spike_l3_front.png" id="stone_spike_l3_front"]
 
 [sub_resource type="AtlasTexture" id="water_splash_l1_0"]
 atlas = ExtResource("water_splash_l1")
@@ -516,6 +527,214 @@ region = Rect2(640, 0, 80, 68)
 atlas = ExtResource("steam_burst_l3")
 region = Rect2(720, 0, 80, 68)
 
+[sub_resource type="AtlasTexture" id="fire_spark_l1_0"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(0, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_1"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(46, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_2"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(92, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_3"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(138, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_4"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(184, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_5"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(230, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_6"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(276, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l1_7"]
+atlas = ExtResource("fire_spark_l1")
+region = Rect2(322, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_0"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(0, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_1"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(46, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_2"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(92, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_3"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(138, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_4"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(184, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_5"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(230, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_6"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(276, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_spark_l3_7"]
+atlas = ExtResource("fire_spark_l3")
+region = Rect2(322, 0, 46, 26)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_0"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(0, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_1"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(104, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_2"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(208, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_3"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(312, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_4"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(416, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_5"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(520, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_6"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(624, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_7"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(728, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_8"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(832, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_9"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(936, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_10"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(1040, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l1_11"]
+atlas = ExtResource("fire_burst_l1")
+region = Rect2(1144, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_0"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(0, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_1"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(104, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_2"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(208, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_3"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(312, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_4"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(416, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_5"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(520, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_6"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(624, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_7"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(728, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_8"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(832, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_9"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(936, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_10"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(1040, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l2_11"]
+atlas = ExtResource("fire_burst_l2")
+region = Rect2(1144, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_0"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(0, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_1"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(104, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_2"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(208, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_3"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(312, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_4"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(416, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_5"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(520, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_6"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(624, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_7"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(728, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_8"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(832, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_9"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(936, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_10"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(1040, 0, 104, 88)
+
+[sub_resource type="AtlasTexture" id="fire_burst_l3_11"]
+atlas = ExtResource("fire_burst_l3")
+region = Rect2(1144, 0, 104, 88)
+
 [sub_resource type="AtlasTexture" id="vines_snare_l1_back_0"]
 atlas = ExtResource("vines_snare_l1_back")
 region = Rect2(0, 0, 60, 56)
@@ -731,6 +950,438 @@ region = Rect2(420, 0, 60, 56)
 [sub_resource type="AtlasTexture" id="vines_snare_l3_front_8"]
 atlas = ExtResource("vines_snare_l3_front")
 region = Rect2(480, 0, 60, 56)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_0"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_1"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_2"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_3"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_4"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_5"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_6"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_7"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_8"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_9"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_10"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_11"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_12"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_13"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_14"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_15"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_16"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_back_17"]
+atlas = ExtResource("stone_spike_l1_back")
+region = Rect2(1088, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_0"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_1"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_2"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_3"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_4"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_5"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_6"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_7"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_8"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_9"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_10"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_11"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_12"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_13"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_14"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_15"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_16"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l1_front_17"]
+atlas = ExtResource("stone_spike_l1_front")
+region = Rect2(1088, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_0"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_1"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_2"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_3"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_4"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_5"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_6"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_7"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_8"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_9"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_10"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_11"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_12"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_13"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_14"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_15"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_16"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_back_17"]
+atlas = ExtResource("stone_spike_l2_back")
+region = Rect2(1088, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_0"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_1"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_2"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_3"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_4"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_5"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_6"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_7"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_8"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_9"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_10"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_11"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_12"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_13"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_14"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_15"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_16"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l2_front_17"]
+atlas = ExtResource("stone_spike_l2_front")
+region = Rect2(1088, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_0"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_1"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_2"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_3"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_4"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_5"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_6"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_7"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_8"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_9"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_10"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_11"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_12"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_13"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_14"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_15"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_16"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_back_17"]
+atlas = ExtResource("stone_spike_l3_back")
+region = Rect2(1088, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_0"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_1"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(64, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_2"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(128, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_3"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_4"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(256, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_5"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(320, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_6"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(384, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_7"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(448, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_8"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(512, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_9"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(576, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_10"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(640, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_11"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(704, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_12"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(768, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_13"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(832, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_14"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(896, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_15"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(960, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_16"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(1024, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="stone_spike_l3_front_17"]
+atlas = ExtResource("stone_spike_l3_front")
+region = Rect2(1088, 0, 64, 48)
 
 [resource]
 animations = [{
@@ -1173,6 +1824,187 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("fire_spark_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l1_7")
+}],
+"loop": true,
+"name": &"fire_spark_l1",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_spark_l3_7")
+}],
+"loop": true,
+"name": &"fire_spark_l3",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l1_11")
+}],
+"loop": false,
+"name": &"fire_burst_l1",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l2_11")
+}],
+"loop": false,
+"name": &"fire_burst_l2",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("fire_burst_l3_11")
+}],
+"loop": false,
+"name": &"fire_burst_l3",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("vines_snare_l1_back_0")
 }, {
 "duration": 1.0,
@@ -1362,4 +2194,358 @@ animations = [{
 "loop": false,
 "name": &"vines_snare_l3_front",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_back_17")
+}],
+"loop": false,
+"name": &"stone_spike_l1_back",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l1_front_17")
+}],
+"loop": false,
+"name": &"stone_spike_l1_front",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_back_17")
+}],
+"loop": false,
+"name": &"stone_spike_l2_back",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l2_front_17")
+}],
+"loop": false,
+"name": &"stone_spike_l2_front",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_back_17")
+}],
+"loop": false,
+"name": &"stone_spike_l3_back",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("stone_spike_l3_front_17")
+}],
+"loop": false,
+"name": &"stone_spike_l3_front",
+"speed": 16.0
 }]

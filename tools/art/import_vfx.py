@@ -32,6 +32,30 @@ Output, assets/art/fx/:
   steam_burst_l3.png    level 3: biggest, a second ring, bubbles rising
                         all three: 10 frames of 80x68, 14 fps, play once (empty from frame 9);
                         impact point (40, 36); ring radius 22 / 30 / 33 px across, flattened 0.55
+  fire_spark_l1.png     fire (the fireball), the projectile for levels 1 and 2: a white-hot
+                        spark with a tail of cooling sparks
+  fire_spark_l3.png     level 3: bigger, more sparks
+                        both: 8 frames of 46x26, 12 fps, loop; flies right, core (34, 13)
+  fire_burst_l1.png     fire, level 1: the blast: a hot flash at the hit point, a round
+                        shock ring, sparks thrown out and cooling, a scorch mark on the
+                        floor 8 px under the hit point
+  fire_burst_l2.png     level 2: x1.25, more sparks
+  fire_burst_l3.png     level 3: x1.5, even more sparks, a bigger scorch
+                        all three: 12 frames of 104x88, 14 fps, play once; the hit point
+                        (where the ball pops, at its flight height) at (52, 32); ring
+                        radius at its biggest about 12 / 14 / 17 px, sparks reach up to
+                        32 / 41 / 49 px from the hit point; frames 11-12 only the scorch
+  stone_spike_l1_back.png / stone_spike_l1_front.png
+                        earth (stone spikes), level 1: jagged stone spikes break out of
+                        cracked ground with rock chunks and dust, hold, crumble to rubble
+  stone_spike_l2_*      level 2: x1.2, taller, more chunks
+  stone_spike_l3_*      level 3: x1.4, glowing hot cracks run out from under the spikes
+                        all six: 18 frames of 64x48, 16 fps, play once (empty from frame 18);
+                        the spike point on the floor at (32, 36); one unit is about
+                        30 / 38 / 46 px wide, so space them 18 / 20 / 22 px apart along
+                        the line (the old 16x24 spike used 12). Two layers each: _back
+                        (the far spikes, dust, cracks) under every actor, _front (the
+                        near spikes) over enemies but never over the player
   vines_snare_l1_back.png / vines_snare_l1_front.png
                         water + earth (vines), level 1: a dark swamp pool, a ring of short
                         thorns stabs up out of it and holds
@@ -74,6 +98,26 @@ Wind: own layers, orbit particles climbing a widening funnel (streaks, leaves, s
                    My effects 8412a237-6aec-4dc4-8334-c4436606c574
 Steam: own layers, a hot ring, a puffs burst, droplets (and on level 3 a second ring and
 bubbles); the orb is two glows with a trail of steam dots.
+  fire_spark_l1    283ccab3-43aa-48fc-9840-f2031e2aa02f  fire-c-spark   (33, 9)
+                   My effects b686291b-1232-4963-9075-348476658220
+  fire_spark_l3    4026c0bd-5c7f-4c93-ac49-d31dc56663aa  fire-spark-l3  (34, 13)
+                   My effects c2a48b3b-1935-4407-838e-21af0e349056
+  fire_burst_l1    80fa74db-182a-4f50-adfa-e7ebff01154f  fire-spark-burst-l1  (35, 22)
+                   My effects 0334ef5f-eb63-4aef-b752-5f01857cafee
+  fire_burst_l2    c92b89fd-bcc3-484a-b4b4-d149f5f7ce91  fire-spark-burst-l2  (43, 27)
+                   My effects 91481371-1e47-4bff-b2ce-17d9ed3d9b47
+  fire_burst_l3    5bb47e57-7e4f-4251-9c91-abd997bdead5  fire-spark-burst-l3  (51, 32)
+                   My effects e031c496-326e-4e6a-9e4b-9f75c2f51de4
+Fire: the spark is own layers (a hard glow core, glints, travelling streak sparks that
+cool); the burst is parts flash_burst + cooling_sparks + scorch_mark (moved 8 px down).
+  stone_spike_l1   12ac7584-0225-4e62-8f8d-bb59dbc0a3e7  stone-a-spikes (game pack)
+                   My effects 418ebfd7-1cba-4150-abaa-710a36c7d09b
+  stone_spike_l2   54afbb2b-1e37-45cf-bdb9-bbb29cf2cbd6  stone-spikes-l2 (game pack)
+                   My effects 3bd7545a-72eb-40d0-8065-b9aee2a4a530
+  stone_spike_l3   158fe573-6321-4d5b-ba30-26d9f0171a8f  stone-spikes-l3 (game pack)
+                   My effects e9078483-2bba-4908-a9e2-0ffad18ef4b1
+Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
+in fire colours; the part's back and front rocks give the behind / front clips.
   vines_snare_l1   806cfb79-cb2e-4b21-be77-fd53a0f4d614 / 21eb8430-6b85-40f6-8cf1-123094d5be0f (game pack)
                    vines-v3-l1, My effects d07d651f-6f54-4c3e-8476-9e1ebbc80366
   vines_snare_l2   b78bd5d9-09ed-4678-89c4-0bf5964e51a2  vines-v3-l2 (game pack)
@@ -115,6 +159,11 @@ EFFECTS = {
     "steam_burst_l1": ("89a8af92-52e9-4202-a0f7-f94bcd693c7d", "steam-burst-l1", (36, 32), (40, 36), 80, 68, 14.0, False),
     "steam_burst_l2": ("9d691d3b-4611-4889-b68d-e4620e24de17", "steam-c-boiling-ring", (36, 32), (40, 36), 80, 68, 14.0, False),
     "steam_burst_l3": ("7e08c83d-4d7f-4a3f-854c-44a09206ab6e", "steam-burst-l3", (38, 36), (40, 36), 80, 68, 14.0, False),
+    "fire_spark_l1": ("283ccab3-43aa-48fc-9840-f2031e2aa02f", "fire-c-spark", (33, 9), (34, 13), 46, 26, 12.0, True),
+    "fire_spark_l3": ("4026c0bd-5c7f-4c93-ac49-d31dc56663aa", "fire-spark-l3", (34, 13), (34, 13), 46, 26, 12.0, True),
+    "fire_burst_l1": ("80fa74db-182a-4f50-adfa-e7ebff01154f", "fire-spark-burst-l1", (35, 22), (52, 32), 104, 88, 14.0, False),
+    "fire_burst_l2": ("c92b89fd-bcc3-484a-b4b4-d149f5f7ce91", "fire-spark-burst-l2", (43, 27), (52, 32), 104, 88, 14.0, False),
+    "fire_burst_l3": ("5bb47e57-7e4f-4251-9c91-abd997bdead5", "fire-spark-burst-l3", (51, 32), (52, 32), 104, 88, 14.0, False),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
@@ -124,6 +173,11 @@ PACKS = {
     "vines_snare_l2": ("b78bd5d9-09ed-4678-89c4-0bf5964e51a2", "vines-v3-l2", (30, 34), 60, 56, 14.0, False, 9),
     "vines_snare_l3": ("236dedea-29c5-4f18-b8f0-1456c707e008", "vines-v3-l3", (30, 34), 60, 56, 14.0, False, 9),
 }
+PACKS.update({
+    "stone_spike_l1": ("12ac7584-0225-4e62-8f8d-bb59dbc0a3e7", "stone-a-spikes", (32, 36), 64, 48, 16.0, False, 18),
+    "stone_spike_l2": ("54afbb2b-1e37-45cf-bdb9-bbb29cf2cbd6", "stone-spikes-l2", (32, 36), 64, 48, 16.0, False, 18),
+    "stone_spike_l3": ("158fe573-6321-4d5b-ba30-26d9f0171a8f", "stone-spikes-l3", (32, 36), 64, 48, 16.0, False, 18),
+})
 PACK_CLIPS = {"behind": "back", "front": "front"}
 
 
