@@ -80,6 +80,10 @@ func apply_knockback(_knockback_velocity: Vector2) -> void:
 	pass
 
 
+func can_be_pushed() -> bool:
+	return false
+
+
 ## A parry (or the earth's spikes) stuns it where it stands: nothing pushes it, but out
 ## of the sand it reels like any enemy and its bite is lost (after stage 54: Enemy.stun()
 ## only stuns an enemy its push staggered, so the serpent was never stunned). Under the

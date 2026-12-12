@@ -1,9 +1,10 @@
 class_name ZoneData
 extends SpellData
-## A patch on the floor (stage 40): the lava pool, the vines and the meteor. It lands on
-## the nearest visible enemy within auto_aim_radius, or cast_distance ahead, and stays
-## for a while: every tick it hurts the enemies on it and may root or slow them. The
-## meteor first falls (impact_delay) and hits hard where it lands, then leaves lava.
+## A patch on the floor (stage 40): the lava pool, the vines, the meteor and (stage 57)
+## the quicksand. It lands on the nearest visible enemy within auto_aim_radius, or
+## cast_distance ahead, and stays for a while: every tick it hurts the enemies on it and
+## may root, slow or drag them. The meteor first falls (impact_delay) and hits hard
+## where it lands, then leaves lava.
 ## The behaviour lives in ZoneSpell and SpellZone.
 
 ## Rounding guard for duration / tick_interval (as in WhirlwindData).
@@ -23,8 +24,10 @@ const TICK_EPSILON: float = 0.001
 ## An enemy on the patch walks at slow_multiplier for slow_time seconds; 0 = no slowing.
 @export var slow_multiplier: float = 1.0
 @export var slow_time: float = 0.0
-## Stage 55 (the Abyss Siren's whirlpools): the patch drags the player within
-## pull_radius towards its centre at pull_speed pixels a second while it lasts; 0 = no pull.
+## The patch drags what it aims at within pull_radius (0 = the patch's radius) towards
+## its centre at pull_speed pixels a second while it lasts; 0 = no pull. Stage 55: the
+## Abyss Siren's whirlpools drag the player; stage 57: the quicksand drags the enemies
+## (not the ones no blow pushes, Enemy.can_be_pushed()).
 @export var pull_speed: float = 0.0
 @export var pull_radius: float = 0.0
 @export_group("Impact")

@@ -1,7 +1,7 @@
 extends TestCase
 ## Headless test for the element system of stage 40: the enemy statuses (wet, rooted,
 ## slowed), earth's stone spikes, and the effects of the pairs and the third tier:
-## plasma, lava, vines, sandstorm, lightning (wet enemies take more), volcanic
+## plasma, lava, vines, quicksand (id sandstorm), lightning (wet enemies take more), volcanic
 ## lightning, storm cloud and meteor.
 
 const PLAYER_SCENE: String = "res://actors/player/player.tscn"
@@ -148,15 +148,42 @@ func _test_vines_and_sandstorm() -> void:
 	check(enemy.is_rooted() and enemy.global_position.distance_to(at) < 1.0, "the vines hold the enemy in place")
 	await _clean_up([enemy])
 
-	var sandstorm: WhirlwindData = _spell("sandstorm") as WhirlwindData
-	enemy = await _add_enemy(origin + Vector2(30.0, 0.0))
-	player.spell_book.replace(0, sandstorm)
+	# Stage 57: the sandstorm (earth + air) is quicksand, a patch that drags; its id stays
+	# for the logs and the fusion table.
+	var quicksand: ZoneData = _spell("sandstorm") as ZoneData
+	check(quicksand != null and quicksand.id == &"sandstorm" and quicksand.pull_speed > 0.0,
+			"the sandstorm is quicksand now: a patch on the floor that drags")
+	enemy = await _add_enemy(origin + Vector2(80.0, 0.0))
+	player.spell_book.replace(0, quicksand)
 	await physics_frames(1)
 	player.spell_book.get_spell(0).try_cast(Vector2.RIGHT)
 	await physics_frames(2)
-	check(enemy.is_slowed() and is_equal_approx(enemy.get_walk_speed(), enemy.data.move_speed * sandstorm.slow_multiplier)
-			and enemy.health.hp < HP, "the sandstorm hurts and slows the enemies in it")
-	await _clean_up([player, enemy])
+	var zone: SpellZone = null
+	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
+		if node is SpellZone and not node.is_queued_for_deletion():
+			zone = node as SpellZone
+	check(zone != null and zone.global_position.distance_to(origin + Vector2(80.0, 0.0)) < 8.0,
+			"the quicksand opens under the nearest enemy")
+	check(enemy.is_slowed() and is_equal_approx(enemy.get_walk_speed(), enemy.data.move_speed * quicksand.slow_multiplier)
+			and enemy.health.hp < HP, "it hurts and slows the enemy in it")
+	if zone == null:
+		await _clean_up([player, enemy])
+		return
+	var near_edge: Enemy = await _add_enemy(zone.global_position + Vector2(0.0, zone.radius() * 0.7))
+	var boss_data: EnemyData = TestFactory.melee_enemy_data(&"boss_test")
+	boss_data.is_boss = true
+	var boss: Enemy = TestFactory.enemy(boss_data)
+	add_child(boss)
+	boss.global_position = zone.global_position + Vector2(0.0, -zone.radius() * 0.7)
+	await physics_frames(2)
+	var pull: Vector2 = near_edge.get_drift()
+	var to_centre: Vector2 = (zone.global_position - near_edge.global_position).normalized()
+	check(pull.normalized().dot(to_centre) > 0.99 and is_equal_approx(pull.length(), quicksand.pull_speed),
+			"an enemy near the edge is dragged towards the centre")
+	check(boss.get_drift() == Vector2.ZERO, "a boss is not dragged (no blow pushes it)")
+	near_edge.root(1.0)
+	check(near_edge.get_drift() == Vector2.ZERO, "the vines' roots hold against the pull")
+	await _clean_up([player, enemy, near_edge, boss])
 
 
 ## Lightning strikes the nearest enemy and jumps to the next ones (three at level 1);

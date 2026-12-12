@@ -14,6 +14,8 @@ signal damage_dealt(amount: int)
 
 ## Seconds over which the patch fades out at its end.
 const FADE_TIME: float = 0.3
+## Seconds a pull lasts after one frame of it (renewed every frame while on the patch).
+const PULL_HOLD: float = 0.1
 
 var _stats: ZoneData = null
 var _level: int = 1
@@ -142,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	if _look != null:
 		_look.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
 	if _stats.pull_speed > 0.0 and _time_left > 0.0:
-		_pull_players()
+		_pull()
 	# Exactly ticks_at() ticks, the first at once; the patch goes when its time is up.
 	_tick_left -= delta
 	if _tick_left <= 0.0 and _ticks_left > 0:
@@ -155,14 +157,25 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(false)
 
 
-## Drags the players within pull_radius towards the centre (stage 55, whirlpools).
-func _pull_players() -> void:
+## Drags what it aims at within the pull's reach towards the centre: the player (stage
+## 55, the Siren's whirlpools) or the enemies (stage 57, the quicksand).
+func _pull() -> void:
+	var reach_radius: float = _stats.pull_radius if _stats.pull_radius > 0.0 else radius()
 	for hurtbox: Hurtbox in AreaDamage.targets(get_world_2d().direct_space_state, global_position,
-			_stats.pull_radius, _target_mask, _wall_mask):
+			reach_radius, _target_mask, _wall_mask):
 		var player: Player = hurtbox.get_parent() as Player
 		if player != null:
-			var toward: Vector2 = global_position - player.global_position
-			player.drift(toward.limit_length(1.0) * _stats.pull_speed, 0.1)
+			player.drift(_pull_toward(player.global_position), PULL_HOLD)
+			continue
+		var enemy: Enemy = Enemy.owner_of(hurtbox)
+		if enemy != null and is_instance_valid(enemy):
+			enemy.drift(_pull_toward(enemy.global_position), PULL_HOLD)
+
+
+## The pull at a point: pull_speed towards the centre, weaker in the last pixel so it
+## does not overshoot.
+func _pull_toward(at: Vector2) -> Vector2:
+	return (global_position - at).limit_length(1.0) * _stats.pull_speed
 
 
 func _impact() -> void:

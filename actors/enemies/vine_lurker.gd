@@ -74,6 +74,10 @@ func apply_knockback(_knockback_velocity: Vector2) -> void:
 		super(Vector2.ZERO)
 
 
+func can_be_pushed() -> bool:
+	return false
+
+
 ## A hit wakes it up (an arrow from afar too).
 func _on_hit_received(info: DamageInfo) -> void:
 	if _hidden:

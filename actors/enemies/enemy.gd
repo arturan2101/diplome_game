@@ -94,6 +94,9 @@ var _wet_left: float = 0.0
 var _root_left: float = 0.0
 var _slow_left: float = 0.0
 var _slow_multiplier: float = 1.0
+## A pull added to its walking while _drift_left lasts (drift(): the quicksand).
+var _drift: Vector2 = Vector2.ZERO
+var _drift_left: float = 0.0
 ## Drops shown while wet and ice shown while frozen, created when first needed.
 var _wet_mark: AnimatedSprite2D = null
 var _ice_mark: Sprite2D = null
@@ -150,7 +153,10 @@ func _physics_process(delta: float) -> void:
 			_update_stagger(delta)
 		State.FALLING:
 			return
+	var pull: Vector2 = get_drift()
+	velocity += pull
 	move_and_slide()
+	velocity -= pull
 
 
 ## How far the attack being wound up reaches; the bot dodges when it is closer.
@@ -300,6 +306,29 @@ func is_slowed() -> bool:
 	return _slow_left > 0.0
 
 
+## Dragged for this many seconds (stage 57, the quicksand): pull (pixels a second) is
+## added to whatever it does, so it still walks and attacks, only drifts. The stronger
+## pull wins while both last. Whoever no blow pushes is not dragged either
+## (can_be_pushed()), and the vines' roots hold against it.
+func drift(pull: Vector2, seconds: float) -> void:
+	if seconds <= 0.0 or not can_be_pushed():
+		return
+	if _drift_left <= 0.0 or pull.length() >= _drift.length():
+		_drift = pull
+	_drift_left = maxf(_drift_left, seconds)
+
+
+## The pull on it now (zero when nothing pulls, or it is rooted).
+func get_drift() -> Vector2:
+	return _drift if _drift_left > 0.0 and not is_rooted() else Vector2.ZERO
+
+
+## False for whoever knockback does not move (bosses; the golem, the sand serpent and
+## the vine lurker say so themselves).
+func can_be_pushed() -> bool:
+	return data != null and not data.is_boss
+
+
 ## Speed of walking now: the data's speed, slowed or stopped by statuses.
 func get_walk_speed() -> float:
 	if is_rooted():
@@ -314,6 +343,7 @@ func _update_statuses(delta: float) -> void:
 			_show_wet(false)
 	_root_left = maxf(_root_left - delta, 0.0)
 	_slow_left = maxf(_slow_left - delta, 0.0)
+	_drift_left = maxf(_drift_left - delta, 0.0)
 
 
 func _show_wet(wet: bool) -> void:

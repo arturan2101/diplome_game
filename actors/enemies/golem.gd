@@ -69,6 +69,10 @@ func apply_knockback(knockback_velocity: Vector2) -> void:
 	super(knockback_velocity)
 
 
+func can_be_pushed() -> bool:
+	return super() and not (_stats != null and _stats.stagger_immune)
+
+
 ## No weapon: the slam is the golem's own.
 func _create_weapon() -> void:
 	pass
