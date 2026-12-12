@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=446 format=3]
+[gd_resource type="SpriteFrames" load_steps=459 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/lava_waves_l3.png" id="lava_waves_l3"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning_bolt.png" id="lightning_bolt"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning_zap.png" id="lightning_zap"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/storm_cloud_smoke.png" id="storm_cloud_smoke"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_back.png" id="vines_snare_l1_back"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l1_front.png" id="vines_snare_l1_front"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_snare_l2_back.png" id="vines_snare_l2_back"]
@@ -1018,6 +1019,54 @@ region = Rect2(464, 0, 58, 40)
 [sub_resource type="AtlasTexture" id="lightning_zap_9"]
 atlas = ExtResource("lightning_zap")
 region = Rect2(522, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_0"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(0, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_1"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(56, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_2"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(112, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_3"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(168, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_4"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(224, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_5"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(280, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_6"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(336, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_7"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(392, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_8"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(448, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_9"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(504, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_10"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(560, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="storm_cloud_smoke_11"]
+atlas = ExtResource("storm_cloud_smoke")
+region = Rect2(616, 0, 56, 40)
 
 [sub_resource type="AtlasTexture" id="vines_snare_l1_back_0"]
 atlas = ExtResource("vines_snare_l1_back")
@@ -2533,6 +2582,47 @@ animations = [{
 "loop": false,
 "name": &"lightning_zap",
 "speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("storm_cloud_smoke_11")
+}],
+"loop": true,
+"name": &"storm_cloud_smoke",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,

@@ -73,6 +73,13 @@ Output, assets/art/fx/:
   lightning_zap.png     the flash where it hits an enemy: a white flash and a ring, jagged
                         arcs snapping out and cooling, sparks; 10 frames of 58x40, 18 fps,
                         once; centred on the enemy (the hit point is the frame centre)
+  storm_cloud_smoke.png lightning + steam (the storm cloud over the caster): a dark smoky
+                        thundercloud with ragged edges whose texture drifts sideways, rain
+                        under it, yellow flashes and short arcs inside it twice a loop
+                        (the author's choice from three cloud styles); 12 frames of 56x40,
+                        10 fps, loop; cloud centre (the pivot) at (28, 17); the body is
+                        about 45 px wide and 20 px tall, rain falls to 20 px below the
+                        centre; draw it under the player
   stone_spike_l1_back.png / stone_spike_l1_front.png
                         earth (stone spikes), level 1: jagged stone spikes break out of
                         cracked ground with rock chunks and dust, hold, crumble to rubble
@@ -165,6 +172,11 @@ bolt cracks, a core glow, splash and ember particles; levels 1-2 = level 3 scale
                    My effects 5965b27f-2aab-4a2a-8171-423ef07ce49e
 Lightning: own layers, one bolt layer with a soft edge (width 1.5 -> 0.75, flicker 1) and
 a thinner second strand, sparkles along a line; the zap is part zap_hit x0.7 in the yellow ramp.
+  storm_cloud_smoke 2a24f5d1-9076-4119-bd22-0b9d5c10d9d1  storm-style-smoke  (32, 16)
+                   My effects a6ce39c4-e126-4599-b72a-8d49f2e9b177
+Storm cloud: own layers; the body is a shape on a formula curve (flat underside, wobbling
+top) filled with smoke (grain 4, erosion 0.7, flow 8 px a loop), streak rain falling, glows
+and small bolts in the yellow lightning ramp in two life windows.
 Plasma: own layers, two hard glows (halo, core), bolt layers flickering in turn (no
 outline, their own lighter ramp), sparkles orbiting with depth.
 Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
@@ -223,6 +235,7 @@ EFFECTS = {
     "lava_waves_l3": ("0bb77f21-3bad-4b55-b98f-0260129416b8", "lava-waves-c", (31, 30), (30, 28), 60, 48, 10.0, True),
     "lightning_bolt": ("694746cb-50f6-4490-8192-3a31d1829d38", "lightning-a-yellow", (32, 12), (32, 12), 64, 24, 16.0, False),
     "lightning_zap": ("617b497d-de5c-4068-9943-844d8ddfe932", "lightning-a-hit-yellow", (20, 16), (29, 20), 58, 40, 18.0, False),
+    "storm_cloud_smoke": ("2a24f5d1-9076-4119-bd22-0b9d5c10d9d1", "storm-style-smoke", (32, 16), (28, 17), 56, 40, 10.0, True),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
