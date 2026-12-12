@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://combat/spells/lightning_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/lightning_icon.tres" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/art/fx/element2_frames.tres" id="frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx/element3_frames.tres" id="frames"]
 [ext_resource type="PackedScene" path="res://combat/spells/lightning_spell.tscn" id="3"]
 
 
@@ -22,5 +22,5 @@ chain_count = PackedInt32Array(3, 3, 4)
 jump_range = 56.0
 wet_multiplier = 1.5
 frames = ExtResource("frames")
-bolt_animation = &"lightning"
-hit_animation = &"lightning_hit"
+bolt_animation = &"lightning_bolt"
+hit_animation = &"lightning_zap"
