@@ -23,6 +23,11 @@ func _ready() -> void:
 		hazards.process_mode = Node.PROCESS_MODE_DISABLED
 
 
+## It flies: the vines do not reach it (stage 58).
+func is_flying() -> bool:
+	return true
+
+
 ## True while it dives after its wind-up.
 func is_diving() -> bool:
 	return _dive_left > 0.0

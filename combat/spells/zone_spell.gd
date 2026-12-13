@@ -1,7 +1,8 @@
 class_name ZoneSpell
 extends Spell
 ## Casts a SpellZone (stage 40): on the nearest visible enemy within the spell's
-## auto-aim radius, otherwise cast_distance ahead, stopping short of a wall.
+## auto-aim radius, otherwise cast_distance ahead, stopping short of a wall; round the
+## caster for a patch cast_on_caster (stage 58, the vines' field).
 
 ## Distance kept from a wall when the patch lands in front of it, pixels.
 const WALL_MARGIN: float = 8.0
@@ -18,6 +19,8 @@ func _cast(direction: Vector2) -> void:
 
 
 func _landing(stats: ZoneData, direction: Vector2) -> Vector2:
+	if stats.cast_on_caster:
+		return caster.global_position
 	var target: Hurtbox = caster.aim_target(stats.auto_aim_radius)
 	if target != null:
 		return target.global_position

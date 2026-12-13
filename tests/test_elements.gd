@@ -1,7 +1,7 @@
 extends TestCase
 ## Headless test for the element system of stage 40: the enemy statuses (wet, rooted,
 ## slowed), earth's stone spikes, and the effects of the pairs and the third tier:
-## plasma, lava, vines, quicksand (id sandstorm), lightning (wet enemies take more), volcanic
+## plasma, lava, the vines' field (stage 58), quicksand (id sandstorm), lightning (wet enemies take more), volcanic
 ## lightning, storm cloud and meteor.
 
 const PLAYER_SCENE: String = "res://actors/player/player.tscn"
@@ -41,7 +41,21 @@ func _test_statuses() -> void:
 	add_child(boss)
 	await physics_frames(1)
 	boss.root(1.0)
-	check(not boss.is_rooted(), "a boss is not rooted")
+	check(boss.is_rooted(), "stage 58: a boss can be rooted (the vines hold it only briefly)")
+	var ghost: Ghost = Ghost.new()
+	ghost.data = load("res://actors/enemies/ghost.tres") as EnemyData
+	ghost.root(1.0)
+	check(ghost.is_flying() and not ghost.is_rooted(), "what flies is not rooted")
+	ghost.free()
+	var sizes: Dictionary = {}
+	for id: String in ["beetle", "skeleton", "golem", "guardian"]:
+		var sized: Enemy = Enemy.new()
+		sized.data = load("res://actors/enemies/%s.tres" % id) as EnemyData
+		sizes[id] = sized.grab_size()
+		sized.free()
+	check(sizes == {"beetle": EnemyData.GRAB_SMALL, "skeleton": EnemyData.GRAB_MEDIUM,
+			"golem": EnemyData.GRAB_LARGE, "guardian": EnemyData.GRAB_LARGE},
+			"the vines' grab: small for beetles, medium for the skeleton, large for the golem and bosses (%s)" % [sizes])
 	await _clean_up([enemy, boss])
 
 
@@ -135,27 +149,58 @@ func _test_lava_and_meteor() -> void:
 	await _clean_up([player, target])
 
 
+## Stage 58: the vines are a field round the hero. It holds the walking enemies in it
+## (a boss only briefly, once), leaves what flies alone and grabs every held enemy's feet
+## with a look of its size, under the enemy and over it, never over the hero.
 func _test_vines_and_sandstorm() -> void:
 	var vines: ZoneData = _spell("vines") as ZoneData
 	var origin: Vector2 = Vector2(100.0, 700.0)
 	var player: Player = await _add_player(origin)
-	var enemy: Enemy = await _add_enemy(origin + Vector2(80.0, 0.0))
+	var enemy: Enemy = await _add_enemy(origin + Vector2(40.0, 0.0))
+	var outside: Enemy = await _add_enemy(origin + Vector2(SpellData.float_at(vines.radius, 1) + 30.0, 0.0))
+	var held_boss: Enemy = await _add_enemy(origin + Vector2(0.0, 40.0))
+	held_boss.data.is_boss = true
+	var bat_data: EnemyData = (load("res://actors/enemies/spore_bat.tres") as EnemyData).duplicate() as EnemyData
+	bat_data.max_hp = HP
+	var bat: Enemy = bat_data.scene.instantiate() as Enemy
+	bat.data = bat_data
+	add_child(bat)
+	bat.global_position = origin + Vector2(-30.0, 0.0)
+	await physics_frames(1)
 	player.spell_book.learn(vines)
 	player.spell_book.get_spell(0).try_cast(Vector2.RIGHT)
 	await physics_frames(2)
-	var at: Vector2 = enemy.global_position
-	await physics_frames(20)
-	check(enemy.is_rooted() and enemy.global_position.distance_to(at) < 1.0, "the vines hold the enemy in place")
-	var snare: SpellZone = null
+	var field: SpellZone = null
 	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
 		if node is SpellZone and not node.is_queued_for_deletion():
-			snare = node as SpellZone
-	var back: AnimatedSprite2D = snare.get_look() if snare != null else null
-	var front: AnimatedSprite2D = snare.get_front() if snare != null else null
-	check(back != null and front != null and back.z_index == 0 and front.z_index > 0
-			and front.scale == back.scale and front.offset == back.offset and front.z_index < player.z_index,
-			"the vines have a layer under the enemy and the near thorns over it (under the hero), on one pivot and scale (stage 57)")
-	await _clean_up([enemy])
+			field = node as SpellZone
+	check(field != null and field.global_position.distance_to(origin) < 1.0
+			and is_equal_approx(field.radius(), SpellData.float_at(vines.radius, 1)),
+			"the vines' field opens round the hero, at its radius")
+	var at: Vector2 = enemy.global_position
+	await physics_frames(20)
+	check(enemy.is_rooted() and enemy.global_position.distance_to(at) < 1.0 and enemy.health.hp < HP,
+			"the vines hold an enemy in the field in place and hurt it")
+	check(not outside.is_rooted() and outside.health.hp == HP, "an enemy outside the field is left alone")
+	check(held_boss.is_rooted(), "a boss in the field is held too")
+	check(not bat.is_rooted() and bat.health.hp == HP, "the field leaves what flies alone (the spore bat)")
+	var grabs: Dictionary = field.get_grabs() if field != null else {}
+	var grab: Array = grabs.get(enemy, [])
+	var boss_grab: Array = grabs.get(held_boss, [])
+	check(grab.size() == 2 and boss_grab.size() == 2 and not grabs.has(bat) and not grabs.has(outside),
+			"every held enemy gets a grab of two layers, nobody else")
+	if grab.size() == 2 and boss_grab.size() == 2:
+		var back: AnimatedSprite2D = grab[0]
+		var front: AnimatedSprite2D = grab[1]
+		check(back.z_index == 0 and front.z_index > 0 and front.z_index < player.z_index
+				and front.scale == back.scale and front.offset == back.offset
+				and (field.global_position + back.position).distance_to(enemy.global_position + enemy.feet_offset()) < 0.5,
+				"the grab sits on the enemy's feet: a layer under it and one over it, under the hero")
+		check((boss_grab[0] as AnimatedSprite2D).scale.x > back.scale.x, "the boss gets a larger grab")
+	await physics_frames(roundi((vines.boss_root_time + 0.2) * Engine.physics_ticks_per_second))
+	check(not held_boss.is_rooted() and not field.get_grabs().has(held_boss) and enemy.is_rooted(),
+			"the boss breaks free after boss_root_time, its grab goes; the others stay held")
+	await _clean_up([enemy, outside, held_boss, bat])
 
 	# Stage 57: the sandstorm (earth + air) is quicksand, a patch that drags; its id stays
 	# for the logs and the fusion table.

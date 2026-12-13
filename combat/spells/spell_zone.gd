@@ -33,6 +33,10 @@ var _look: AnimatedSprite2D = null
 var _front: AnimatedSprite2D = null
 var _rock: AnimatedSprite2D = null
 var _shadow: AnimatedSprite2D = null
+## Stage 58 (the vines' field): the bosses it has rooted already (once per patch), and
+## the grab drawn round each enemy it holds: enemy -> [layer under, layer over].
+var _rooted_bosses: Array[Enemy] = []
+var _grabs: Dictionary = {}
 
 
 ## A new patch at a world position, added to parent. source_id goes to the damage
@@ -163,6 +167,7 @@ func _physics_process(delta: float) -> void:
 	for layer: AnimatedSprite2D in [_look, _front]:
 		if layer != null:
 			layer.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
+	_update_grabs()
 	if _stats.pull_speed > 0.0 and _time_left > 0.0:
 		_pull()
 	# Exactly ticks_at() ticks, the first at once; the patch goes when its time is up.
@@ -221,14 +226,23 @@ func _impact() -> void:
 func _tick() -> void:
 	var source: Node = _caster if is_instance_valid(_caster) else null
 	var on_hit: Callable = _on_hit if _stats.root_time > 0.0 or _stats.slow_time > 0.0 else Callable()
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	# Stage 58: a patch on the ground leaves whoever flies over it alone.
+	var flying: Array = []
+	if _stats.ground_only:
+		for hurtbox: Hurtbox in AreaDamage.targets(space, global_position, radius(), _target_mask, _wall_mask):
+			var enemy: Enemy = Enemy.owner_of(hurtbox)
+			if enemy != null and is_instance_valid(enemy) and enemy.is_flying():
+				flying.append(hurtbox)
 	if SpellData.int_at(_stats.tick_damage, _level) <= 0:
 		# No damage: the patch only slows or roots whoever stands on it.
 		if on_hit.is_valid():
-			for hurtbox: Hurtbox in AreaDamage.targets(get_world_2d().direct_space_state, global_position, radius(), _target_mask, _wall_mask):
-				on_hit.call(hurtbox)
+			for hurtbox: Hurtbox in AreaDamage.targets(space, global_position, radius(), _target_mask, _wall_mask):
+				if not hurtbox in flying:
+					on_hit.call(hurtbox)
 		return
-	damage_dealt.emit(AreaDamage.hit(get_world_2d().direct_space_state, global_position, radius(),
-			SpellData.int_at(_stats.tick_damage, _level), source, _source_id, 0.0, _target_mask, _wall_mask, on_hit))
+	damage_dealt.emit(AreaDamage.hit(space, global_position, radius(), SpellData.int_at(_stats.tick_damage, _level),
+			source, _source_id, 0.0, _target_mask, _wall_mask, on_hit, Vector2.ZERO, 360.0, flying))
 
 
 func _on_hit(hurtbox: Hurtbox) -> void:
@@ -241,9 +255,66 @@ func _on_hit(hurtbox: Hurtbox) -> void:
 	if enemy == null or not is_instance_valid(enemy):
 		return
 	if _stats.root_time > 0.0:
-		enemy.root(_stats.root_time)
+		_root(enemy)
 	if _stats.slow_time > 0.0:
 		enemy.slow(_stats.slow_multiplier, _stats.slow_time)
+
+
+## Roots an enemy on the patch: every tick for root_time, a boss once for
+## boss_root_time (stage 58), and shows the grab round its feet while it is held.
+func _root(enemy: Enemy) -> void:
+	if enemy.data != null and enemy.data.is_boss:
+		if _stats.boss_root_time <= 0.0 or enemy in _rooted_bosses:
+			return
+		_rooted_bosses.append(enemy)
+		enemy.root(_stats.boss_root_time)
+	else:
+		enemy.root(_stats.root_time)
+	if enemy.is_rooted() and not _grabs.has(enemy):
+		_show_grab(enemy)
+
+
+## The grab of the enemy's size round its feet: the layer under the actors (this patch
+## lies on the floor effects) and the one over the enemy, under the hero.
+func _show_grab(enemy: Enemy) -> void:
+	var size: int = enemy.grab_size()
+	var back: StringName = _stats.grab_animation(_stats.grab_animations, size)
+	if back == &"":
+		return
+	var pivot: Vector2 = _stats.grab_pivot(size)
+	var art_scale: Vector2 = Vector2.ONE * _stats.grab_scale(size)
+	var layers: Array[AnimatedSprite2D] = []
+	for animation: StringName in [back, _stats.grab_animation(_stats.grab_front_animations, size)]:
+		var layer: AnimatedSprite2D = _sprite(animation, pivot, _stats.patch_frames())
+		if layer == null:
+			continue
+		layer.scale = art_scale
+		layer.z_index = 0 if layers.is_empty() else 1
+		layers.append(layer)
+	_grabs[enemy] = layers
+	_update_grabs()
+
+
+## Keeps every grab on its enemy's feet (a blow may still shove a held enemy); a grab
+## goes when its enemy is freed or dies. Fades with the patch.
+func _update_grabs() -> void:
+	for enemy: Variant in _grabs.keys():
+		var layers: Array[AnimatedSprite2D] = _grabs[enemy]
+		var held: bool = is_instance_valid(enemy) and (enemy as Enemy).is_rooted() \
+				and not ((enemy as Enemy).health != null and (enemy as Enemy).health.is_dead())
+		if not held:
+			for layer: AnimatedSprite2D in layers:
+				layer.queue_free()
+			_grabs.erase(enemy)
+			continue
+		for layer: AnimatedSprite2D in layers:
+			layer.position = (enemy as Enemy).global_position + (enemy as Enemy).feet_offset() - global_position
+			layer.modulate.a = clampf(_time_left / FADE_TIME, 0.0, 1.0)
+
+
+## The grabs drawn now, by enemy (stage 58).
+func get_grabs() -> Dictionary:
+	return _grabs
 
 
 func _draw() -> void:

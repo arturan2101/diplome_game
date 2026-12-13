@@ -281,11 +281,39 @@ func is_wet() -> bool:
 
 
 ## Held in place for this many seconds (the vines): it cannot walk, but still turns and
-## attacks whatever comes into reach. Bosses are not rooted.
+## attacks whatever comes into reach. What flies is not rooted (is_flying()). Stage 58:
+## a boss is rooted too; the vines hold it only briefly (ZoneData.boss_root_time).
 func root(seconds: float) -> void:
-	if seconds <= 0.0 or data == null or data.is_boss:
+	if seconds <= 0.0 or data == null or is_flying():
 		return
 	_root_left = maxf(_root_left, seconds)
+
+
+## True for whoever floats above the floor (the ghost, the spore bat): the vines do not
+## reach it (stage 58).
+func is_flying() -> bool:
+	return false
+
+
+## Size of the vines' grab round its feet (stage 58): 0 small, 1 medium, 2 large.
+## EnemyData.grab_size, or by its body when that is Auto: beetles small, the golem and
+## the bosses large.
+func grab_size() -> int:
+	if data == null:
+		return EnemyData.GRAB_MEDIUM
+	if data.grab_size >= 0:
+		return data.grab_size
+	if data.is_boss or data.body_radius >= EnemyData.GRAB_LARGE_BODY:
+		return EnemyData.GRAB_LARGE
+	if data.body_radius <= EnemyData.GRAB_SMALL_BODY:
+		return EnemyData.GRAB_SMALL
+	return EnemyData.GRAB_MEDIUM
+
+
+## Where its feet stand, from the body's centre (the drawing puts them there).
+func feet_offset() -> Vector2:
+	var body: float = data.body_radius if data != null else 6.0
+	return Vector2(0.0, feet_below_centre * body / 6.0)
 
 
 func is_rooted() -> bool:

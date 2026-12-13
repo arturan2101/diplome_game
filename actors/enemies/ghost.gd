@@ -51,6 +51,11 @@ func _physics_process(delta: float) -> void:
 		_set_vulnerable(showing)
 
 
+## It floats: the vines do not reach it (stage 58).
+func is_flying() -> bool:
+	return true
+
+
 ## True while blows can hurt it (it is visible).
 func is_vulnerable() -> bool:
 	return _shown

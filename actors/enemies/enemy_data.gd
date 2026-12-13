@@ -3,6 +3,13 @@ extends Resource
 ## Parameters of one enemy type. Enemy reads them; the director uses danger_cost.
 ## A new enemy type is a new .tres of this class (plus a weapon resource).
 
+## Sizes of the vines' grab (grab_size) and the bodies that pick them on Auto.
+const GRAB_SMALL: int = 0
+const GRAB_MEDIUM: int = 1
+const GRAB_LARGE: int = 2
+const GRAB_SMALL_BODY: float = 5.0
+const GRAB_LARGE_BODY: float = 7.0
+
 ## Stable id of the type, used as DamageInfo.source_id and in telemetry, e.g. &"skeleton".
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -87,6 +94,10 @@ extends Resource
 @export var death_zone: ZoneData
 ## Ruin shards it drops when killed, with the progress between runs on (stage 33).
 @export var shard_drop: int = 0
+## Size of the vines' grab round its feet (stage 58): Auto picks it from the body
+## (Enemy.grab_size()): body_radius up to GRAB_SMALL_BODY small, from GRAB_LARGE_BODY
+## (or a boss) large, medium between.
+@export_enum("Auto:-1", "Small:0", "Medium:1", "Large:2") var grab_size: int = -1
 
 @export_group("Sounds")
 ## Sound ids (stage 46): assets/audio/sfx/<id>.ogg or its variants <id>_1, _2...; &"" = silent.

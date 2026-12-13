@@ -2,8 +2,9 @@ class_name ZoneData
 extends SpellData
 ## A patch on the floor (stage 40): the lava pool, the vines, the meteor and (stage 57)
 ## the quicksand. It lands on the nearest visible enemy within auto_aim_radius, or
-## cast_distance ahead, and stays for a while: every tick it hurts the enemies on it and
-## may root, slow or drag them. The meteor first falls (impact_delay) and hits hard
+## cast_distance ahead (stage 58: the vines' field opens round the caster instead), and
+## stays for a while: every tick it hurts the enemies on it and may root, slow or drag
+## them. The meteor first falls (impact_delay) and hits hard
 ## where it lands, then leaves lava.
 ## The behaviour lives in ZoneSpell and SpellZone.
 
@@ -30,6 +31,14 @@ const TICK_EPSILON: float = 0.001
 ## (not the ones no blow pushes, Enemy.can_be_pushed()).
 @export var pull_speed: float = 0.0
 @export var pull_radius: float = 0.0
+## Stage 58 (the vines' field): the patch opens round the caster, not on an enemy.
+@export var cast_on_caster: bool = false
+## Only what walks is hurt and held: whoever flies (Enemy.is_flying(): the ghost, the
+## spore bat) is left alone.
+@export var ground_only: bool = false
+## A boss on the patch is rooted once per patch, for this many seconds; 0 = bosses are
+## not rooted.
+@export var boss_root_time: float = 0.0
 @export_group("Impact")
 ## Sound of the impact (the meteor, a geyser), stage 46.
 @export var impact_sound: StringName = &""
@@ -65,6 +74,21 @@ func patch_animation(names: Array[StringName], level: int) -> StringName:
 		return &""
 	var animation: StringName = names[clampi(level, 1, names.size()) - 1]
 	return animation if art.has_animation(animation) else &""
+
+
+## The grab's animation for an enemy size (EnemyData.GRAB_*) from names
+## (grab_animations, grab_front_animations), &"" without one.
+func grab_animation(names: Array[StringName], size: int) -> StringName:
+	return patch_animation(names, size + 1)
+
+
+## The grab's pixel on the feet and its scale for an enemy size.
+func grab_pivot(size: int) -> Vector2:
+	return grab_pivots[clampi(size, 0, grab_pivots.size() - 1)] if not grab_pivots.is_empty() else Vector2.ZERO
+
+
+func grab_scale(size: int) -> float:
+	return SpellData.float_at(grab_scales, size + 1) if not grab_scales.is_empty() else 1.0
 ## The meteor: the falling rock (loops while it falls from fall_height above the spot),
 ## its shadow on the floor (stretched over impact_delay) and the impact (once). The
 ## centre of the rock and of the impact in their frames, for the pivot.
@@ -77,6 +101,16 @@ func patch_animation(names: Array[StringName], level: int) -> StringName:
 ## Tint of the shadow (the warning on the floor); above 1 brightens a warning that is
 ## too dark to read on its floor (the Mycelium Mother's root cracks, stage 48).
 @export var shadow_modulate: Color = Color.WHITE
+@export_group("Grab")
+## Stage 58: the vines grab the feet of every enemy they hold, one look per size
+## (Enemy.grab_size(): small, medium, large), from patch_frames(): the layer under the
+## enemy and the one over it, each size's pixel on the feet (grab_pivots) and its scale
+## (grab_scales, 1 when missing). No animation for a size = no grab drawn.
+@export var grab_animations: Array[StringName] = []
+@export var grab_front_animations: Array[StringName] = []
+@export var grab_pivots: Array[Vector2] = []
+@export var grab_scales: PackedFloat32Array = PackedFloat32Array()
+@export_group("")
 
 
 func ticks_at(level: int) -> int:
