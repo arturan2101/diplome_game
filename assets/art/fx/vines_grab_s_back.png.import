@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt5vaesiht8xb"
-path="res://.godot/imported/vines_snare_l2_back.png-db4d4e768eef177ff5010c86232f5964.ctex"
+uid="uid://1j4imobpsfri"
+path="res://.godot/imported/vines_grab_s_back.png-176312fb4f45d233a2ddbe4a72094309.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/fx/vines_snare_l2_back.png"
-dest_files=["res://.godot/imported/vines_snare_l2_back.png-db4d4e768eef177ff5010c86232f5964.ctex"]
+source_file="res://assets/art/fx/vines_grab_s_back.png"
+dest_files=["res://.godot/imported/vines_grab_s_back.png-176312fb4f45d233a2ddbe4a72094309.ctex"]
 
 [params]
 
