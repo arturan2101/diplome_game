@@ -91,15 +91,20 @@ Output, assets/art/fx/:
                         the line (the old 16x24 spike used 12). Two layers each: _back
                         (the far spikes, dust, cracks) under every actor, _front (the
                         near spikes) over enemies but never over the player
-  vines_snare_l1_back.png / vines_snare_l1_front.png
-                        water + earth (vines), level 1: a dark swamp pool, a ring of short
-                        thorns stabs up out of it and holds
-  vines_snare_l2_*      level 2: the same with leaves flying off the thorns
-  vines_snare_l3_*      level 3: thicker, taller thorns, a wider pool
-                        all six: 9 frames of 60x56, 14 fps, play once and hold the last
-                        frame; the pool centre (the rooted enemy's feet) at (30, 34); pool
-                        radius 22 / 22 / 24 px across, flattened ~0.4. Two layers each:
-                        draw _back under the enemies, _front over them (the near thorns)
+  vines_field_l1.png    water + earth (vines), level 1: a field of vines crawling out from the cast
+                        point over the floor, a bramble ring of thorns, leaves and pink and
+                        blue flowers at the edge; 18 frames of 128x128, 12 fps, play once
+                        and hold the last frame; centre (the pivot) at (64, 64), radius 56
+  vines_field_l2.png    level 2: 144x144, centre (72, 72), radius 64
+  vines_field_l3.png    level 3: 160x160, centre (80, 80), radius 72
+                        one layer each, on the floor under every actor
+  vines_grab_s_back.png / vines_grab_s_front.png
+                        the vines tying up one rooted enemy, small (beetles): 8 frames of
+                        18x8, feet (the pivot) at (9, 4)
+  vines_grab_m_*        medium (24 px enemies): 20x17, feet at (10, 13)
+  vines_grab_l_*        large (golem, bosses): 44x26, feet at (21, 22), thicker, two flowers
+                        all six: 12 fps, play once and hold the last frame (frame 0 is
+                        empty); _back under the enemy, _front over it but under the player
   element3_frames.tres  SpriteFrames with all of the above (names = file names)
 
 Sources (pixel tools image id, export name, anchor in the export canvas):
@@ -181,15 +186,24 @@ Plasma: own layers, two hard glows (halo, core), bolt layers flickering in turn 
 outline, their own lighter ramp), sparkles orbiting with depth.
 Stone spikes: part earth_spike x0.32-0.44 (height 1.5-1.6), level 3 plus ground_cracks
 in fire colours; the part's back and front rocks give the behind / front clips.
-  vines_snare_l1   806cfb79-cb2e-4b21-be77-fd53a0f4d614 / 21eb8430-6b85-40f6-8cf1-123094d5be0f (game pack)
-                   vines-v3-l1, My effects d07d651f-6f54-4c3e-8476-9e1ebbc80366
-  vines_snare_l2   b78bd5d9-09ed-4678-89c4-0bf5964e51a2  vines-v3-l2 (game pack)
-                   My effects 5bd0cbb2-0012-40fd-8839-4179f640d395
-  vines_snare_l3   236dedea-29c5-4f18-b8f0-1456c707e008  vines-v3-l3 (game pack)
-                   My effects b0d3605b-51e7-449d-b112-1ef6c2c2c001
-Vines: parts shadow_snare (the pool, its rims and wisps removed, a darker green ramp) and
-thorn_ring (its near thorns are in front of the subject); the editor's game pack splits the
-effect into "behind" and "front" clips, placed here at anchor + offset.
+  vines_field_l1   23bfda37-5fe2-471f-a56a-760f645403aa  vines-field-l1  (64, 64)
+                   My effects 2961da93-2c66-46bb-95dd-147e5fba0041
+  vines_field_l2   50ff2cce-e030-4c86-8a03-043ab1fdb2a5  vines-field-l2  (72, 72)
+                   My effects e0be944b-d859-494b-9ae6-4578ec099ebc
+  vines_field_l3   1468eb43-ad1b-4b9e-858d-77dfaadc9f5e  vines-field-l3  (80, 80)
+                   My effects 3bb88e5b-15a2-440c-a003-e3fd3caf0c6f
+Vines field: own layers; open formula curves revealed over time (two bramble curves along
+the ring, five inner vines winding outward), thorn triangles, leaf polygons along the
+vines, leaf particles, image flowers.
+  vines_grab_s     3351e780-d5a7-4938-aa59-00a7af8faafd  vines-grab-s (game pack)
+                   My effects db29b48e-d37a-4957-a4c0-783da2818741
+  vines_grab_m     57e353f6-5939-4ee7-b207-0c26a7678994  vines-grab-m (game pack)
+                   My effects 21c12ae1-3089-4950-bc0e-f243a00290a0
+  vines_grab_l     4d5e7939-1668-4e8c-8d32-3c0975c5d622  vines-grab-l (game pack)
+                   My effects 1d1c1bba-ab30-4fed-860d-9ec1839eb1a6
+Vines grab: own layers; crossing tendrils from the ground with depth auto (the editor's
+game pack splits them into "behind" and "front" clips, placed here at anchor + offset),
+leaf polygons, image buds / flowers.
 Quicksand: own layers, two noise discs (sand, dark middle), popping bubbles with a ring,
 grains (and on level 3 stones) drawn into the middle.
 
@@ -236,14 +250,17 @@ EFFECTS = {
     "lightning_bolt": ("694746cb-50f6-4490-8192-3a31d1829d38", "lightning-a-yellow", (32, 12), (32, 12), 64, 24, 16.0, False),
     "lightning_zap": ("617b497d-de5c-4068-9943-844d8ddfe932", "lightning-a-hit-yellow", (20, 16), (29, 20), 58, 40, 18.0, False),
     "storm_cloud_smoke": ("2a24f5d1-9076-4119-bd22-0b9d5c10d9d1", "storm-style-smoke", (32, 16), (28, 17), 56, 40, 10.0, True),
+    "vines_field_l1": ("23bfda37-5fe2-471f-a56a-760f645403aa", "vines-field-l1", (64, 64), (64, 64), 128, 128, 12.0, False),
+    "vines_field_l2": ("50ff2cce-e030-4c86-8a03-043ab1fdb2a5", "vines-field-l2", (72, 72), (72, 72), 144, 144, 12.0, False),
+    "vines_field_l3": ("1468eb43-ad1b-4b9e-858d-77dfaadc9f5e", "vines-field-l3", (80, 80), (80, 80), 160, 160, 12.0, False),
 }
 
 # Two-layer effects from the editor's game pack (behind / front of the sprite).
 # name: (image id, export name, anchor in the output, canvas w, h, fps, loop, frames kept)
 PACKS = {
-    "vines_snare_l1": ("21eb8430-6b85-40f6-8cf1-123094d5be0f", "vines-v3-l1", (30, 34), 60, 56, 14.0, False, 9),
-    "vines_snare_l2": ("b78bd5d9-09ed-4678-89c4-0bf5964e51a2", "vines-v3-l2", (30, 34), 60, 56, 14.0, False, 9),
-    "vines_snare_l3": ("236dedea-29c5-4f18-b8f0-1456c707e008", "vines-v3-l3", (30, 34), 60, 56, 14.0, False, 9),
+    "vines_grab_s": ("3351e780-d5a7-4938-aa59-00a7af8faafd", "vines-grab-s", (9, 4), 18, 8, 12.0, False, 8),
+    "vines_grab_m": ("57e353f6-5939-4ee7-b207-0c26a7678994", "vines-grab-m", (10, 13), 20, 17, 12.0, False, 8),
+    "vines_grab_l": ("4d5e7939-1668-4e8c-8d32-3c0975c5d622", "vines-grab-l", (21, 22), 44, 26, 12.0, False, 8),
 }
 PACKS.update({
     "stone_spike_l1": ("12ac7584-0225-4e62-8f8d-bb59dbc0a3e7", "stone-a-spikes", (32, 36), 64, 48, 16.0, False, 18),
