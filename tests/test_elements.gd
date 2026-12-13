@@ -283,6 +283,9 @@ func _test_lightning() -> void:
 	await physics_frames(2)
 	check(_count(SpellZone) == 1 and one.health.hp < TARGET_HP - SpellData.int_at(volcanic.damage, 1),
 			"the volcanic lightning leaves lava under the enemy it strikes")
+	check(volcanic.frames != null and volcanic.frames.has_animation(volcanic.bolt_animation)
+			and volcanic.frames.has_animation(volcanic.hit_animation) and volcanic.bolt_animation != lightning.bolt_animation,
+			"the volcanic lightning has its own bolt and zap art (lava colours)")
 	await _clean_up([player, one])
 
 
