@@ -91,6 +91,11 @@ Output, assets/art/fx/:
                         the line (the old 16x24 spike used 12). Two layers each: _back
                         (the far spikes, dust, cracks) under every actor, _front (the
                         near spikes) over enemies but never over the player
+  volcanic_bolt.png     volcanic lightning (lava + lightning), the bolt between two points:
+                        the chain lightning in lava colours with a gold core; 5 frames of
+                        64x24, 16 fps, play once; runs from (0, 12) to (63, 12)
+  volcanic_zap.png      its hit on every enemy struck: 10 frames of 58x40, 18 fps, play
+                        once; hit point at the frame centre (29, 20)
   vines_field_l1.png    water + earth (vines), level 1: a field of vines crawling out from the cast
                         point over the floor, a bramble ring of thorns, leaves and pink and
                         blue flowers at the edge; 18 frames of 128x128, 12 fps, play once
@@ -177,6 +182,12 @@ bolt cracks, a core glow, splash and ember particles; levels 1-2 = level 3 scale
                    My effects 5965b27f-2aab-4a2a-8171-423ef07ce49e
 Lightning: own layers, one bolt layer with a soft edge (width 1.5 -> 0.75, flicker 1) and
 a thinner second strand, sparkles along a line; the zap is part zap_hit x0.7 in the yellow ramp.
+  volcanic_bolt    9e104f31-f75e-4bbe-94ec-e4ac5e775f44  volcanic-bolt  (32, 12)
+                   My effects 05e8e7c2-a74e-4b35-bde6-9bdd4ed45a2b
+  volcanic_zap     534d86be-2a9b-4c0f-af0a-8648a1b6e76e  volcanic-zap   (20, 16)
+                   My effects 9afd565b-053f-467c-bb8a-1c901247bbfb
+Volcanic lightning: the lightning_bolt / lightning_zap recipes with the lava ramp
+(#2a0804 #b0300a #e8641a #ffa830 #ffe070), the core gold instead of white.
   storm_cloud_smoke 2a24f5d1-9076-4119-bd22-0b9d5c10d9d1  storm-style-smoke  (32, 16)
                    My effects a6ce39c4-e126-4599-b72a-8d49f2e9b177
 Storm cloud: own layers; the body is a shape on a formula curve (flat underside, wobbling
@@ -250,6 +261,8 @@ EFFECTS = {
     "lightning_bolt": ("694746cb-50f6-4490-8192-3a31d1829d38", "lightning-a-yellow", (32, 12), (32, 12), 64, 24, 16.0, False),
     "lightning_zap": ("617b497d-de5c-4068-9943-844d8ddfe932", "lightning-a-hit-yellow", (20, 16), (29, 20), 58, 40, 18.0, False),
     "storm_cloud_smoke": ("2a24f5d1-9076-4119-bd22-0b9d5c10d9d1", "storm-style-smoke", (32, 16), (28, 17), 56, 40, 10.0, True),
+    "volcanic_bolt": ("9e104f31-f75e-4bbe-94ec-e4ac5e775f44", "volcanic-bolt", (32, 12), (32, 12), 64, 24, 16.0, False),
+    "volcanic_zap": ("534d86be-2a9b-4c0f-af0a-8648a1b6e76e", "volcanic-zap", (20, 16), (29, 20), 58, 40, 18.0, False),
     "vines_field_l1": ("23bfda37-5fe2-471f-a56a-760f645403aa", "vines-field-l1", (64, 64), (64, 64), 128, 128, 12.0, False),
     "vines_field_l2": ("50ff2cce-e030-4c86-8a03-043ab1fdb2a5", "vines-field-l2", (72, 72), (72, 72), 144, 144, 12.0, False),
     "vines_field_l3": ("1468eb43-ad1b-4b9e-858d-77dfaadc9f5e", "vines-field-l3", (80, 80), (80, 80), 160, 160, 12.0, False),

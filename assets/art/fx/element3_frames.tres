@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=510 format=3]
+[gd_resource type="SpriteFrames" load_steps=527 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l1.png" id="water_splash_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_splash_l2.png" id="water_splash_l2"]
@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning_bolt.png" id="lightning_bolt"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning_zap.png" id="lightning_zap"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/storm_cloud_smoke.png" id="storm_cloud_smoke"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/volcanic_bolt.png" id="volcanic_bolt"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/volcanic_zap.png" id="volcanic_zap"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_field_l1.png" id="vines_field_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_field_l2.png" id="vines_field_l2"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/vines_field_l3.png" id="vines_field_l3"]
@@ -1070,6 +1072,66 @@ region = Rect2(560, 0, 56, 40)
 [sub_resource type="AtlasTexture" id="storm_cloud_smoke_11"]
 atlas = ExtResource("storm_cloud_smoke")
 region = Rect2(616, 0, 56, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_bolt_0"]
+atlas = ExtResource("volcanic_bolt")
+region = Rect2(0, 0, 64, 24)
+
+[sub_resource type="AtlasTexture" id="volcanic_bolt_1"]
+atlas = ExtResource("volcanic_bolt")
+region = Rect2(64, 0, 64, 24)
+
+[sub_resource type="AtlasTexture" id="volcanic_bolt_2"]
+atlas = ExtResource("volcanic_bolt")
+region = Rect2(128, 0, 64, 24)
+
+[sub_resource type="AtlasTexture" id="volcanic_bolt_3"]
+atlas = ExtResource("volcanic_bolt")
+region = Rect2(192, 0, 64, 24)
+
+[sub_resource type="AtlasTexture" id="volcanic_bolt_4"]
+atlas = ExtResource("volcanic_bolt")
+region = Rect2(256, 0, 64, 24)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_0"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(0, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_1"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(58, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_2"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(116, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_3"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(174, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_4"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(232, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_5"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(290, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_6"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(348, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_7"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(406, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_8"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(464, 0, 58, 40)
+
+[sub_resource type="AtlasTexture" id="volcanic_zap_9"]
+atlas = ExtResource("volcanic_zap")
+region = Rect2(522, 0, 58, 40)
 
 [sub_resource type="AtlasTexture" id="vines_field_l1_0"]
 atlas = ExtResource("vines_field_l1")
@@ -2818,6 +2880,61 @@ animations = [{
 "loop": true,
 "name": &"storm_cloud_smoke",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("volcanic_bolt_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_bolt_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_bolt_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_bolt_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_bolt_4")
+}],
+"loop": false,
+"name": &"volcanic_bolt",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("volcanic_zap_9")
+}],
+"loop": false,
+"name": &"volcanic_zap",
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
