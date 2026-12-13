@@ -446,7 +446,6 @@ Generator `tools/art/make_elements2.py`, in the style of `make_element_frames.py
 | C | Lightning hit: flash, ring, sparks | assets/art/fx/lightning_hit.png | 16x16, 3, once | centred where the bolt lands | generated |
 | C | Vines growing out of the floor in a ring: soil cracks, sprouts, leaves, curls (l2 gold buds, l3 thorns and red flowers) | assets/art/fx/vines_l{1,2,3}.png | 48x48, 5, once, hold the last | centre (24, 24); ring radius 15 / 18 / 21 px (flattened 0.6) | generated |
 | C | Sand ring around the caster with dust (l3 with stones), like wind_l* | assets/art/fx/sandstorm_l{1,2,3}.png | 48x48, 4, loop | centred on the caster | generated |
-| N | Volcanic lightning: the bolt in gold and red-orange | assets/art/fx/volcanic_lightning.png | 64x16, 3, once | as lightning.png | generated |
 | N | Storm cloud with flashes (frames 1 and 3, a short bolt under it) and rain | assets/art/fx/storm_cloud.png | 48x32, 4, loop (8 fps) | above the player, cloud centre (24, 13) | generated |
 | N | Meteor: a burning rock falling, flame teardrop above it | assets/art/fx/meteor.png | 32x32, 4, loop | rock centre (16, 21); move it down in code | generated |
 | N | Meteor shadow growing on the floor (red rim on the last two frames) | assets/art/fx/meteor_shadow.png | 32x32, 4, once | centre (16, 16), where the meteor lands | generated |

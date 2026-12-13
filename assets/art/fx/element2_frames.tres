@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=140 format=3]
+[gd_resource type="SpriteFrames" load_steps=136 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/fx/water_l1.png" id="water_l1"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/stone_spikes_l1.png" id="stone_spikes_l1"]
@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/wet_drops.png" id="wet_drops"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning.png" id="lightning"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/lightning_hit.png" id="lightning_hit"]
-[ext_resource type="Texture2D" path="res://assets/art/fx/volcanic_lightning.png" id="volcanic_lightning"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/storm_cloud.png" id="storm_cloud"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/meteor.png" id="meteor"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/meteor_shadow.png" id="meteor_shadow"]
@@ -395,18 +394,6 @@ region = Rect2(16, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="lightning_hit_2"]
 atlas = ExtResource("lightning_hit")
 region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="volcanic_lightning_0"]
-atlas = ExtResource("volcanic_lightning")
-region = Rect2(0, 0, 64, 16)
-
-[sub_resource type="AtlasTexture" id="volcanic_lightning_1"]
-atlas = ExtResource("volcanic_lightning")
-region = Rect2(64, 0, 64, 16)
-
-[sub_resource type="AtlasTexture" id="volcanic_lightning_2"]
-atlas = ExtResource("volcanic_lightning")
-region = Rect2(128, 0, 64, 16)
 
 [sub_resource type="AtlasTexture" id="storm_cloud_0"]
 atlas = ExtResource("storm_cloud")
@@ -862,20 +849,6 @@ animations = [{
 }],
 "loop": false,
 "name": &"lightning_hit",
-"speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("volcanic_lightning_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("volcanic_lightning_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("volcanic_lightning_2")
-}],
-"loop": false,
-"name": &"volcanic_lightning",
 "speed": 12.0
 }, {
 "frames": [{

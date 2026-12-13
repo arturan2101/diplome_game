@@ -18,7 +18,6 @@ Output, assets/art/fx/ (frames side by side):
   lightning_hit.png         where the bolt lands, 3 x 16x16
   vines_l<1-3>.png          vines growing out of the floor in a ring, 5 x 48x48, hold the last
   sandstorm_l<1-3>.png      sand ring around the caster like wind_l*, 4 x 48x48, loop
-  volcanic_lightning.png    red-orange bolt like lightning.png, 3 x 64x16
   storm_cloud.png           dark cloud with flashes and rain, 4 x 48x32, loop (8 fps)
   meteor.png                burning rock falling, 4 x 32x32 (rock centre (16, 20))
   meteor_shadow.png         its shadow growing on the floor, 4 x 32x32
@@ -769,7 +768,6 @@ def main():
     save("wet_drops", [wet_drops(f) for f in range(4)], speed=8.0)
     save("lightning", [lightning(f) for f in range(3)], loop=False)
     save("lightning_hit", [lightning_hit(f) for f in range(3)], loop=False)
-    save("volcanic_lightning", [lightning(f, "Z", "q", "R") for f in range(3)], loop=False)
     save("storm_cloud", [storm_cloud(f) for f in range(4)], speed=8.0)
     save("meteor", [meteor(f) for f in range(4)])
     save("meteor_shadow", [meteor_shadow(f) for f in range(4)], loop=False)
