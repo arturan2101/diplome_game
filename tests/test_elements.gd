@@ -196,7 +196,13 @@ func _test_vines_and_sandstorm() -> void:
 				and front.scale == back.scale and front.offset == back.offset
 				and (field.global_position + back.position).distance_to(enemy.global_position + enemy.feet_offset()) < 0.5,
 				"the grab sits on the enemy's feet: a layer under it and one over it, under the hero")
-		check((boss_grab[0] as AnimatedSprite2D).scale.x > back.scale.x, "the boss gets a larger grab")
+		check(back.animation == vines.grab_animation(vines.grab_animations, EnemyData.GRAB_MEDIUM)
+				and (boss_grab[0] as AnimatedSprite2D).animation == vines.grab_animation(vines.grab_animations, EnemyData.GRAB_LARGE)
+				and back.animation != (boss_grab[0] as AnimatedSprite2D).animation,
+				"the enemy gets the medium grab, the boss the large one")
+	var look: AnimatedSprite2D = field.get_look() if field != null else null
+	check(look != null and look.z_index == 0 and field.get_front() == null and look.scale.is_equal_approx(Vector2.ONE),
+			"the field is one layer on the floor, under everyone, in its own size")
 	await physics_frames(roundi((vines.boss_root_time + 0.2) * Engine.physics_ticks_per_second))
 	check(not held_boss.is_rooted() and not field.get_grabs().has(held_boss) and enemy.is_rooted(),
 			"the boss breaks free after boss_root_time, its grab goes; the others stay held")
