@@ -482,6 +482,12 @@ func show_camp() -> void:
 		depth_label.text = "Camp"
 
 
+## A place's name in the depth line instead of the depth (stage 59: "Proving ground").
+func show_place(place: String) -> void:
+	if depth_label != null:
+		depth_label.text = place
+
+
 ## "Depth 2  -  Glade" while the player is on the merchant's glade (not a section).
 func show_glade(depth: int) -> void:
 	if depth_label != null:

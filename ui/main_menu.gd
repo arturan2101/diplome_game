@@ -5,11 +5,15 @@ extends Control
 ## Also holds the hidden experiment panel (director mode and seed),
 ## opened by F1 or by holding a finger on the title. The mode is never shown to the
 ## player; it only goes to the log.
+## Stage 59: with "Everything unlocked" on, a "Proving ground" button under Play opens
+## the proving ground (tools/sandbox), where any weapon, element and boss can be tried.
 
 const GAME_SCENE: String = "res://main/main.tscn"
 ## With the progress between runs, a run starts from the camp at the ruins.
 const CAMP_SCENE: String = "res://camp/camp.tscn"
 const RANDOM_SEED_TEXT: String = ""
+## The proving ground (stage 59), loaded by path like the game.
+const SANDBOX_SCENE: String = "res://tools/sandbox/sandbox.tscn"
 
 ## Weapons and skills offered before a run. Adding one here adds a button.
 @export var weapons: Array[WeaponData] = []
@@ -51,6 +55,7 @@ var _selected_skill: SkillData = null
 var _title_held_time: float = -1.0
 var _fire: AtlasTexture = null
 var _fire_time: float = 0.0
+var _sandbox_button: Button = null
 
 
 func _ready() -> void:
@@ -72,6 +77,7 @@ func _ready() -> void:
 	_selected_weapon = _fill_row(weapon_row, weapons, GameManager.starting_weapon, _on_weapon_chosen)
 	_refresh_skill_row()
 	_setup_debug_panel()
+	_make_sandbox_button()
 	_make_art()
 	_show_loadout(false)
 
@@ -245,7 +251,10 @@ func _add_progress_controls() -> void:
 	unlock.name = "UnlockAll"
 	unlock.text = "Everything unlocked (testing)"
 	unlock.button_pressed = Progress.unlock_all
-	unlock.toggled.connect(func(on: bool) -> void: Progress.unlock_all = on)
+	unlock.toggled.connect(func(on: bool) -> void:
+		Progress.unlock_all = on
+		if _sandbox_button != null:
+			_sandbox_button.visible = on)
 	box.add_child(unlock)
 	var reset: Button = Button.new()
 	reset.name = "ResetProgress"
@@ -254,6 +263,24 @@ func _add_progress_controls() -> void:
 		Progress.reset()
 		status_label.text = "Progress reset.")
 	box.add_child(reset)
+
+
+## "Proving ground" under Play, shown only with everything unlocked (testing), so the
+## players of a playtest never see it.
+func _make_sandbox_button() -> void:
+	_sandbox_button = Button.new()
+	_sandbox_button.name = "SandboxButton"
+	_sandbox_button.text = "Proving ground"
+	_sandbox_button.custom_minimum_size = play_button.custom_minimum_size
+	_sandbox_button.visible = Progress.unlock_all
+	_sandbox_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SANDBOX_SCENE))
+	var box: Node = play_button.get_parent()
+	box.add_child(_sandbox_button)
+	box.move_child(_sandbox_button, play_button.get_index() + 1)
+
+
+func get_sandbox_button() -> Button:
+	return _sandbox_button
 
 
 func _toggle_debug_panel() -> void:
