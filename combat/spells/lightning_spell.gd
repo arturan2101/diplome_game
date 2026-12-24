@@ -11,7 +11,7 @@ func _cast(direction: Vector2) -> void:
 	if stats == null:
 		return
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var points: PackedVector2Array = PackedVector2Array([caster.global_position])
+	var points: PackedVector2Array = PackedVector2Array([get_origin()])
 	var struck: Array[Hurtbox] = []
 	var target: Hurtbox = caster.aim_target(stats.auto_aim_radius)
 	var dealt: int = 0
@@ -26,7 +26,7 @@ func _cast(direction: Vector2) -> void:
 			zone.damage_dealt.connect(_report_damage)
 		target = _next_target(space, target.global_position, stats.jump_range, struck)
 	if struck.is_empty():
-		points.append(caster.global_position + direction * stats.miss_distance)
+		points.append(get_origin() + direction * stats.miss_distance)
 	LightningBolt.spawn(_effect_parent(), points, stats.color, stats.bolt_time, stats.frames, stats.bolt_animation,
 			stats.hit_animation if not struck.is_empty() else &"")
 	_report_damage(dealt)

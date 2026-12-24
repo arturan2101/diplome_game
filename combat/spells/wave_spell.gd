@@ -20,7 +20,7 @@ func _cast(direction: Vector2) -> void:
 		return
 	_direction = direction
 	var ice: bool = stats.is_ice(level)
-	_report_damage(AreaDamage.hit(get_world_2d().direct_space_state, caster.global_position,
+	_report_damage(AreaDamage.hit(get_world_2d().direct_space_state, get_origin(),
 			SpellData.float_at(stats.reach, level), spell_damage(stats.damage), caster, stats.id,
 			0.0 if ice else stats.knockback, target_mask, wall_mask, _on_hit.bind(ice), direction, stats.arc_degrees))
 	_look_left = stats.look_time

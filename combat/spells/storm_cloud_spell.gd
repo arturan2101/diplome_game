@@ -70,11 +70,11 @@ func _physics_process(delta: float) -> void:
 func _strike() -> void:
 	var stats: StormCloudData = data as StormCloudData
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var target: Hurtbox = LightningSpell.nearest_target(space, caster.global_position, stats.radius, target_mask,
+	var target: Hurtbox = LightningSpell.nearest_target(space, get_origin(), stats.radius, target_mask,
 			wall_mask, [] as Array[Hurtbox])
 	if target == null:
 		return
-	var cloud: Vector2 = caster.global_position + Vector2(0.0, -stats.cloud_height)
+	var cloud: Vector2 = get_origin() + Vector2(0.0, -stats.cloud_height)
 	_report_damage(LightningSpell.strike(target, spell_damage(stats.strike_damage), stats.wet_multiplier,
 			caster, stats.id, cloud))
 	LightningBolt.spawn(_effect_parent(), PackedVector2Array([cloud, target.global_position]), stats.color, stats.bolt_time,

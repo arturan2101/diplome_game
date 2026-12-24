@@ -18,6 +18,8 @@ const COIN_SCENE: PackedScene = preload("res://actors/pickups/coin.tscn")
 ## Extra cells looked at per merchant when a chest drops loot (the 3 x 3 kept free round him).
 const LOOT_CELL_SPARE: int = 9
 const SHARD_SCENE: PackedScene = preload("res://actors/pickups/shard.tscn")
+## The dragon companion's numbers (stage 60, ExperimentConfig.dragon_core).
+const DEFAULT_DRAGON_CONFIG: DragonConfig = preload("res://combat/dragon/dragon_config.tres")
 const DEFAULT_CHEST_WEAPONS: WeaponPool = preload("res://combat/weapons/chest_weapons.tres")
 ## With batch 8 (ExperimentConfig.arsenal) chests and the shop also hold the spear, the
 ## daggers and the crossbow.
@@ -113,6 +115,8 @@ const DEBUG_ZOOM_SCRIPT: String = "res://tools/debug/debug_camera_zoom.gd"
 @export var shop_screen: ShopScreen
 ## Which spells merge into which (stage 26). Empty = combat/spells/fusions.tres.
 @export var fusion_table: FusionTable
+## The dragon companion's numbers (stage 60). Empty = combat/dragon/dragon_config.tres.
+@export var dragon_config: DragonConfig
 ## The camp's permanent skills (stage 35). Empty = progression/perks.tres.
 @export var perk_tree: PerkTree
 ## Floor styles by depth (ExperimentConfig.floor_styles, stage 42). Empty =
@@ -182,6 +186,8 @@ var _swap_merchant: Merchant = null
 var _bot: BotPlayer = null
 ## The screen of a boss's rewards (made in code when first needed).
 var boss_reward_choice: BossRewardChoice = null
+## The dragon companion (stage 60, with ExperimentConfig.dragon_core), else null.
+var dragon: Dragon = null
 ## Boss rewards taken this run: shares of spell and of weapon damage (0.25 = +25%).
 var _reward_spell_power: float = 0.0
 var _reward_weapon_damage: float = 0.0
@@ -252,6 +258,8 @@ func _ready() -> void:
 	player.add_weapon(GameManager.starting_weapon)
 	player.set_skill(GameManager.starting_skill)
 	hud.bind_player(player)
+	if GameManager.config.dragon_core:
+		_make_dragon()
 	Telemetry.bot_profile = ""
 	GameManager.player_died.connect(_on_player_died)
 	var bot_profile: BotProfile = BotPlayer.profile_from_command_line()
@@ -379,6 +387,8 @@ func _start_section() -> void:
 	_combat.setup(layout)
 	_spawn_enemies()
 	player.teleport(level.cell_center(layout.entrance))
+	if dragon != null:
+		dragon.snap_to_player()
 	Telemetry.begin_section(plan, layout, player)
 	section_started.emit(plan, layout)
 	if not is_arena():
@@ -442,6 +452,8 @@ func _start_glade() -> void:
 		_contents.add_child(prop)
 	_place_merchant_sign()
 	player.teleport(level.cell_center(layout.entrance))
+	if dragon != null:
+		dragon.snap_to_player()
 	Telemetry.begin_glade(GameManager.depth)
 	hud.show_glade(GameManager.depth)
 	hud.show_banner("A quiet glade")
@@ -504,6 +516,38 @@ func _clear_section() -> void:
 		projectile.queue_free()
 	if player != null and player.spell_book != null:
 		player.spell_book.cancel_all()
+	if dragon != null:
+		dragon.cancel()
+
+
+## Stage 60: the dragon companion beside the hero. With it the hero has no spells of
+## their own (player_spells_enabled()): every element goes through the dragon.
+func _make_dragon() -> void:
+	if dragon_config == null:
+		dragon_config = DEFAULT_DRAGON_CONFIG
+	dragon = Dragon.new()
+	dragon.name = "Dragon"
+	dragon.setup(player, dragon_config)
+	add_child(dragon)
+
+
+## True if the hero finds, buys and is offered spells: the spells are on and the dragon
+## (which takes every element over) is not.
+func player_spells_enabled() -> bool:
+	return GameManager.config.spells_enabled and not GameManager.config.dragon_core
+
+
+## Stage 60: a fallen enemy drops an orb of its element's essence for the dragon (its
+## type's element, else its floor's; a boss's servants drop none by default).
+func _drop_essence(enemy: Enemy) -> void:
+	if dragon == null or enemy.data == null:
+		return
+	var amount: float = dragon_config.essence_for(enemy.data, enemy.has_meta(SUMMONED_META))
+	if amount <= 0.0:
+		return
+	var style: StringName = level.theme.style_id if GameManager.config.floor_styles and level.theme != null else &""
+	# A plain node (no physics body), so it can be added inside a physics callback.
+	EssenceOrb.spawn(_contents, enemy.global_position, dragon_config.element_for(enemy.data.id, style), amount, dragon_config)
 
 
 func _spawn_gate() -> void:
@@ -537,7 +581,7 @@ func _spawn_item(entry: Dictionary, shop_rng: RandomNumberGenerator = null) -> v
 			chest.loot_coins = tuned_coins(chest.loot_coins, tuned_chest_coin_scale)
 			chest.lock_check = _enemies_chasing_near
 			chest.locked_touch.connect(func(_chest: Chest) -> void: hud.show_banner("Enemies nearby"))
-		if GameManager.config.spells_enabled and _loot_rng.randf() < _chest_spell_chance(entry):
+		if player_spells_enabled() and _loot_rng.randf() < _chest_spell_chance(entry):
 			chest.loot_spell = _run_spells.pick(_loot_rng)
 		chest.opened.connect(_on_chest_opened)
 	var shrine: Shrine = item as Shrine
@@ -549,7 +593,7 @@ func _spawn_item(entry: Dictionary, shop_rng: RandomNumberGenerator = null) -> v
 		var stock_rng: RandomNumberGenerator = shop_rng if shop_rng != null else GameManager.make_shop_rng(GameManager.section_index)
 		merchant.offers = ShopStock.make_offers(shop_data, GameManager.depth, stock_rng,
 				chest_weapons, current_rarity_table() if GameManager.config.rarity_enabled else null,
-				_run_spells if GameManager.config.spells_enabled else null, player.spell_book, merchant.wandering,
+				_run_spells if player_spells_enabled() else null, player.spell_book, merchant.wandering,
 				get_shop_fusions(), get_shop_goods(), current_level_table())
 		_check_goods(merchant.offers)
 		merchant.shop_requested.connect(_on_shop_requested)
@@ -747,14 +791,14 @@ func _use_goods(offer: ShopOffer) -> void:
 			rng.seed = _loot_rng.randi()
 			merchant.offers = ShopStock.make_offers(shop_data, GameManager.depth, rng, chest_weapons,
 					current_rarity_table() if GameManager.config.rarity_enabled else null,
-					_run_spells if GameManager.config.spells_enabled else null, player.spell_book, merchant.wandering,
+					_run_spells if player_spells_enabled() else null, player.spell_book, merchant.wandering,
 					get_shop_fusions(), get_shop_goods(), current_level_table())
 			_check_goods(merchant.offers)
 
 
 ## The fusion table merchants use, or null when the series has no merging.
 func get_shop_fusions() -> FusionTable:
-	if GameManager.config.spells_enabled and GameManager.config.spell_fusion:
+	if player_spells_enabled() and GameManager.config.spell_fusion:
 		return fusion_table
 	return null
 
@@ -883,6 +927,7 @@ func _create_enemy(enemy_data: EnemyData, cell: Vector2i) -> Enemy:
 func _on_enemy_defeated(enemy: Enemy) -> void:
 	GameManager.add_kill()
 	_drop_shards(enemy)
+	_drop_essence(enemy)
 	if enemy.has_meta(SUMMONED_META):
 		_servants.erase(enemy)
 	else:
@@ -978,7 +1023,7 @@ func _on_boss_defeated(boss: Node2D) -> void:
 	# them at their level.
 	hud.show_banner("%s has fallen" % _boss_name(boss))
 	# With the glade, spells are bought from its merchant instead.
-	if _bot == null and GameManager.config.spells_enabled and not GameManager.config.merchant_glade:
+	if _bot == null and player_spells_enabled() and not GameManager.config.merchant_glade:
 		spell_choice.open_offers.call_deferred(_run_spells.offer(shrine_offer_count, _loot_rng), player.spell_book)
 	if GameManager.config.boss_rewards:
 		_offer_boss_rewards()
@@ -1020,7 +1065,8 @@ func apply_boss_reward(reward: BossRewardData) -> void:
 ## The player used a shrine: choose one of a few random spells. Bots do not use
 ## spells, and the screen would pause their run, so a bot gets nothing.
 func _on_shrine_activated(_shrine: Shrine) -> void:
-	if _bot != null:
+	# With the dragon the hero learns no spells (stage 60).
+	if _bot != null or not player_spells_enabled():
 		return
 	spell_choice.open_offers(_run_spells.offer(shrine_offer_count, _loot_rng), player.spell_book)
 

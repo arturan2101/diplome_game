@@ -28,4 +28,4 @@ func _cast(direction: Vector2) -> void:
 	# If this spell is forgotten while the ball flies, Godot drops the connection.
 	ball.exploded.connect(_report_damage)
 	_effect_parent().add_child(ball)
-	ball.global_position = caster.global_position
+	ball.global_position = get_origin()

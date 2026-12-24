@@ -20,11 +20,11 @@ func _cast(direction: Vector2) -> void:
 
 func _landing(stats: ZoneData, direction: Vector2) -> Vector2:
 	if stats.cast_on_caster:
-		return caster.global_position
+		return get_origin()
 	var target: Hurtbox = caster.aim_target(stats.auto_aim_radius)
 	if target != null:
 		return target.global_position
-	var origin: Vector2 = caster.global_position
+	var origin: Vector2 = get_origin()
 	var distance: float = stats.cast_distance
 	var wall: Dictionary = get_world_2d().direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters2D.create(origin, origin + direction * distance, wall_mask))

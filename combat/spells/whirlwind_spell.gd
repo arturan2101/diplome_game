@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	if _tick_left <= 0.0:
 		_tick_left += stats.tick_interval
 		var on_hit: Callable = _on_hit if stats.has_status() else Callable()
-		_report_damage(AreaDamage.hit(get_world_2d().direct_space_state, caster.global_position,
+		_report_damage(AreaDamage.hit(get_world_2d().direct_space_state, get_origin(),
 				_radius(), spell_damage(stats.damage), caster, stats.id, stats.knockback,
 				target_mask, wall_mask, on_hit))
 	if not is_active():

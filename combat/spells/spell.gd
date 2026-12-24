@@ -18,6 +18,12 @@ var data: SpellData = null
 var caster: Player = null
 ## 1 to SpellData.MAX_LEVEL; read at every cast, so a level-up works at once.
 var level: int = 1
+## Stage 60 (the dragon companion): the node the spell starts from (the dragon breathes
+## from itself), null = the caster; a share of the caster's spell power (the breath is
+## weaker on a weak bar) and of the cooldown. 1 and 1 for the hero's own spells.
+var origin_node: Node2D = null
+var power_scale: float = 1.0
+var cooldown_scale: float = 1.0
 
 var _cooldown_left: float = 0.0
 ## Patches of this spell with their damage times the caster's spell power, by power.
@@ -37,7 +43,7 @@ func try_cast(direction: Vector2) -> bool:
 		return false
 	_cast(direction.normalized())
 	Sound.play(data.cast_sound)
-	_cooldown_left = data.cooldown_at(level)
+	_cooldown_left = data.cooldown_at(level) * cooldown_scale
 	cast_performed.emit(data.id)
 	return true
 
@@ -48,7 +54,7 @@ func is_ready() -> bool:
 
 ## 0 = ready, 1 = cooldown just started. For the HUD.
 func get_cooldown_fraction() -> float:
-	var total: float = data.cooldown_at(level) if data != null else 0.0
+	var total: float = data.cooldown_at(level) * cooldown_scale if data != null else 0.0
 	if total <= 0.0:
 		return 0.0
 	return clampf(_cooldown_left / total, 0.0, 1.0)
@@ -70,9 +76,16 @@ func _cast(_direction: Vector2) -> void:
 
 
 ## The caster's spell power (after stage 49: the elements grow with the depth like
-## the enemies' health), 1 without a caster.
+## the enemies' health), times power_scale; 1 without a caster.
 func get_power() -> float:
-	return caster.spell_power if caster != null else 1.0
+	return (caster.spell_power if caster != null else 1.0) * power_scale
+
+
+## Where the spell starts: origin_node (the dragon) or the caster.
+func get_origin() -> Vector2:
+	if origin_node != null and is_instance_valid(origin_node):
+		return origin_node.global_position
+	return caster.global_position if caster != null else global_position
 
 
 ## Damage of this level from a per-level table, times the spell power.

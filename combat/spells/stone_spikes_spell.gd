@@ -23,7 +23,7 @@ func _cast(direction: Vector2) -> void:
 	if stats == null:
 		return
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var origin: Vector2 = caster.global_position
+	var origin: Vector2 = get_origin()
 	var length: float = SpellData.float_at(stats.length, level)
 	var wall: Dictionary = space.intersect_ray(PhysicsRayQueryParameters2D.create(origin, origin + direction * length, wall_mask))
 	if not wall.is_empty():

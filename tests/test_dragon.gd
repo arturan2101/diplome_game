@@ -5,9 +5,15 @@ extends TestCase
 ## from the others; the switch (first level's threshold, order, cooldown) and the
 ## automatic choice of the fullest bar; the fusion of two full bars (the table's
 ## recipe, 15 seconds, the switch closed, both bars back to 30), the choice of two among
-## three full bars; and which element and how much essence an enemy drops.
+## three full bars; and which element and how much essence an enemy drops. Step 2: the
+## dragon breathes from itself at the nearest enemy, harder on a fuller bar; orbs fly to
+## it; in a run with the flag the hero has no spells and fallen enemies drop orbs.
 
 const CONFIG: String = "res://combat/dragon/dragon_config.tres"
+const PLAYER_SCENE: String = "res://actors/player/player.tscn"
+const GAME_SCENE: String = "res://main/main.tscn"
+const HP: int = 1000
+const RUN_SEED: int = 60
 
 
 func run() -> void:
@@ -19,6 +25,9 @@ func run() -> void:
 	_test_three_full()
 	_test_recipes()
 	_test_enemy_essence()
+	await _test_breath()
+	await _test_orbs()
+	await _test_game()
 
 
 ## A copy of the config without starting essence (tests set the bars themselves).
@@ -166,3 +175,108 @@ func _test_enemy_essence() -> void:
 			and is_equal_approx(config.essence_for(elite), config.essence_per_kill * (config.elite_multiplier if elite.is_elite else 1.0))
 			and is_equal_approx(config.essence_for(boss), config.boss_essence) and config.essence_for(skeleton, true) == config.summon_essence,
 			"essence: an enemy 12, an elite twice, a boss 40, a boss's servant none")
+
+
+func _add_enemy(at: Vector2) -> Enemy:
+	var data: EnemyData = TestFactory.melee_enemy_data(&"dragon_test")
+	data.max_hp = HP
+	var enemy: Enemy = TestFactory.enemy(data)
+	add_child(enemy)
+	enemy.global_position = at
+	await physics_frames(1)
+	return enemy
+
+
+## A hero with a dragon at a spot, the bars set to these fills.
+func _add_hero(at: Vector2, fills: PackedFloat32Array) -> Dragon:
+	var player: Player = (load(PLAYER_SCENE) as PackedScene).instantiate() as Player
+	add_child(player)
+	player.global_position = at
+	var dragon: Dragon = Dragon.new()
+	dragon.setup(player, _empty_config())
+	dragon.essence.fills = fills
+	add_child(dragon)
+	await physics_frames(1)
+	return dragon
+
+
+func _test_breath() -> void:
+	var origin: Vector2 = Vector2(2000.0, 2000.0)
+	var dragon: Dragon = await _add_hero(origin, PackedFloat32Array([0.0, 0.0, 0.0, 40.0]))
+	var enemy: Enemy = await _add_enemy(origin + Vector2(40.0, 0.0))
+	await physics_frames(3)
+	var spikes: Spell = dragon.get_spell(dragon.config.spell_of(dragon.config.index_of(&"earth")))
+	check(spikes != null and spikes.origin_node == dragon and spikes.caster == dragon.player and not spikes.is_ready(),
+			"the dragon breathes its earth bar's spell by itself, from itself, with the hero as caster")
+	check(enemy.health.hp < HP, "the breath hurts the nearest enemy (%d)" % (HP - enemy.health.hp))
+	var weak: int = HP - enemy.health.hp
+	check(is_equal_approx(spikes.power_scale, dragon.config.power_at(40.0)) and spikes.level == 1,
+			"a bar at 40 breathes at level 1 with its power")
+	dragon.essence.fills = PackedFloat32Array([0.0, 0.0, 0.0, 100.0])
+	spikes._cooldown_left = 0.0
+	var before: int = enemy.health.hp
+	await physics_frames(3)
+	check(spikes.level == 3 and before - enemy.health.hp > weak, "a full bar breathes at level 3 and hits harder (%d > %d)" % [before - enemy.health.hp, weak])
+	var far: Dragon = await _add_hero(origin + Vector2(0.0, 600.0), PackedFloat32Array([0.0, 0.0, 0.0, 10.0]))
+	await physics_frames(2)
+	check(far.get_spell(far.config.spell_of(3)) == null, "under the first level the dragon does not breathe")
+	for node: Node in [dragon.player, dragon, enemy, far.player, far]:
+		node.queue_free()
+	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
+		node.queue_free()
+	await physics_frames(2)
+
+
+func _test_orbs() -> void:
+	var origin: Vector2 = Vector2(3000.0, 2000.0)
+	var dragon: Dragon = await _add_hero(origin, PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
+	await physics_frames(10)
+	var near: EssenceOrb = EssenceOrb.spawn(self, dragon.global_position + Vector2(30.0, 0.0), &"fire", 12.0, dragon.config)
+	var far: EssenceOrb = EssenceOrb.spawn(self, dragon.global_position + Vector2(300.0, 0.0), &"water", 12.0, dragon.config)
+	await physics_frames(20)
+	check(not is_instance_valid(near) and is_equal_approx(dragon.essence.fill_of(&"fire"), 12.0),
+			"an orb near the dragon flies to it and fills its element's bar")
+	check(is_instance_valid(far) and not far.is_flying() and dragon.essence.fill_of(&"water") == 0.0,
+			"an orb far from the dragon waits")
+	for node: Node in [dragon.player, dragon, far]:
+		node.queue_free()
+	await physics_frames(2)
+
+
+func _test_game() -> void:
+	var write_was: bool = Telemetry.write_enabled
+	Telemetry.write_enabled = false
+	var config: ExperimentConfig = GameManager.load_config("full").duplicate() as ExperimentConfig
+	config.dragon_core = true
+	GameManager.config = config
+	GameManager.start_run(RUN_SEED)
+	var game: Game = (load(GAME_SCENE) as PackedScene).instantiate() as Game
+	game.death_screen_enabled = false
+	add_child(game)
+	await physics_frames(2)
+	check(game.dragon != null and game.dragon.player == game.player and not game.player_spells_enabled()
+			and game.player.spell_book.get_known().is_empty(), "with the flag the run has the dragon and the hero no spells of their own")
+	var enemy: Enemy = game.spawn_enemy(load("res://actors/enemies/ember_imp.tres") as EnemyData,
+			game.level.cell_at(game.player.global_position) + Vector2i(30, 30))
+	await physics_frames(1)
+	enemy.health.take_damage(DamageInfo.new(100000, null, &"test", Vector2.ZERO))
+	await physics_frames(2)
+	var orbs: Array[EssenceOrb] = []
+	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
+		if node is EssenceOrb:
+			orbs.append(node as EssenceOrb)
+	check(orbs.size() == 1 and orbs[0].element == &"fire" and is_equal_approx(orbs[0].amount, game.dragon_config.essence_per_kill),
+			"a fallen ember imp drops an orb of fire essence")
+	game.queue_free()
+	await physics_frames(2)
+	GameManager.config = GameManager.load_config("full")
+	var plain: Game = (load(GAME_SCENE) as PackedScene).instantiate() as Game
+	plain.death_screen_enabled = false
+	add_child(plain)
+	await physics_frames(2)
+	check(plain.dragon == null and plain.player_spells_enabled() and get_tree().get_nodes_in_group(Dragon.GROUP).is_empty(),
+			"without the flag there is no dragon and the hero's spells are as before")
+	plain.queue_free()
+	Telemetry.write_enabled = write_was
+	GameManager.config = GameManager.DEFAULT_CONFIG
+	await physics_frames(3)
