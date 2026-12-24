@@ -65,12 +65,21 @@ extends CanvasLayer
 ## Seconds one fade takes.
 @export var fade_time: float = 0.25
 ## Tint of the weapon slot that is not in hand.
+## Where the dragon's bars stand when the dragon is on (the spell slots stay hidden then).
+@export var dragon_panel_position: Vector2 = Vector2(104.0, 26.0)
+## Alpha of the dragon's switch button while the switch is not possible.
+@export var dragon_button_idle_alpha: float = 0.3
 @export var inactive_slot_color: Color = Color(1.0, 1.0, 1.0, 0.35)
 ## Bar under each weapon slot in the colour of the weapon's rarity: height and gap, pixels.
 @export var rarity_bar_height: float = 2.0
 @export var rarity_bar_gap: float = 1.0
 
 var _player: Player = null
+## The dragon companion's bars and switch button (stage 60), null without the dragon.
+var dragon_panel: DragonPanel = null
+var dragon_button: TouchScreenButton = null
+var _dragon: Dragon = null
+var _dragon_button_alpha: float = 1.0
 ## One rarity bar per weapon icon, same order.
 var _rarity_bars: Array[ColorRect] = []
 ## Level marks under the spell icons, in slot order (empty without level_pips).
@@ -113,6 +122,7 @@ func _process(_delta: float) -> void:
 		# The overlay covers the bottom part of the icon in proportion to the cooldown left.
 		skill_cooldown.anchor_top = 1.0 - _player.skill.get_cooldown_fraction()
 	_update_spell_cooldowns()
+	_update_dragon_button()
 
 
 ## Shows the health, weapons and skill of this player from now on.
@@ -282,6 +292,48 @@ func _make_rarity_bars() -> void:
 		bar.visible = false
 		icon.add_child(bar)
 		_rarity_bars.append(bar)
+
+
+## Shows the dragon's bars and its switch button (the dragon_switch action) from now on.
+## The button is a copy of the first spell button, in its place: with the dragon the hero
+## has no spells, so the spell slots stay hidden.
+func bind_dragon(dragon: Dragon) -> void:
+	_dragon = dragon
+	dragon_panel = DragonPanel.new()
+	dragon_panel.name = "DragonPanel"
+	dragon_panel.position = dragon_panel_position
+	var parent: Node = spell_icons[0].get_parent() if not spell_icons.is_empty() else self
+	parent.add_child(dragon_panel)
+	dragon_panel.bind(dragon)
+	if not spell_buttons.is_empty():
+		var source: TouchScreenButton = spell_buttons[0]
+		dragon_button = source.duplicate() as TouchScreenButton
+		dragon_button.name = "DragonSwitchButton"
+		dragon_button.action = DragonEssence.SWITCH_ACTION
+		dragon_button.visible = true
+		source.get_parent().add_child(dragon_button)
+		var icon: Sprite2D = dragon_button.get_node_or_null("Icon") as Sprite2D
+		if icon != null:
+			icon.texture = null
+		var shape: PlaceholderShape = dragon_button.get_node_or_null("PlaceholderShape") as PlaceholderShape
+		if shape != null:
+			_dragon_button_alpha = shape.color.a
+	_update_dragon_button()
+
+
+## The switch button takes the colour of the element it would switch to and fades while
+## the switch waits (cooldown, fusion, no other bar at the first level).
+func _update_dragon_button() -> void:
+	if dragon_button == null or not is_instance_valid(_dragon) or _dragon.essence == null:
+		return
+	var essence: DragonEssence = _dragon.essence
+	var shape: PlaceholderShape = dragon_button.get_node_or_null("PlaceholderShape") as PlaceholderShape
+	if shape == null:
+		return
+	var next: int = essence.next_index()
+	var color: Color = _dragon.config.color_of(next) if next >= 0 else Color.GRAY
+	color.a = _dragon_button_alpha if essence.can_switch() else dragon_button_idle_alpha * _dragon_button_alpha
+	shape.color = color
 
 
 ## Icons, levels and buttons of the spell slots; empty slots are hidden.

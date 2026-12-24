@@ -19,6 +19,8 @@ signal fusion_started(first: StringName, second: StringName)
 signal fusion_ended(first: StringName, second: StringName)
 
 const EPSILON: float = 0.001
+## The Input Map action of the switch (key Q, the HUD's button; the bot presses it too).
+const SWITCH_ACTION: StringName = &"dragon_switch"
 
 var config: DragonConfig = null
 ## Fill of each bar, in the order of config.elements.
@@ -158,6 +160,11 @@ func breath() -> Dictionary:
 
 func can_switch() -> bool:
 	return not is_fusing() and _switch_left <= 0.0 and _next_index() >= 0
+
+
+## The element a switch would move to (-1 if none), for the HUD's button.
+func next_index() -> int:
+	return _next_index()
 
 
 ## Moves to the next element in order whose bar reaches the first level. False when the

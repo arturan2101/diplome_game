@@ -529,6 +529,8 @@ func _make_dragon() -> void:
 	dragon.name = "Dragon"
 	dragon.setup(player, dragon_config)
 	add_child(dragon)
+	if hud != null:
+		hud.bind_dragon(dragon)
 
 
 ## True if the hero finds, buys and is offered spells: the spells are on and the dragon

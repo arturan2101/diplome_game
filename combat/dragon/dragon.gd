@@ -75,6 +75,8 @@ func _physics_process(delta: float) -> void:
 	essence.update(delta)
 	if player.health.is_dead() or GameManager.is_run_over:
 		return
+	if InputMap.has_action(DragonEssence.SWITCH_ACTION) and Input.is_action_just_pressed(DragonEssence.SWITCH_ACTION):
+		try_switch()
 	_breathe()
 
 

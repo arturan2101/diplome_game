@@ -267,6 +267,18 @@ func _test_game() -> void:
 			orbs.append(node as EssenceOrb)
 	check(orbs.size() == 1 and orbs[0].element == &"fire" and is_equal_approx(orbs[0].amount, game.dragon_config.essence_per_kill),
 			"a fallen ember imp drops an orb of fire essence")
+	check(game.hud.dragon_panel != null and game.hud.dragon_panel.dragon == game.dragon and game.hud.dragon_panel.is_visible_in_tree(),
+			"the HUD shows the dragon's bars")
+	check(game.hud.dragon_button != null and game.hud.dragon_button.action == DragonEssence.SWITCH_ACTION
+			and InputMap.has_action(DragonEssence.SWITCH_ACTION), "the HUD has the switch button on the dragon_switch action")
+	var essence: DragonEssence = game.dragon.essence
+	essence.set_fill(&"fire", 50.0)
+	Input.action_press(DragonEssence.SWITCH_ACTION)
+	await physics_frames(1)
+	Input.action_release(DragonEssence.SWITCH_ACTION)
+	await physics_frames(1)
+	check(essence.breath_element() == &"fire" and game.hud.dragon_panel.status_text() == "Switch %ds" % ceili(game.dragon_config.switch_cooldown),
+			"the switch action moves the breath to the next element and the HUD shows the cooldown")
 	game.queue_free()
 	await physics_frames(2)
 	GameManager.config = GameManager.load_config("full")
