@@ -1,0 +1,130 @@
+class_name DragonConfig
+extends Resource
+## Every number of the dragon companion (stage 60, ExperimentConfig.dragon_core), so the
+## balance is tuned in combat/dragon/dragon_config.tres without touching code. The
+## dragon has four essence bars, one per element of the game (fire, water, air, earth),
+## each 0 to max_fill, all four together at most capacity. Fallen enemies drop essence
+## of their element; the dragon breathes the element it holds (DragonEssence), with the
+## element's own spell, stronger the fuller its bar; two full bars start a fusion: the
+## dragon breathes the fused spell of fusions.tres for a while.
+
+## The elements in the order the switch button walks through them, and the spell the
+## dragon breathes for each (same order).
+@export var elements: Array[StringName] = [&"fire", &"water", &"air", &"earth"]
+@export var element_spells: Array[SpellData] = []
+## Colours of the bars, the orbs and the placeholder dragon (same order).
+@export var element_colors: Array[Color] = [Color(1.0, 0.45, 0.15), Color(0.3, 0.6, 1.0),
+		Color(0.75, 0.95, 0.85), Color(0.7, 0.5, 0.25)]
+## Which two spells merge into which (the spell system's table).
+@export var fusions: FusionTable
+
+@export_group("Bars")
+## Fill of one bar, and of all four together; essence over the total takes from the others.
+@export var max_fill: float = 100.0
+@export var capacity: float = 220.0
+## Bars at the start of a run (same order as elements): earth, the first floor's element,
+## so the dragon breathes from the first room on.
+@export var start_fill: PackedFloat32Array = [0.0, 0.0, 0.0, 34.0]
+## A bar breathes at level 1 from the first value, 2 from the second, 3 from the third;
+## below the first it does not breathe and cannot be switched to.
+@export var level_thresholds: PackedFloat32Array = [34.0, 67.0, 100.0]
+## The breath's power (times the hero's spell power) from the first level's fill to a
+## full bar: a weak element hits weaker.
+@export var power_at_threshold: float = 0.6
+@export var power_at_full: float = 1.4
+## The breath waits this many times the spell's own cooldown between breaths.
+@export var breath_cooldown_scale: float = 1.0
+
+@export_group("Switch")
+## Seconds after a switch before the next one.
+@export var switch_cooldown: float = 6.0
+
+@export_group("Fusion")
+## Seconds of the fusion, the level of the fused spell, and where both bars drop after.
+@export var fusion_duration: float = 15.0
+@export var fusion_level: int = 1
+@export var fusion_reset_fill: float = 30.0
+
+@export_group("Essence")
+## Essence one fallen enemy drops; an elite drops elite_multiplier times as much, a
+## boss boss_essence; servants called by a boss drop summon_essence (0 = none, so a
+## boss's servants cannot be farmed).
+@export var essence_per_kill: float = 12.0
+@export var elite_multiplier: float = 2.0
+@export var boss_essence: float = 40.0
+@export var summon_essence: float = 0.0
+## The element of an enemy type; types not here take their floor style's element, and
+## without floor styles default_element.
+@export var enemy_elements: Dictionary = {}
+@export var floor_elements: Dictionary = {}
+@export var default_element: StringName = &"earth"
+
+@export_group("Look")
+## Where the dragon flies relative to the hero, how fast it catches up (share of the gap
+## a second), its placeholder size; the orbs' size, the distance from the dragon at which
+## they fly to it, their speed, and seconds they stay (0 = until the section ends).
+@export var follow_offset: Vector2 = Vector2(-14.0, -14.0)
+@export var follow_rate: float = 6.0
+@export var dragon_size: float = 6.0
+@export var orb_radius: float = 3.0
+@export var orb_magnet_radius: float = 56.0
+@export var orb_speed: float = 160.0
+@export var orb_lifetime: float = 0.0
+
+
+## Index of an element id in elements, -1 if unknown.
+func index_of(element: StringName) -> int:
+	return elements.find(element)
+
+
+func color_of(index: int) -> Color:
+	return element_colors[index] if index >= 0 and index < element_colors.size() else Color.WHITE
+
+
+func spell_of(index: int) -> SpellData:
+	return element_spells[index] if index >= 0 and index < element_spells.size() else null
+
+
+## The first level's fill: the least a bar needs to breathe or be switched to.
+func switch_threshold() -> float:
+	return level_thresholds[0] if not level_thresholds.is_empty() else 0.0
+
+
+## The breath level of a bar's fill: 0 below the first threshold, then 1 to 3.
+func level_at(fill: float) -> int:
+	var level: int = 0
+	for threshold: float in level_thresholds:
+		if fill >= threshold - 0.001:
+			level += 1
+	return level
+
+
+## The breath's power at a fill: power_at_threshold at the first level's fill, growing
+## to power_at_full at a full bar; 0 below the first level.
+func power_at(fill: float) -> float:
+	var low: float = switch_threshold()
+	if fill < low - 0.001:
+		return 0.0
+	var share: float = clampf((fill - low) / maxf(max_fill - low, 0.001), 0.0, 1.0)
+	return lerpf(power_at_threshold, power_at_full, share)
+
+
+## The element essence of this enemy type gives on this floor style: its own, else its
+## floor's, else default_element.
+func element_for(enemy_id: StringName, floor_style: StringName) -> StringName:
+	if enemy_elements.has(enemy_id):
+		return enemy_elements[enemy_id]
+	if floor_elements.has(floor_style):
+		return floor_elements[floor_style]
+	return default_element
+
+
+## Essence one fallen enemy of this data drops (a summoned servant: summon_essence).
+func essence_for(enemy_data: EnemyData, summoned: bool = false) -> float:
+	if enemy_data == null:
+		return 0.0
+	if summoned:
+		return summon_essence
+	if enemy_data.is_boss:
+		return boss_essence
+	return essence_per_kill * (elite_multiplier if enemy_data.is_elite else 1.0)

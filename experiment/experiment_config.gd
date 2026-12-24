@@ -111,11 +111,17 @@ extends Resource
 ## a floor style's first depth and a final one from a pool of two on its last (needs
 ## floor_styles and elemental_bosses). Off in the clean series and the playtest.
 @export var intermediate_bosses: bool = true
+## Stage 60 (author's new core mechanic): the dragon companion. The hero has no spells
+## of their own; every element goes through the dragon, which collects essence from
+## fallen enemies and breathes the strongest one (combat/dragon/, numbers in
+## combat/dragon/dragon_config.tres). Off by default in every series, also the full
+## game; always off in the clean series of the thesis.
+@export var dragon_core: bool = false
 
 
 ## The switches as plain data for the log.
 func to_dictionary() -> Dictionary:
-	return {"boss": boss_enabled, "spells": spells_enabled, "rarity": rarity_enabled, "soft_waves": soft_waves,
+	var switches: Dictionary = {"boss": boss_enabled, "spells": spells_enabled, "rarity": rarity_enabled, "soft_waves": soft_waves,
 			"spike_traps": spike_traps, "combat_rooms": combat_rooms, "elite_enemies": elite_enemies,
 			"secret_rooms": secret_rooms, "merchant_glade": merchant_glade, "spell_fusion": spell_fusion,
 			"depth_pressure": depth_pressure, "extra_enemies": extra_enemies, "meta_progression": meta_progression,
@@ -126,3 +132,7 @@ func to_dictionary() -> Dictionary:
 			"falling_stones": falling_stones, "boss_rewards": boss_rewards,
 			"earned_spell_power": earned_spell_power,
 			"intermediate_bosses": intermediate_bosses}
+	# Written only when on, so the log lines of every other run stay exactly as before.
+	if dragon_core:
+		switches["dragon_core"] = true
+	return switches

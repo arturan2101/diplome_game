@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DragonConfig" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://combat/dragon/dragon_config.gd" id="1"]
+[ext_resource type="Script" path="res://combat/spells/spell_data.gd" id="spell_data"]
+[ext_resource type="Resource" path="res://combat/spells/fireball.tres" id="fire"]
+[ext_resource type="Resource" path="res://combat/spells/water.tres" id="water"]
+[ext_resource type="Resource" path="res://combat/spells/whirlwind.tres" id="air"]
+[ext_resource type="Resource" path="res://combat/spells/stone_spikes.tres" id="earth"]
+[ext_resource type="Resource" path="res://combat/spells/fusions.tres" id="fusions"]
+
+[resource]
+script = ExtResource("1")
+element_spells = Array[ExtResource("spell_data")]([ExtResource("fire"), ExtResource("water"), ExtResource("air"), ExtResource("earth")])
+fusions = ExtResource("fusions")
+enemy_elements = {
+&"ember_imp": &"fire",
+&"magma_beetle": &"fire",
+&"ifrit": &"fire",
+&"molten_warden": &"fire",
+&"flame_smith": &"fire",
+&"drowned": &"water",
+&"tide_crab": &"water",
+&"tide_warden": &"water",
+&"abyss_siren": &"water",
+&"drowned_king": &"water",
+&"ghost": &"air",
+&"spore_bat": &"air",
+&"archer": &"air",
+&"archer_triple": &"air",
+&"ghost_knight": &"air",
+&"golem": &"earth",
+&"scarab": &"earth",
+&"sand_serpent": &"earth",
+&"guardian": &"earth",
+&"sand_scorpion": &"earth"
+}
+floor_elements = {
+&"ruins": &"earth", &"flooded": &"water", &"fire": &"fire", &"fungal": &"water", &"sand": &"air"
+}
