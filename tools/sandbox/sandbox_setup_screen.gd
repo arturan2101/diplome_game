@@ -2,7 +2,7 @@ class_name SandboxSetupScreen
 extends CanvasLayer
 ## The proving ground's setup screen (stage 59): two weapons (rarity, level), the basic
 ## skill, three elements with levels, the elements' power, the immortal hero, the boss,
-## the waves' size and which enemies come. Made in code from the lists of SandboxSetup;
+## the waves' size and which enemies come, the dragon companion. Made in code from the lists of SandboxSetup;
 ## starts with the last setup. Start sends the setup chosen, Back (or the phone's back
 ## button) returns to the menu.
 
@@ -22,6 +22,7 @@ var _spell_options: Array[OptionButton] = []
 var _spell_level_options: Array[OptionButton] = []
 var _power_option: OptionButton = null
 var _immortal_box: CheckBox = null
+var _dragon_box: CheckBox = null
 var _boss_option: OptionButton = null
 var _wave_option: OptionButton = null
 var _enemy_boxes: Dictionary = {}
@@ -58,7 +59,9 @@ func _ready() -> void:
 	_immortal_box = CheckBox.new()
 	_immortal_box.text = "Immortal"
 	grid.add_child(_immortal_box)
-	_pad(grid, 1)
+	_dragon_box = CheckBox.new()
+	_dragon_box.text = "Dragon"
+	grid.add_child(_dragon_box)
 	_boss_option = _option(grid, "Boss", _bosses.map(func(item: EnemyData) -> String: return item.display_name))
 	_wave_option = _option(grid, "Wave size", Array(SandboxSetup.WAVE_SIZES).map(func(value: int) -> String: return str(value)))
 	var enemies_label: Label = Label.new()
@@ -151,6 +154,7 @@ func show_setup(setup: SandboxSetup) -> void:
 		_spell_level_options[slot].select((setup.spell_levels[slot] if slot < setup.spell_levels.size() else 1) - 1)
 	_power_option.select(maxi(Array(SandboxSetup.SPELL_POWERS).find(setup.spell_power), 0))
 	_immortal_box.button_pressed = setup.immortal
+	_dragon_box.button_pressed = setup.dragon
 	_boss_option.select(maxi(_bosses.map(func(item: EnemyData) -> StringName: return item.id).find(setup.boss_id), 0))
 	_wave_option.select(maxi(Array(SandboxSetup.WAVE_SIZES).find(setup.wave_size), 0))
 	for id: StringName in _enemy_boxes:
@@ -172,6 +176,7 @@ func make_setup() -> SandboxSetup:
 		setup.spell_levels[slot] = _spell_level_options[slot].selected + 1
 	setup.spell_power = SandboxSetup.SPELL_POWERS[_power_option.selected]
 	setup.immortal = _immortal_box.button_pressed
+	setup.dragon = _dragon_box.button_pressed
 	setup.boss_id = _bosses[_boss_option.selected].id if not _bosses.is_empty() else &""
 	setup.wave_size = SandboxSetup.WAVE_SIZES[_wave_option.selected]
 	setup.enemy_ids.clear()
@@ -192,6 +197,10 @@ func get_spell_option(slot: int) -> OptionButton:
 
 func get_spell_level_option(slot: int) -> OptionButton:
 	return _spell_level_options[slot]
+
+
+func get_dragon_box() -> CheckBox:
+	return _dragon_box
 
 
 func get_boss_option() -> OptionButton:

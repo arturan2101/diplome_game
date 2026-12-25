@@ -15,6 +15,7 @@ func run() -> void:
 	await _test_equip()
 	await _test_screen()
 	await _test_ground()
+	await _test_dragon_ground()
 	await _test_menu_button()
 
 
@@ -75,6 +76,7 @@ func _test_screen() -> void:
 	setup.enemy_ids = [&"beetle"]
 	setup.wave_size = 12
 	setup.immortal = false
+	setup.dragon = true
 	var screen: SandboxSetupScreen = SandboxSetupScreen.new()
 	add_child(screen)
 	await physics_frames(1)
@@ -82,7 +84,7 @@ func _test_screen() -> void:
 	var read: SandboxSetup = screen.make_setup()
 	check(read.weapons[0] == SandboxSetup.WEAPONS[1] and read.weapons[1] == null and read.spells[0] == null
 			and read.spells[1].id == &"lightning" and read.spell_levels[1] == 3 and read.boss_id == &"tide_warden"
-			and read.enemy_ids == ([&"beetle"] as Array[StringName]) and read.wave_size == 12 and not read.immortal,
+			and read.enemy_ids == ([&"beetle"] as Array[StringName]) and read.wave_size == 12 and not read.immortal and read.dragon,
 			"the setup screen shows a setup and reads the same one back")
 	screen.get_spell_option(0).select(spells.find(_spell(spells, &"steam")) + 1)
 	screen.get_spell_level_option(0).select(2)
@@ -136,6 +138,47 @@ func _test_ground() -> void:
 	ground.queue_free()
 	await physics_frames(2)
 	check(GameManager.config == config_before and Telemetry.write_enabled == telemetry_before, "leaving the ground puts the series and the logs back")
+
+
+## With the dragon chosen (stage 60): the dragon flies beside the hero, who has no
+## elements; the HUD shows the bars; the buttons set them (two full ones start a
+## fusion); a fallen enemy drops essence of its floor's element.
+func _test_dragon_ground() -> void:
+	var setup: SandboxSetup = SandboxSetup.new()
+	setup.enemy_ids = [&"skeleton"]
+	setup.wave_size = 4
+	setup.spells = [SandboxSetup.spell_choices()[0], null, null]
+	setup.dragon = true
+	SandboxSetup.last = setup
+	Sandbox.skip_setup = true
+	var ground: Sandbox = (load(SANDBOX_SCENE) as PackedScene).instantiate() as Sandbox
+	add_child(ground)
+	await physics_frames(2)
+	check(ground.dragon != null and ground.dragon.player == ground.player and ground.player.spell_book.get_known().is_empty()
+			and GameManager.config.dragon_core and ground.hud.dragon_panel != null and ground.dragon_panel != null,
+			"with the dragon chosen: the dragon, no elements of the hero's own, the bars in the HUD")
+	var essence: DragonEssence = ground.dragon.essence
+	ground.dragon_panel.get_button(&"air", 1).pressed.emit()
+	check(is_equal_approx(essence.fill_of(&"air"), ground.dragon_panel.fill_step), "+25 raises a bar by one step")
+	ground.dragon_panel.get_button(&"air", 0).pressed.emit()
+	ground.dragon_panel.get_button(&"earth", 0).pressed.emit()
+	ground.dragon_panel.get_button(&"fire", 2).pressed.emit()
+	check(is_equal_approx(essence.fill_of(&"air"), 0.0) and is_equal_approx(essence.fill_of(&"fire"), ground.dragon.config.max_fill),
+			"0 empties a bar, 100 fills it")
+	ground.dragon_panel.get_button(&"water", 2).pressed.emit()
+	check(essence.is_fusing() and essence.fusion_pair() == ([&"fire", &"water"] as Array[StringName]), "two full bars start a fusion")
+	var enemy: Enemy = ground.spawn_enemy(SandboxSetup.enemy_data(&"skeleton"), Sandbox.START_CELL + Vector2i(12, 0))
+	ground.level.add_child(enemy)
+	await physics_frames(1)
+	enemy.health.take_damage(DamageInfo.new(BIG_HIT, null, &"test", Vector2.ZERO))
+	await physics_frames(2)
+	var orbs: Array[EssenceOrb] = []
+	for node: Node in get_tree().get_nodes_in_group(Arrow.GROUP):
+		if node is EssenceOrb:
+			orbs.append(node as EssenceOrb)
+	check(orbs.size() == 1 and orbs[0].element == &"earth", "a fallen skeleton drops earth essence (the ruins' element)")
+	ground.queue_free()
+	await physics_frames(2)
 
 
 ## The menu's "Proving ground" shows only with everything unlocked (testing).

@@ -212,6 +212,9 @@ func _test_breath() -> void:
 	var weak: int = HP - enemy.health.hp
 	check(is_equal_approx(spikes.power_scale, dragon.config.power_at(40.0)) and spikes.level == 1,
 			"a bar at 40 breathes at level 1 with its power")
+	var scaled: float = spikes.data.cooldown_at(1) * dragon.config.breath_cooldown_scale
+	check(spikes._cooldown_left <= scaled + 0.001 and spikes._cooldown_left > scaled - 0.2,
+			"the breath's cooldown is the spell's times breath_cooldown_scale (%.2f of %.2f)" % [spikes._cooldown_left, scaled])
 	dragon.essence.fills = PackedFloat32Array([0.0, 0.0, 0.0, 100.0])
 	spikes._cooldown_left = 0.0
 	var before: int = enemy.health.hp

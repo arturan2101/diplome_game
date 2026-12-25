@@ -46,6 +46,9 @@ static var last: SandboxSetup = null
 @export var spell_levels: PackedInt32Array = [1, 1, 1]
 @export var spell_power: float = 1.0
 @export var immortal: bool = true
+## The dragon companion (stage 60): the hero gets no elements of their own (the chosen
+## ones are ignored), the dragon breathes, enemies drop essence, and buttons set the bars.
+@export var dragon: bool = false
 ## Ids of the enemies the first room's waves are made of, and how many in a wave.
 @export var enemy_ids: Array[StringName] = DEFAULT_ENEMIES.duplicate()
 @export var wave_size: int = 8
@@ -114,7 +117,8 @@ func equip(player: Player) -> void:
 			player.add_weapon(weapon_data)
 	player.set_skill(skill)
 	player.spell_book.set_slot_count(SPELL_SLOTS)
-	for slot in mini(SPELL_SLOTS, spells.size()):
+	# With the dragon the hero has no elements of their own (as in a run with dragon_core).
+	for slot in (mini(SPELL_SLOTS, spells.size()) if not dragon else 0):
 		var spell_data: SpellData = spells[slot]
 		if spell_data == null or player.spell_book.level_of(spell_data.id) > 0:
 			continue

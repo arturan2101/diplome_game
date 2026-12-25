@@ -20,6 +20,7 @@ const FLOOR_STYLES: FloorStyleTable = preload("res://level/floor_styles.tres")
 const SCENE_PATH: String = "res://tools/sandbox/sandbox.tscn"
 const MENU_SCENE: String = "res://ui/main_menu.tscn"
 const RUN_SEED: int = 5900
+const DRAGON_CONFIG: DragonConfig = preload("res://combat/dragon/dragon_config.tres")
 
 ## The map: the first room (waves), the corridor, the arena (boss); cells.
 const MAP_SIZE: Vector2i = Vector2i(61, 20)
@@ -60,6 +61,9 @@ var _waves: int = 0
 var _since_hit: float = 0.0
 var _config_before: ExperimentConfig = null
 var _telemetry_before: bool = true
+## The dragon companion and its bar buttons (stage 60), null unless chosen.
+var dragon: Dragon = null
+var dragon_panel: SandboxDragonPanel = null
 
 
 func _ready() -> void:
@@ -93,6 +97,9 @@ func start(chosen: SandboxSetup) -> void:
 	Telemetry.write_enabled = false
 	# The full game: elements, the arsenal, critical hits.
 	GameManager.config = GameManager.load_config("full")
+	if setup.dragon:
+		GameManager.config = GameManager.config.duplicate() as ExperimentConfig
+		GameManager.config.dragon_core = true
 	GameManager.start_run(RUN_SEED)
 	level = Level.new()
 	level.name = "Level"
@@ -111,12 +118,26 @@ func start(chosen: SandboxSetup) -> void:
 	add_child(hud)
 	hud.bind_player(player)
 	hud.show_place("Proving ground")
+	if setup.dragon:
+		_make_dragon()
 	add_child(PAUSE_SCENE.instantiate())
 	GameManager.player_died.connect(_on_player_died)
 	_place_boss()
 	_wave_left = 0.5
 	hud.show_banner("Proving ground")
 	Sound.play_music(&"combat")
+
+
+## The dragon beside the hero, its bars in the HUD and the buttons that set them.
+func _make_dragon() -> void:
+	dragon = Dragon.new()
+	dragon.name = "Dragon"
+	dragon.setup(player, DRAGON_CONFIG)
+	add_child(dragon)
+	hud.bind_dragon(dragon)
+	dragon_panel = SandboxDragonPanel.new()
+	add_child(dragon_panel)
+	dragon_panel.bind(dragon)
 
 
 ## The map as text ('#' wall, '.' floor, '%' cover): the wave room, the corridor, the arena.
@@ -306,6 +327,7 @@ func _on_summon_requested(guardian: Guardian, count: int) -> void:
 
 
 func _on_enemy_defeated(enemy: Enemy) -> void:
+	_drop_essence(enemy)
 	_servants.erase(enemy)
 	if enemy != _boss:
 		return
@@ -322,6 +344,17 @@ func _on_enemy_defeated(enemy: Enemy) -> void:
 	hud.hide_boss()
 	hud.show_banner("%s has fallen. Go back for another" % enemy.data.display_name)
 	Sound.play_music(&"combat")
+
+
+## With the dragon a fallen enemy drops its essence (as in a run; the boss's servants
+## count as summoned).
+func _drop_essence(enemy: Enemy) -> void:
+	if dragon == null or enemy.data == null:
+		return
+	var amount: float = DRAGON_CONFIG.essence_for(enemy.data, _servants.has(enemy))
+	if amount > 0.0:
+		var style: StringName = level.theme.style_id if level.theme != null else &""
+		EssenceOrb.spawn(_contents, enemy.global_position, DRAGON_CONFIG.element_for(enemy.data.id, style), amount, DRAGON_CONFIG)
 
 
 ## Without the immortal hero: the ground starts again with the same setup.

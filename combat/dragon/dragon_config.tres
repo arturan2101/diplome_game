@@ -12,6 +12,7 @@
 script = ExtResource("1")
 element_spells = Array[ExtResource("spell_data")]([ExtResource("fire"), ExtResource("water"), ExtResource("air"), ExtResource("earth")])
 fusions = ExtResource("fusions")
+breath_cooldown_scale = 0.5
 enemy_elements = {
 &"ember_imp": &"fire",
 &"magma_beetle": &"fire",

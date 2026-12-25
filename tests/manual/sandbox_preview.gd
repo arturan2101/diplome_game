@@ -2,7 +2,8 @@ extends Node
 ## Manual preview of the proving ground (stage 59): saves the setup screen
 ## (sandbox_setup.png), the first room with a wave (sandbox_wave.png) and the sealed
 ## arena with the boss awake (sandbox_arena.png), then quits. Not part of the test suite.
-## Usage: godot --path . res://tests/manual/sandbox_preview.tscn -- <folder>
+## Usage: godot --path . res://tests/manual/sandbox_preview.tscn -- <folder> [dragon]
+## With "dragon" the setup has the dragon companion (stage 60), its bars set by hand.
 
 const SANDBOX_SCENE: PackedScene = preload("res://tools/sandbox/sandbox.tscn")
 
@@ -22,7 +23,11 @@ func _ready() -> void:
 	var spells: Array[SpellData] = SandboxSetup.spell_choices()
 	setup.spells = [spells[0], spells[4], spells[spells.size() - 1]]
 	setup.wave_size = 8
+	setup.dragon = args.has("dragon")
 	ground.start(setup)
+	if ground.dragon_panel != null:
+		ground.dragon_panel.set_bar(&"fire", 80.0)
+		ground.dragon_panel.set_bar(&"air", 50.0)
 	await _frames(roundi(2.0 * 60))
 	await _save("sandbox_wave.png")
 	ground.player.teleport(ground.level.cell_center(Sandbox.ARENA.position + Vector2i(5, 9)))
