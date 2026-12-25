@@ -8,6 +8,8 @@ extends TestCase
 ## three full bars; and which element and how much essence an enemy drops. Step 2: the
 ## dragon breathes from itself at the nearest enemy, harder on a fuller bar; orbs fly to
 ## it; in a run with the flag the hero has no spells and fallen enemies drop orbs.
+## Stage 61: a full bar gives no essence (two bars reach 100 while the others are
+## filled), and the fusion memory chains two fusions into a second-tier spell.
 
 const CONFIG: String = "res://combat/dragon/dragon_config.tres"
 const PLAYER_SCENE: String = "res://actors/player/player.tscn"
@@ -23,6 +25,9 @@ func run() -> void:
 	_test_switch()
 	_test_fusion()
 	_test_three_full()
+	_test_full_bar_kept()
+	_test_chain()
+	_test_chain_off()
 	_test_recipes()
 	_test_enemy_essence()
 	await _test_breath()
@@ -148,6 +153,72 @@ func _test_three_full() -> void:
 	essence.add_essence(&"air", 1.0)
 	check(essence.fusion_pair() == ([&"water", &"air"] as Array[StringName]) and essence.fusion_recipe().result.id == &"lightning",
 			"of three full bars, the two that received essence last fuse (air + water = lightning)")
+
+
+## A full bar keeps its fill: the second bar grows at the cost of the bars not full,
+## so two bars reach 100 even when the other two hold essence.
+func _test_full_bar_kept() -> void:
+	var essence: DragonEssence = DragonEssence.new(_empty_config())
+	essence.set_fill(&"fire", 100.0)
+	essence.set_fill(&"water", 60.0)
+	essence.set_fill(&"air", 60.0)
+	var added: float = essence.add_essence(&"water", 40.0)
+	check(is_equal_approx(added, 40.0) and is_equal_approx(essence.fill_of(&"fire"), 100.0)
+			and is_equal_approx(essence.fill_of(&"air"), 20.0) and essence.is_fusing(),
+			"over the capacity a full bar gives nothing: water reaches 100 from air, fire stays full and they fuse (%s)" % [essence.to_dictionary()])
+	var spread: DragonEssence = DragonEssence.new(_empty_config())
+	spread.set_fill(&"fire", 100.0)
+	spread.set_fill(&"air", 30.0)
+	spread.set_fill(&"earth", 30.0)
+	spread.set_fill(&"water", 60.0)
+	spread.add_essence(&"water", 20.0)
+	check(is_equal_approx(spread.fill_of(&"fire"), 100.0) and is_equal_approx(spread.fill_of(&"air"), 20.0)
+			and is_equal_approx(spread.fill_of(&"earth"), 20.0), "the bars not full give in proportion, as before (%s)" % [spread.to_dictionary()])
+
+
+## Fire + earth (lava) is remembered; then water + air (lightning) chains with it into
+## volcanic lightning, which spends the memory. A fusion that pairs with nothing in
+## the table is plain and becomes the new memory.
+func _test_chain() -> void:
+	var essence: DragonEssence = DragonEssence.new(_empty_config())
+	var duration: float = essence.config.fusion_duration
+	essence.set_fill(&"fire", 100.0)
+	essence.set_fill(&"earth", 100.0)
+	check(essence.fusion_spell().id == &"lava" and not essence.is_chained_fusion() and essence.fusion_memory() == null,
+			"the first fusion is plain (fire + earth = lava), nothing remembered yet")
+	essence.update(duration + 0.1)
+	check(not essence.is_fusing() and essence.fusion_memory() != null and essence.fusion_memory().id == &"lava",
+			"after the fusion the dragon remembers lava")
+	essence.set_fill(&"water", 100.0)
+	essence.set_fill(&"air", 100.0)
+	var breath: Dictionary = essence.breath()
+	check(essence.is_chained_fusion() and (breath["spell"] as SpellData).id == &"volcanic_lightning"
+			and essence.fusion_memory() == null, "water + air (lightning) after lava chains into volcanic lightning and spends the memory")
+	check(essence.fusion_recipe().result.id == &"lightning", "the pair's own recipe stays lightning")
+	essence.update(duration + 0.1)
+	check(essence.fusion_memory() == null, "a chain is not remembered")
+	essence.set_fill(&"fire", 100.0)
+	essence.set_fill(&"water", 100.0)
+	essence.update(duration + 0.1)
+	essence.set_fill(&"air", 100.0)
+	essence.set_fill(&"earth", 100.0)
+	check(essence.fusion_spell().id == &"sandstorm" and not essence.is_chained_fusion() and essence.fusion_memory().id == &"steam",
+			"steam then sandstorm pair with nothing: the fusion is plain, steam stays remembered until it ends")
+	essence.update(duration + 0.1)
+	check(essence.fusion_memory().id == &"sandstorm", "a plain fusion replaces the memory")
+
+
+func _test_chain_off() -> void:
+	var config: DragonConfig = _empty_config()
+	config.fusion_chains = false
+	var essence: DragonEssence = DragonEssence.new(config)
+	essence.set_fill(&"fire", 100.0)
+	essence.set_fill(&"earth", 100.0)
+	essence.update(config.fusion_duration + 0.1)
+	essence.set_fill(&"water", 100.0)
+	essence.set_fill(&"air", 100.0)
+	check(essence.fusion_memory() == null and essence.fusion_spell().id == &"lightning" and not essence.is_chained_fusion(),
+			"with fusion_chains off nothing is remembered and every fusion is plain")
 
 
 func _test_recipes() -> void:
@@ -335,6 +406,12 @@ func _test_telemetry(game: Game) -> void:
 			and int(part["switches"]) >= 1 and int(part["fusions"]) == 1, "pickups by element, switches and fusions are counted")
 	check(types.has("pickup") and types.has("switch") and types.has("fusion_start") and types.has("fusion_end") and timed,
 			"every dragon event is logged with its time")
+	var start: Dictionary = {}
+	for event: Dictionary in part["events"]:
+		if event["type"] == "fusion_start":
+			start = event
+	check(start.get("spell", "") == "steam" and start.get("chain", true) == false,
+			"a fusion's start logs its spell and whether it chained (%s)" % [start])
 	check(int(record["spell_uses"].get("dragon_test", 0)) == 1 and int(record["spell_damage"].get("dragon_test", 0)) == 7,
 			"the dragon's breaths count as spell uses and spell damage")
 	check(JSON.parse_string(JSON.stringify(record)) is Dictionary, "the line with the dragon part is valid JSON")

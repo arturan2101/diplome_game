@@ -44,6 +44,9 @@ extends Resource
 @export var fusion_duration: float = 15.0
 @export var fusion_level: int = 1
 @export var fusion_reset_fill: float = 30.0
+## After a fusion the dragon remembers its spell; the next fusion whose spell pairs with
+## the remembered one in the fusion table breathes their merged spell (stage 61).
+@export var fusion_chains: bool = true
 
 @export_group("Essence")
 ## Essence one fallen enemy drops; an elite drops elite_multiplier times as much, a

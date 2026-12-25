@@ -449,9 +449,14 @@ func _on_dragon_switched(element: StringName) -> void:
 func _on_fusion_event(first: StringName, second: StringName, type: String) -> void:
 	if not _is_section_active:
 		return
+	var event: Dictionary = {"type": type, "elements": [String(first), String(second)]}
 	if type == "fusion_start":
 		_dragon_fusions += 1
-	_add_dragon_event({"type": type, "elements": [String(first), String(second)]})
+		# The breathed spell, and whether it chained with the remembered one (stage 61).
+		var spell: SpellData = _dragon.essence.fusion_spell()
+		event["spell"] = String(spell.id) if spell != null else ""
+		event["chain"] = _dragon.essence.is_chained_fusion()
+	_add_dragon_event(event)
 
 
 func _add_dragon_event(event: Dictionary) -> void:

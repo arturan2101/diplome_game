@@ -2,8 +2,9 @@ class_name DragonPanel
 extends Control
 ## The dragon's four essence bars in the HUD (stage 60, ExperimentConfig.dragon_core):
 ## one upright bar per element in its colour, marks at the level thresholds, a frame
-## around the breathed element, the two fusing bars blinking, and one line of text
-## under them: the fusion's time left or the switch cooldown. Drawn in code
+## around the breathed element, the two fusing bars blinking, and two lines of text
+## under them: the fusion's time left or the switch cooldown, and the remembered spell
+## of the last fusion in its colour (stage 61, a chain waits for it). Drawn in code
 ## (placeholder, no sprites); the Hud makes it in bind_dragon().
 
 @export var bar_size: Vector2 = Vector2(6.0, 22.0)
@@ -30,7 +31,7 @@ func _init() -> void:
 func bind(target: Dragon) -> void:
 	dragon = target
 	var count: int = target.config.elements.size()
-	custom_minimum_size = Vector2(count * bar_size.x + (count - 1) * bar_gap, bar_size.y + text_gap + text_size)
+	custom_minimum_size = Vector2(count * bar_size.x + (count - 1) * bar_gap, bar_size.y + 2.0 * (text_gap + text_size))
 	size = custom_minimum_size
 	queue_redraw()
 
@@ -40,16 +41,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## The status line: "Fusion 12s", "Switch 4s" or "".
+## The status line: "Fusion 12s" ("Chain 12s" when it spent the memory), "Switch 4s"
+## or "".
 func status_text() -> String:
 	if dragon == null or dragon.essence == null:
 		return ""
 	var essence: DragonEssence = dragon.essence
 	if essence.is_fusing():
-		return "Fusion %ds" % ceili(essence.fusion_time_left())
+		return ("Chain %ds" if essence.is_chained_fusion() else "Fusion %ds") % ceili(essence.fusion_time_left())
 	if essence.switch_time_left() > 0.0:
 		return "Switch %ds" % ceili(essence.switch_time_left())
 	return ""
+
+
+## The memory line: "Mem Lava" while a fusion's spell is remembered, else "".
+func memory_text() -> String:
+	if dragon == null or dragon.essence == null or dragon.essence.fusion_memory() == null:
+		return ""
+	return "Mem %s" % dragon.essence.fusion_memory().display_name
 
 
 func _draw() -> void:
@@ -79,7 +88,12 @@ func _draw() -> void:
 			draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), mark_color)
 		if i == selected or fusing:
 			draw_rect(rect.grow(1.0), selected_color, false, 1.0)
+	var font: Font = get_theme_font(&"font", &"Label")
+	var line_y: float = bar_size.y + text_gap + text_size
 	var text: String = status_text()
 	if not text.is_empty():
-		var font: Font = get_theme_font(&"font", &"Label")
-		draw_string(font, Vector2(0.0, bar_size.y + text_gap + text_size), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, text_color)
+		draw_string(font, Vector2(0.0, line_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, text_color)
+	var memory: String = memory_text()
+	if not memory.is_empty():
+		draw_string(font, Vector2(0.0, line_y + text_gap + text_size), memory, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size,
+				essence.fusion_memory().color)
