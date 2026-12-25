@@ -23,6 +23,8 @@ var player: Player = null
 ## One Spell node per spell breathed so far (each keeps its own cooldown).
 var _spells: Dictionary = {}
 var _age: float = 0.0
+## The switch action was held last frame (a press switches once, on its first frame).
+var _switch_held: bool = false
 
 
 func _init() -> void:
@@ -75,9 +77,20 @@ func _physics_process(delta: float) -> void:
 	essence.update(delta)
 	if player.health.is_dead() or GameManager.is_run_over:
 		return
-	if InputMap.has_action(DragonEssence.SWITCH_ACTION) and Input.is_action_just_pressed(DragonEssence.SWITCH_ACTION):
-		try_switch()
+	_read_switch()
 	_breathe()
+
+
+## The switch action (key Q, the HUD's button, the bot): one switch per press. Read as
+## "held now, not held last frame" rather than is_action_just_pressed, so a press made
+## by a node that runs after the dragon in the same frame is not missed.
+func _read_switch() -> void:
+	if not InputMap.has_action(DragonEssence.SWITCH_ACTION):
+		return
+	var held: bool = Input.is_action_pressed(DragonEssence.SWITCH_ACTION)
+	if held and not _switch_held:
+		try_switch()
+	_switch_held = held
 
 
 func _follow_point() -> Vector2:

@@ -94,6 +94,8 @@ var _parry_target: Enemy = null
 var _skill_pressed_last_frame: bool = false
 ## Spell slot actions pressed this frame, released on the next one.
 var _spells_pressed: Array[StringName] = []
+## The dragon switch is held this frame (released on the next).
+var _dragon_pressed: bool = false
 var _hesitation_left: float = 0.0
 var _jitter_angle: float = 0.0
 var _jitter_time_left: float = 0.0
@@ -157,6 +159,7 @@ func _physics_process(delta: float) -> void:
 	var noticed: Enemy = _target if _target_time >= profile.reaction_time else null
 	var stand_still: bool = _handle_attack(player, noticed, delta)
 	_handle_spells(player, noticed)
+	_handle_dragon()
 	_move(player, _movement_direction(player, noticed, delta, stand_still))
 	_handle_interact(player)
 
@@ -500,6 +503,30 @@ func _handle_spells(player: Player, enemy: Enemy) -> void:
 			return
 
 
+## The dragon (stage 60): keeps the strongest element. When the switch is ready and
+## another bar at the first level is fuller than the breathed one, presses the switch
+## (one frame); the switch goes to the next element in order, so with three usable
+## bars it may take two switches to reach the fullest.
+func _handle_dragon() -> void:
+	if _dragon_pressed:
+		Input.action_release(DragonEssence.SWITCH_ACTION)
+		_dragon_pressed = false
+		return
+	if game.dragon == null or not is_instance_valid(game.dragon) or game.dragon.essence == null:
+		return
+	var essence: DragonEssence = game.dragon.essence
+	if not essence.can_switch():
+		return
+	var current: int = essence.breath_index()
+	var fullest: int = essence.fullest_index()
+	if fullest < 0 or fullest == current:
+		return
+	if current >= 0 and essence.fills[fullest] <= essence.fills[current] + DragonEssence.EPSILON:
+		return
+	Input.action_press(DragonEssence.SWITCH_ACTION)
+	_dragon_pressed = true
+
+
 func _release_spells() -> void:
 	for action: StringName in _spells_pressed:
 		Input.action_release(action)
@@ -638,6 +665,9 @@ func _set_attack(pressed: bool) -> void:
 
 func _release_everything() -> void:
 	_release_spells()
+	if _dragon_pressed:
+		Input.action_release(DragonEssence.SWITCH_ACTION)
+		_dragon_pressed = false
 	Input.action_release(&"interact")
 	Input.action_release(&"skill")
 	_skill_pressed_last_frame = false

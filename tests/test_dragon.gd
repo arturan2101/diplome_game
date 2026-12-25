@@ -279,6 +279,8 @@ func _test_game() -> void:
 	await physics_frames(1)
 	check(essence.breath_element() == &"fire" and game.hud.dragon_panel.status_text() == "Switch %ds" % ceili(game.dragon_config.switch_cooldown),
 			"the switch action moves the breath to the next element and the HUD shows the cooldown")
+	await _test_telemetry(game)
+	await _test_bot(game)
 	game.queue_free()
 	await physics_frames(2)
 	GameManager.config = GameManager.load_config("full")
@@ -292,3 +294,65 @@ func _test_game() -> void:
 	Telemetry.write_enabled = write_was
 	GameManager.config = GameManager.DEFAULT_CONFIG
 	await physics_frames(3)
+
+
+## The section line gets a "dragon" part (bars on entry and exit, pickups by element,
+## switches, fusions, timed events); breaths count as spell uses and damage; the
+## director's PlayerState carries the bars.
+func _test_telemetry(game: Game) -> void:
+	var dragon: Dragon = game.dragon
+	var essence: DragonEssence = dragon.essence
+	dragon.collect(&"water", 12.0)
+	essence.update(game.dragon_config.switch_cooldown + 0.1)
+	essence.try_switch()
+	essence.set_fill(&"earth", 0.0)
+	essence.set_fill(&"fire", game.dragon_config.max_fill)
+	essence.set_fill(&"water", game.dragon_config.max_fill)
+	check(essence.is_fusing(), "two full bars start a fusion in the game")
+	essence.update(game.dragon_config.fusion_duration + 0.1)
+	dragon.breath_cast.emit(&"dragon_test")
+	dragon.breath_damage.emit(&"dragon_test", 7)
+	var state: PlayerState = game._make_player_state()
+	check(state.dragon_essence == essence.to_dictionary() and not state.dragon_essence.is_empty(),
+			"the director's PlayerState carries the four bars")
+	var record: Dictionary = Telemetry.end_section(false)
+	check(record.has("dragon") and bool(record["config"].get("dragon_core", false)), "the section line has the dragon part and the flag")
+	if not record.has("dragon"):
+		return
+	var part: Dictionary = record["dragon"]
+	var types: Array[String] = []
+	var timed: bool = true
+	for event: Dictionary in part["events"]:
+		types.append(String(event["type"]))
+		timed = timed and event.has("t")
+	check(part["entry"] == {"fire": 0.0, "water": 0.0, "air": 0.0, "earth": 34.0} and part["exit"] == essence.to_dictionary(),
+			"the dragon part keeps the bars on entry and exit")
+	check(is_equal_approx(float(part["pickups"].get("water", 0.0)), game.dragon_config.max_fill) and int(part["switches"]) == types.count("switch")
+			and int(part["switches"]) >= 1 and int(part["fusions"]) == 1, "pickups by element, switches and fusions are counted")
+	check(types.has("pickup") and types.has("switch") and types.has("fusion_start") and types.has("fusion_end") and timed,
+			"every dragon event is logged with its time")
+	check(int(record["spell_uses"].get("dragon_test", 0)) == 1 and int(record["spell_damage"].get("dragon_test", 0)) == 7,
+			"the dragon's breaths count as spell uses and spell damage")
+	check(JSON.parse_string(JSON.stringify(record)) is Dictionary, "the line with the dragon part is valid JSON")
+
+
+## The bot keeps the strongest element: with the switch ready and a fuller bar it
+## presses the switch.
+func _test_bot(game: Game) -> void:
+	var essence: DragonEssence = game.dragon.essence
+	essence.update(game.dragon_config.switch_cooldown + 0.1)
+	for element: StringName in game.dragon_config.elements:
+		essence.set_fill(element, 0.0)
+	essence.set_fill(&"earth", 40.0)
+	essence.set_fill(&"fire", 80.0)
+	var held: StringName = essence.breath_element()
+	var bot: BotPlayer = game.add_bot()
+	await physics_frames(4)
+	check(held == &"earth" and essence.breath_element() == &"fire", "the bot switches to the fuller bar")
+	await physics_frames(2)
+	var switched_to: StringName = essence.breath_element()
+	essence.update(game.dragon_config.switch_cooldown + 0.1)
+	await physics_frames(4)
+	check(switched_to == &"fire" and essence.breath_element() == &"fire", "the bot keeps the strongest element")
+	bot.queue_free()
+	await physics_frames(1)

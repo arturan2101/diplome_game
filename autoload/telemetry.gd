@@ -63,6 +63,15 @@ var _skill_uses: int = 0
 ## Spell casts and spell damage by spell id, apart from weapon attacks.
 var _spell_uses: Dictionary = {}
 var _spell_damage: Dictionary = {}
+## The dragon companion (stage 60, dragon_core), null without it; its section data: the
+## bars on entry, essence picked up by element, switches, fusions and every event with
+## its time in the section.
+var _dragon: Dragon = null
+var _dragon_entry: Dictionary = {}
+var _dragon_pickups: Dictionary = {}
+var _dragon_switches: int = 0
+var _dragon_fusions: int = 0
+var _dragon_events: Array[Dictionary] = []
 var _coins_at_start: int = 0
 ## Ruin shards owned at the start of the section (Progress.run_shards).
 var _shards_at_start: int = 0
@@ -122,6 +131,11 @@ func begin_section(plan: SectionPlan, layout: SectionLayout, player: Player) -> 
 	_skill_uses = 0
 	_spell_uses = {}
 	_spell_damage = {}
+	_dragon_entry = _dragon.essence.to_dictionary() if _has_dragon() else {}
+	_dragon_pickups = {}
+	_dragon_switches = 0
+	_dragon_fusions = 0
+	_dragon_events = []
 	_coins_at_start = GameManager.coins
 	_shards_at_start = Progress.run_shards
 	_traps = layout.traps.duplicate()
@@ -267,6 +281,8 @@ func end_section(died: bool) -> Dictionary:
 		"p": snappedf(result, SHARE_STEP),
 		"skill": snappedf(skill, SHARE_STEP),
 	}
+	if _has_dragon():
+		record["dragon"] = _dragon_record()
 	history.append(record)
 	if write_enabled:
 		_append_line(JSON.stringify(record))
@@ -382,6 +398,72 @@ func _track(player: Player) -> void:
 		player.spell_book.spell_cast.connect(_on_spell_cast)
 		player.spell_book.spell_damage_dealt.connect(_on_spell_damage)
 	_connect_weapons()
+
+
+## Counts the dragon's breaths as spell uses and damage and records its events (the
+## game calls this when it makes the dragon; only with dragon_core).
+func track_dragon(dragon: Dragon) -> void:
+	if dragon == _dragon:
+		return
+	_dragon = dragon
+	dragon.breath_cast.connect(_on_spell_cast)
+	dragon.breath_damage.connect(_on_spell_damage)
+	dragon.essence.essence_added.connect(_on_essence_added)
+	dragon.essence.switched.connect(_on_dragon_switched)
+	dragon.essence.fusion_started.connect(_on_fusion_event.bind("fusion_start"))
+	dragon.essence.fusion_ended.connect(_on_fusion_event.bind("fusion_end"))
+
+
+func _has_dragon() -> bool:
+	return is_instance_valid(_dragon) and _dragon.essence != null
+
+
+## The "dragon" part of a section line (only with the dragon, so the lines of every
+## other series stay as they were).
+func _dragon_record() -> Dictionary:
+	return {
+		"entry": _dragon_entry,
+		"exit": _dragon.essence.to_dictionary(),
+		"pickups": _rounded_values(_dragon_pickups),
+		"switches": _dragon_switches,
+		"fusions": _dragon_fusions,
+		"events": _dragon_events.duplicate(),
+	}
+
+
+func _on_essence_added(element: StringName, amount: float) -> void:
+	if not _is_section_active:
+		return
+	var key: String = String(element)
+	_dragon_pickups[key] = float(_dragon_pickups.get(key, 0.0)) + amount
+	_add_dragon_event({"type": "pickup", "element": key, "amount": snappedf(amount, SHARE_STEP)})
+
+
+func _on_dragon_switched(element: StringName) -> void:
+	if not _is_section_active:
+		return
+	_dragon_switches += 1
+	_add_dragon_event({"type": "switch", "element": String(element)})
+
+
+func _on_fusion_event(first: StringName, second: StringName, type: String) -> void:
+	if not _is_section_active:
+		return
+	if type == "fusion_start":
+		_dragon_fusions += 1
+	_add_dragon_event({"type": type, "elements": [String(first), String(second)]})
+
+
+func _add_dragon_event(event: Dictionary) -> void:
+	event["t"] = snappedf(_time, TIME_STEP)
+	_dragon_events.append(event)
+
+
+func _rounded_values(source: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for key: Variant in source:
+		result[key] = snappedf(float(source[key]), SHARE_STEP)
+	return result
 
 
 ## Weapons are child nodes of the player; new ones appear when a chest is opened.

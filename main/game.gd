@@ -502,6 +502,8 @@ func _make_player_state() -> PlayerState:
 		state.results.append(float(record["p"]))
 		state.phases.append(StringName(record["phase"]))
 	state.recent_damage = Telemetry.recent_damage(RECENT_SECTIONS)
+	if dragon != null:
+		state.dragon_essence = dragon.essence.to_dictionary()
 	if not Telemetry.history.is_empty():
 		state.weapon_use = Telemetry.history[Telemetry.history.size() - 1]["weapon_use"]
 	return state
@@ -531,6 +533,7 @@ func _make_dragon() -> void:
 	add_child(dragon)
 	if hud != null:
 		hud.bind_dragon(dragon)
+	Telemetry.track_dragon(dragon)
 
 
 ## True if the hero finds, buys and is offered spells: the spells are on and the dragon

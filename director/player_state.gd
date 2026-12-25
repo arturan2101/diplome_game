@@ -39,3 +39,6 @@ var weapon_use: Dictionary = {}
 var coins: int = 0
 var glade_purchases: Array[String] = []
 var glade_coins_spent: int = 0
+## The dragon companion's bars {element: fill 0-100} (stage 60, dragon_core); empty
+## without the dragon. No director reads it yet.
+var dragon_essence: Dictionary = {}
