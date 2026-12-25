@@ -132,7 +132,11 @@ func start(chosen: SandboxSetup) -> void:
 func _make_dragon() -> void:
 	dragon = Dragon.new()
 	dragon.name = "Dragon"
-	dragon.setup(player, DRAGON_CONFIG)
+	var config: DragonConfig = DRAGON_CONFIG
+	if not config.looks.is_empty():
+		config = DRAGON_CONFIG.duplicate() as DragonConfig
+		config.frames = config.looks[clampi(setup.dragon_look, 0, config.looks.size() - 1)]
+	dragon.setup(player, config)
 	add_child(dragon)
 	hud.bind_dragon(dragon)
 	dragon_panel = SandboxDragonPanel.new()

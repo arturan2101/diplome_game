@@ -10,13 +10,13 @@ const UI_THEME: Theme = preload("res://ui/ruins_ui_theme.tres")
 const EMPTY_TEXT: String = "0"
 const FULL_TEXT: String = "100"
 
-## Where the rows stand on the screen (top middle, under the place's name, away from
-## the hero's start and the touch controls).
-@export var panel_position: Vector2 = Vector2(250.0, 30.0)
+## Where the rows stand on the screen (top right, under the coins: away from the
+## hero's start, the boss's bar and the touch controls).
+@export var panel_position: Vector2 = Vector2(522.0, 46.0)
 ## What the middle button adds.
 @export var fill_step: float = 25.0
 @export var button_size: Vector2 = Vector2(22.0, 11.0)
-@export var name_width: float = 28.0
+@export var name_width: float = 26.0
 @export var text_size: int = 8
 @export var row_gap: int = 1
 

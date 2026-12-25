@@ -60,10 +60,27 @@ extends Resource
 @export var default_element: StringName = &"earth"
 
 @export_group("Look")
-## Where the dragon flies relative to the hero, how fast it catches up (share of the gap
-## a second), its placeholder size; the orbs' size, the distance from the dragon at which
-## they fly to it, their speed, and seconds they stay (0 = until the section ends).
-@export var follow_offset: Vector2 = Vector2(-14.0, -14.0)
+## The dragon's flight loops (fly_down, fly_right, fly_up, fly_left; 40x40 frames, the
+## body's centre in the middle; the left view is drawn, never a flipped right one).
+## null = the placeholder diamond (dragon_size).
+@export var frames: SpriteFrames = preload("res://assets/art/characters/dragon/dragon_red_frames.tres")
+## Every dragon the author keeps and their names (the proving ground picks one; how a
+## player gets one is not decided yet).
+@export var looks: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_teal_frames.tres")]
+@export var look_names: PackedStringArray = ["Red", "Teal"]
+## Flight shadow: a dark ellipse on the floor this far under the dragon's centre.
+@export var shadow_size: Vector2 = Vector2(14.0, 4.0)
+@export var shadow_color: Color = Color(0.059, 0.055, 0.078, 0.6)
+@export var shadow_drop: float = 22.0
+## During a fusion the sprite is tinted this much towards the two elements' colours in
+## turn (until the fusion aura art comes).
+@export var fusion_tint: float = 0.35
+## Where the dragon flies relative to the hero (mirrored when the hero faces left), how
+## fast it catches up (share of the gap a second), the placeholder's size; the orbs'
+## size, the distance from the dragon at which they fly to it, their speed, and seconds
+## they stay (0 = until the section ends).
+@export var follow_offset: Vector2 = Vector2(-18.0, -20.0)
 @export var follow_rate: float = 6.0
 @export var dragon_size: float = 6.0
 @export var orb_radius: float = 3.0

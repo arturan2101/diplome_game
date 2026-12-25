@@ -7,7 +7,9 @@ extends Node2D
 ## breaths are the game's own spells (Spell nodes, children of the dragon, cast with the
 ## hero as caster, so the hero's spell power and the damage reports work as for spells;
 ## they start from the dragon: Spell.origin_node). Numbers in DragonConfig.
-## Placeholder look: a diamond with wings in the colour of the breathed element.
+## Look: the flight loop of DragonConfig.frames in the hero's facing (4 directions, a
+## real left view), a flight shadow on the floor; without frames a placeholder diamond in
+## the breathed element's colour.
 
 ## Every breath and the damage it does (the telemetry counts them as spell uses).
 signal breath_cast(spell_id: StringName)
@@ -16,6 +18,10 @@ signal breath_damage(spell_id: StringName, amount: int)
 const GROUP: StringName = &"dragon"
 ## The breath aims this far when the spell has no auto-aim radius of its own (an aura).
 const DEFAULT_REACH: float = 72.0
+const FLY_DOWN: StringName = &"fly_down"
+const FLY_RIGHT: StringName = &"fly_right"
+const FLY_UP: StringName = &"fly_up"
+const FLY_LEFT: StringName = &"fly_left"
 
 var config: DragonConfig = null
 var essence: DragonEssence = null
@@ -25,6 +31,8 @@ var _spells: Dictionary = {}
 var _age: float = 0.0
 ## The switch action was held last frame (a press switches once, on its first frame).
 var _switch_held: bool = false
+## The flight loop (null without frames: the placeholder is drawn).
+var sprite: AnimatedSprite2D = null
 
 
 func _init() -> void:
@@ -37,6 +45,13 @@ func setup(hero: Player, dragon_config: DragonConfig) -> void:
 	config = dragon_config
 	essence = DragonEssence.new(config)
 	z_index = hero.draw_order - 1
+	if config.frames != null:
+		sprite = AnimatedSprite2D.new()
+		sprite.name = "Sprite"
+		sprite.sprite_frames = config.frames
+		sprite.centered = true
+		add_child(sprite)
+		sprite.play(FLY_DOWN)
 
 
 func _ready() -> void:
@@ -74,6 +89,7 @@ func _physics_process(delta: float) -> void:
 	if player == null or not is_instance_valid(player) or essence == null:
 		return
 	global_position = global_position.lerp(_follow_point(), 1.0 - exp(-config.follow_rate * delta))
+	_update_sprite()
 	essence.update(delta)
 	if player.health.is_dead() or GameManager.is_run_over:
 		return
@@ -91,6 +107,28 @@ func _read_switch() -> void:
 	if held and not _switch_held:
 		try_switch()
 	_switch_held = held
+
+
+## The flight loop in the hero's facing; tinted in turn towards the two fusing colours.
+func _update_sprite() -> void:
+	if sprite == null:
+		return
+	var animation: StringName = animation_for(player.facing)
+	if sprite.animation != animation and sprite.sprite_frames.has_animation(animation):
+		sprite.play(animation)
+	var tint: Color = Color.WHITE
+	if essence.is_fusing():
+		var pair: Array[StringName] = essence.fusion_pair()
+		var turn: int = int(_age * 6.0) % 2
+		tint = Color.WHITE.lerp(config.color_of(config.index_of(pair[turn])), config.fusion_tint)
+	sprite.modulate = tint
+
+
+## The flight loop of a facing: the stronger axis picks one of the four views.
+static func animation_for(facing: Vector2) -> StringName:
+	if absf(facing.x) >= absf(facing.y):
+		return FLY_LEFT if facing.x < 0.0 else FLY_RIGHT
+	return FLY_UP if facing.y < 0.0 else FLY_DOWN
 
 
 func _follow_point() -> Vector2:
@@ -144,6 +182,9 @@ func get_spell(spell_data: SpellData) -> Spell:
 func _draw() -> void:
 	if config == null or essence == null:
 		return
+	_draw_shadow()
+	if sprite != null:
+		return
 	var size: float = config.dragon_size
 	var index: int = essence.breath_index()
 	var color: Color = config.color_of(index) if index >= 0 else Color(0.6, 0.6, 0.6)
@@ -157,3 +198,12 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(size * 2.0, -flap), Vector2(0.0, -size * 0.3), Vector2(size * 0.6, size * 0.4)]), color.darkened(0.3))
 	draw_colored_polygon(PackedVector2Array([Vector2(0.0, -size), Vector2(size * 0.6, 0.0), Vector2(0.0, size), Vector2(-size * 0.6, 0.0)]), color)
 	draw_circle(Vector2(0.0, -size * 0.5), size * 0.15, Color.BLACK)
+
+
+## The flight shadow: a flat dark ellipse on the floor under the dragon.
+func _draw_shadow() -> void:
+	if config.shadow_size.x <= 0.0:
+		return
+	draw_set_transform(Vector2(0.0, config.shadow_drop), 0.0, Vector2(1.0, config.shadow_size.y / config.shadow_size.x))
+	draw_circle(Vector2.ZERO, config.shadow_size.x * 0.5, config.shadow_color)
+	draw_set_transform(Vector2.ZERO)

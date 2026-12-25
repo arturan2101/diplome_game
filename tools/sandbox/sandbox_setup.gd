@@ -49,6 +49,8 @@ static var last: SandboxSetup = null
 ## The dragon companion (stage 60): the hero gets no elements of their own (the chosen
 ## ones are ignored), the dragon breathes, enemies drop essence, and buttons set the bars.
 @export var dragon: bool = false
+## Which of DragonConfig.looks the dragon wears.
+@export var dragon_look: int = 0
 ## Ids of the enemies the first room's waves are made of, and how many in a wave.
 @export var enemy_ids: Array[StringName] = DEFAULT_ENEMIES.duplicate()
 @export var wave_size: int = 8

@@ -27,6 +27,7 @@ func run() -> void:
 	_test_enemy_essence()
 	await _test_breath()
 	await _test_orbs()
+	await _test_look()
 	await _test_game()
 
 
@@ -359,3 +360,27 @@ func _test_bot(game: Game) -> void:
 	check(switched_to == &"fire" and essence.breath_element() == &"fire", "the bot keeps the strongest element")
 	bot.queue_free()
 	await physics_frames(1)
+
+
+## The dragon wears its flight loops: the view follows the hero's facing (a real left
+## view, never a flipped right one), the dragon stays under the hero.
+func _test_look() -> void:
+	check(Dragon.animation_for(Vector2.LEFT) == Dragon.FLY_LEFT and Dragon.animation_for(Vector2.RIGHT) == Dragon.FLY_RIGHT
+			and Dragon.animation_for(Vector2.UP) == Dragon.FLY_UP and Dragon.animation_for(Vector2(0.3, 0.9)) == Dragon.FLY_DOWN,
+			"the stronger axis of the facing picks one of the four views")
+	var config: DragonConfig = load(CONFIG) as DragonConfig
+	var frames_ok: bool = config.frames != null and config.looks.size() == config.look_names.size()
+	for look: SpriteFrames in config.looks:
+		for animation: StringName in [Dragon.FLY_DOWN, Dragon.FLY_RIGHT, Dragon.FLY_UP, Dragon.FLY_LEFT]:
+			frames_ok = frames_ok and look.has_animation(animation) and look.get_frame_count(animation) > 0
+	check(frames_ok, "every dragon look has the four flight loops")
+	var dragon: Dragon = await _add_hero(Vector2(4000.0, 2000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
+	dragon.player.facing = Vector2.LEFT
+	await physics_frames(2)
+	check(dragon.sprite != null and dragon.sprite.animation == Dragon.FLY_LEFT and not dragon.sprite.flip_h and dragon.sprite.is_playing(),
+			"the hero facing left: the dragon plays its left view, not flipped")
+	check(dragon.z_index < dragon.player.z_index, "the dragon is drawn under the hero")
+	for node: Node in [dragon.player, dragon]:
+		node.queue_free()
+	await physics_frames(2)
+

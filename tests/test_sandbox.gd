@@ -77,6 +77,7 @@ func _test_screen() -> void:
 	setup.wave_size = 12
 	setup.immortal = false
 	setup.dragon = true
+	setup.dragon_look = 1
 	var screen: SandboxSetupScreen = SandboxSetupScreen.new()
 	add_child(screen)
 	await physics_frames(1)
@@ -84,7 +85,7 @@ func _test_screen() -> void:
 	var read: SandboxSetup = screen.make_setup()
 	check(read.weapons[0] == SandboxSetup.WEAPONS[1] and read.weapons[1] == null and read.spells[0] == null
 			and read.spells[1].id == &"lightning" and read.spell_levels[1] == 3 and read.boss_id == &"tide_warden"
-			and read.enemy_ids == ([&"beetle"] as Array[StringName]) and read.wave_size == 12 and not read.immortal and read.dragon,
+			and read.enemy_ids == ([&"beetle"] as Array[StringName]) and read.wave_size == 12 and not read.immortal and read.dragon and read.dragon_look == 1,
 			"the setup screen shows a setup and reads the same one back")
 	screen.get_spell_option(0).select(spells.find(_spell(spells, &"steam")) + 1)
 	screen.get_spell_level_option(0).select(2)

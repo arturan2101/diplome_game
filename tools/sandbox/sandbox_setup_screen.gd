@@ -23,6 +23,7 @@ var _spell_level_options: Array[OptionButton] = []
 var _power_option: OptionButton = null
 var _immortal_box: CheckBox = null
 var _dragon_box: CheckBox = null
+var _look_option: OptionButton = null
 var _boss_option: OptionButton = null
 var _wave_option: OptionButton = null
 var _enemy_boxes: Dictionary = {}
@@ -64,6 +65,8 @@ func _ready() -> void:
 	grid.add_child(_dragon_box)
 	_boss_option = _option(grid, "Boss", _bosses.map(func(item: EnemyData) -> String: return item.display_name))
 	_wave_option = _option(grid, "Wave size", Array(SandboxSetup.WAVE_SIZES).map(func(value: int) -> String: return str(value)))
+	_look_option = _option(grid, "Dragon look", Array(Sandbox.DRAGON_CONFIG.look_names))
+	_pad(grid, 2)
 	var enemies_label: Label = Label.new()
 	enemies_label.text = "Enemies in the waves"
 	column.add_child(enemies_label)
@@ -155,6 +158,7 @@ func show_setup(setup: SandboxSetup) -> void:
 	_power_option.select(maxi(Array(SandboxSetup.SPELL_POWERS).find(setup.spell_power), 0))
 	_immortal_box.button_pressed = setup.immortal
 	_dragon_box.button_pressed = setup.dragon
+	_look_option.select(clampi(setup.dragon_look, 0, maxi(_look_option.item_count - 1, 0)))
 	_boss_option.select(maxi(_bosses.map(func(item: EnemyData) -> StringName: return item.id).find(setup.boss_id), 0))
 	_wave_option.select(maxi(Array(SandboxSetup.WAVE_SIZES).find(setup.wave_size), 0))
 	for id: StringName in _enemy_boxes:
@@ -177,6 +181,7 @@ func make_setup() -> SandboxSetup:
 	setup.spell_power = SandboxSetup.SPELL_POWERS[_power_option.selected]
 	setup.immortal = _immortal_box.button_pressed
 	setup.dragon = _dragon_box.button_pressed
+	setup.dragon_look = maxi(_look_option.selected, 0)
 	setup.boss_id = _bosses[_boss_option.selected].id if not _bosses.is_empty() else &""
 	setup.wave_size = SandboxSetup.WAVE_SIZES[_wave_option.selected]
 	setup.enemy_ids.clear()
