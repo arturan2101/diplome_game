@@ -135,7 +135,7 @@ func _make_dragon() -> void:
 	var config: DragonConfig = DRAGON_CONFIG
 	if not config.looks.is_empty():
 		config = DRAGON_CONFIG.duplicate() as DragonConfig
-		config.frames = config.looks[clampi(setup.dragon_look, 0, config.looks.size() - 1)]
+		config.apply_look(setup.dragon_look)
 	dragon.setup(player, config)
 	add_child(dragon)
 	hud.bind_dragon(dragon)

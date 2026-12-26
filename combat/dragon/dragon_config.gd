@@ -72,6 +72,20 @@ extends Resource
 @export var looks: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_teal_frames.tres")]
 @export var look_names: PackedStringArray = ["Red", "Teal"]
+## The look this dragon wears (an index of looks); apply_look() sets it with frames.
+@export var look: int = 0
+## The element looks of every dragon, look by look, each in the order of elements (red
+## fire, red water, red air, red earth, teal fire, ...): the dragon wears the set of the
+## element it breathes (stage 61), its plain look (frames) before it breathes any. Same
+## animations and frame counts as the plain look, so a swap keeps the current frame.
+@export var look_element_frames: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_fire_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_red_water_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_red_air_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_red_earth_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_teal_fire_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_teal_water_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_teal_air_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_teal_earth_frames.tres")]
 ## Flight shadow: a dark ellipse on the floor this far under the dragon's centre.
 @export var shadow_size: Vector2 = Vector2(14.0, 4.0)
 @export var shadow_color: Color = Color(0.059, 0.055, 0.078, 0.6)
@@ -90,6 +104,23 @@ extends Resource
 @export var orb_magnet_radius: float = 56.0
 @export var orb_speed: float = 160.0
 @export var orb_lifetime: float = 0.0
+
+
+## Wears look index (clamped): its plain flight loops and its element sets.
+func apply_look(index: int) -> void:
+	if looks.is_empty():
+		return
+	look = clampi(index, 0, looks.size() - 1)
+	frames = looks[look]
+
+
+## The flight loops for breathing this element (index): the worn look's set of that
+## element, else the plain look (frames), e.g. before the dragon breathes any (-1).
+func frames_for(element_index: int) -> SpriteFrames:
+	var at: int = look * elements.size() + element_index
+	if element_index >= 0 and element_index < elements.size() and at < look_element_frames.size() and look_element_frames[at] != null:
+		return look_element_frames[at]
+	return frames
 
 
 ## Index of an element id in elements, -1 if unknown.

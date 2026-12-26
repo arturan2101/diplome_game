@@ -109,10 +109,14 @@ func _read_switch() -> void:
 	_switch_held = held
 
 
-## The flight loop in the hero's facing; tinted in turn towards the two fusing colours.
+## The flight loop in the hero's facing, in the look of the breathed element; tinted in
+## turn towards the two fusing colours.
 func _update_sprite() -> void:
 	if sprite == null:
 		return
+	var wanted: SpriteFrames = config.frames_for(essence.breath_index())
+	if wanted != null and sprite.sprite_frames != wanted:
+		_swap_frames(wanted)
 	var animation: StringName = animation_for(player.facing)
 	if sprite.animation != animation and sprite.sprite_frames.has_animation(animation):
 		sprite.play(animation)
@@ -122,6 +126,19 @@ func _update_sprite() -> void:
 		var turn: int = int(_age * 6.0) % 2
 		tint = Color.WHITE.lerp(config.color_of(config.index_of(pair[turn])), config.fusion_tint)
 	sprite.modulate = tint
+
+
+## Puts on another look and keeps the animation, frame and progress (the element
+## looks have the same loops), so the wings do not jump.
+func _swap_frames(wanted: SpriteFrames) -> void:
+	var animation: StringName = sprite.animation
+	var frame: int = sprite.frame
+	var progress: float = sprite.frame_progress
+	sprite.sprite_frames = wanted
+	if not wanted.has_animation(animation):
+		return
+	sprite.play(animation)
+	sprite.set_frame_and_progress(mini(frame, wanted.get_frame_count(animation) - 1), progress)
 
 
 ## The flight loop of a facing: the stronger axis picks one of the four views.

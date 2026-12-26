@@ -451,12 +451,33 @@ func _test_look() -> void:
 		for animation: StringName in [Dragon.FLY_DOWN, Dragon.FLY_RIGHT, Dragon.FLY_UP, Dragon.FLY_LEFT]:
 			frames_ok = frames_ok and look.has_animation(animation) and look.get_frame_count(animation) > 0
 	check(frames_ok, "every dragon look has the four flight loops")
+	var sets_ok: bool = config.look_element_frames.size() == config.looks.size() * config.elements.size()
+	for at in config.look_element_frames.size():
+		var plain: SpriteFrames = config.looks[at / config.elements.size()]
+		var element_set: SpriteFrames = config.look_element_frames[at]
+		for animation: StringName in [Dragon.FLY_DOWN, Dragon.FLY_RIGHT, Dragon.FLY_UP, Dragon.FLY_LEFT]:
+			sets_ok = (sets_ok and element_set != null and element_set.has_animation(animation)
+					and element_set.get_frame_count(animation) == plain.get_frame_count(animation))
+	check(sets_ok, "every look has a set per element with the plain look's loops and frame counts")
+	var teal: DragonConfig = config.duplicate() as DragonConfig
+	teal.apply_look(1)
+	check(teal.frames == config.looks[1] and teal.frames_for(-1) == config.looks[1]
+			and teal.frames_for(2) == config.look_element_frames[config.elements.size() + 2],
+			"a look: its plain loops before any breath, its element's set (teal air) when breathing")
 	var dragon: Dragon = await _add_hero(Vector2(4000.0, 2000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
 	dragon.player.facing = Vector2.LEFT
 	await physics_frames(2)
 	check(dragon.sprite != null and dragon.sprite.animation == Dragon.FLY_LEFT and not dragon.sprite.flip_h and dragon.sprite.is_playing(),
 			"the hero facing left: the dragon plays its left view, not flipped")
 	check(dragon.z_index < dragon.player.z_index, "the dragon is drawn under the hero")
+	check(dragon.sprite.sprite_frames == dragon.config.frames, "breathing nothing, the dragon wears its plain look")
+	await physics_frames(3)
+	var frame: int = dragon.sprite.frame
+	dragon.essence.set_fill(&"water", 50.0)
+	await physics_frames(1)
+	check(dragon.sprite.sprite_frames == dragon.config.frames_for(1) and dragon.sprite.animation == Dragon.FLY_LEFT
+			and dragon.sprite.is_playing() and absi(dragon.sprite.frame - frame) <= 1,
+			"breathing water, it wears the water look and keeps its view and frame")
 	for node: Node in [dragon.player, dragon]:
 		node.queue_free()
 	await physics_frames(2)
