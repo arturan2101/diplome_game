@@ -76,6 +76,15 @@ func _test_second_wind() -> void:
 	health.take_damage(DamageInfo.new(9999, null, &"test"))
 	check(deaths[0] == 1 and health.is_dead(), "once")
 	await _stop(game)
+	game = await _start()
+	var row: HBoxContainer = game.hud.find_child("BoonRow", true, false) as HBoxContainer
+	game.apply_boss_reward(_reward(&"thorns"))
+	game.apply_boss_reward(_reward(&"second_wind"))
+	check(row.get_child_count() == 2, "the HUD shows the boons taken")
+	game.player.health.end_invulnerability()
+	game.player.health.take_damage(DamageInfo.new(9999, null, &"test"))
+	check(row.get_child_count() == 1, "a used second wind goes out")
+	await _stop(game)
 
 
 func _test_screen() -> void:

@@ -242,6 +242,7 @@ func _ready() -> void:
 		run_boons.setup(player)
 		run_boons.saved_from_death.connect(func() -> void: hud.show_banner("Second wind!"))
 		player.add_child(run_boons)
+		hud.bind_boons(run_boons)
 	if shop_data == null:
 		shop_data = DEFAULT_SHOP
 	if GameManager.config.full_game_tuning:

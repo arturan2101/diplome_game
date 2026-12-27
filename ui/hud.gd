@@ -70,6 +70,8 @@ extends CanvasLayer
 @export var dragon_switch_icon: Texture2D = preload("res://assets/art/ui/icon_dragon_switch.png")
 ## Alpha of the dragon's switch button while the switch is not possible.
 @export var dragon_button_idle_alpha: float = 0.3
+## Where the row of the run's boons starts (stage 67), under the weapons.
+@export var boon_row_position: Vector2 = Vector2(8.0, 54.0)
 @export var inactive_slot_color: Color = Color(1.0, 1.0, 1.0, 0.35)
 ## Bar under each weapon slot in the colour of the weapon's rarity: height and gap, pixels.
 @export var rarity_bar_height: float = 2.0
@@ -95,6 +97,7 @@ var weapon_card: WeaponCard = null
 var _card_target: WeaponPickup = null
 ## The plate behind the banner (created when first needed).
 var _plate: TextureRect = null
+var _boon_row: HBoxContainer = null
 
 
 func _ready() -> void:
@@ -324,6 +327,31 @@ func bind_dragon(dragon: Dragon) -> void:
 
 ## The switch button takes the colour of the element it would switch to and fades while
 ## the switch waits (cooldown, fusion, no other bar at the first level).
+## The icons of the boons taken this run; a used second wind goes out.
+func bind_boons(boons: RunBoons) -> void:
+	_boon_row = HBoxContainer.new()
+	_boon_row.name = "BoonRow"
+	_boon_row.position = boon_row_position
+	_boon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boon_row.add_theme_constant_override("separation", 2)
+	coins_label.get_parent().add_child(_boon_row)
+	# Behind the card of a weapon lying near, which opens over it.
+	coins_label.get_parent().move_child(_boon_row, 0)
+	boons.changed.connect(_refresh_boons.bind(boons))
+	_refresh_boons(boons)
+
+
+func _refresh_boons(boons: RunBoons) -> void:
+	for icon: Node in _boon_row.get_children():
+		_boon_row.remove_child(icon)
+		icon.queue_free()
+	for boon: BossRewardData in boons.taken:
+		var icon: TextureRect = TextureRect.new()
+		icon.texture = boon.icon
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_boon_row.add_child(icon)
+
+
 func _update_dragon_button() -> void:
 	if dragon_button == null or not is_instance_valid(_dragon) or _dragon.essence == null:
 		return

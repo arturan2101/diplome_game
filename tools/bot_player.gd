@@ -232,6 +232,20 @@ func _movement_direction(player: Player, enemy: Enemy, delta: float, stand_still
 	return _keep_off_floor_dangers(player, _keep_off_hazards(player, _jitter(_direction_along_path(player, goal, delta), delta)))
 
 
+## True if the player stands where the skeleton's shield faces.
+func _is_before_shield(player: Player, shielded: ShieldSkeleton) -> bool:
+	var from_enemy: Vector2 = shielded.global_position.direction_to(player.global_position)
+	return absf(shielded.shield_direction.angle_to(from_enemy)) <= deg_to_rad(SHIELD_FRONT_DEGREES)
+
+
+## True if a shot from here would end on a shield. The chakram cuts from behind on its way
+## back, so nothing stops it.
+func _shield_stops(player: Player, enemy: Enemy) -> bool:
+	var shielded: ShieldSkeleton = enemy as ShieldSkeleton
+	return shielded != null and not player.weapon is ChakramWeapon and not shielded.is_stunned() \
+			and _is_before_shield(player, shielded)
+
+
 # --- boss patterns -------------------------------------------------------
 
 ## Notices the boss hazards whose warning shows; each one, after the reaction time, is
@@ -353,7 +367,7 @@ func _approach_point(player: Player, enemy: Enemy) -> Vector2:
 	if shielded == null:
 		return enemy.global_position
 	var from_enemy: Vector2 = enemy.global_position.direction_to(player.global_position)
-	if absf(shielded.shield_direction.angle_to(from_enemy)) > deg_to_rad(SHIELD_FRONT_DEGREES):
+	if not _is_before_shield(player, shielded):
 		return enemy.global_position
 	var side: Vector2 = shielded.shield_direction.orthogonal()
 	if side.dot(from_enemy) < 0.0:
@@ -477,6 +491,10 @@ func _handle_attack(player: Player, enemy: Enemy, delta: float) -> bool:
 		return false
 	var distance: float = player.global_position.distance_to(enemy.global_position)
 	if player.weapon.is_ranged():
+		if _shield_stops(player, enemy):
+			# Arrows into the shield do nothing: walk round it instead (stage 67).
+			_set_attack(false)
+			return false
 		if distance <= profile.bow_attack_distance and _can_see(player, enemy):
 			_attack_held_time += delta
 			if _is_attack_held and _attack_held_time >= profile.bow_hold_time:

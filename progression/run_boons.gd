@@ -11,6 +11,8 @@ const THORNS_ID: StringName = &"thorns"
 
 ## The second wind saved the hero (the game shows a banner).
 signal saved_from_death
+## A boon was taken or a second wind used up (the HUD's row of icons).
+signal changed
 
 ## Thorns reach attackers this close; arrows from afar are not answered.
 @export var thorns_radius: float = 48.0
@@ -18,6 +20,8 @@ signal saved_from_death
 @export var second_wind_invulnerability: float = 2.0
 
 var player: Player = null
+## The boons at work now, in the order they were taken.
+var taken: Array[BossRewardData] = []
 var heal_per_kill: int = 0
 var thorns_damage: int = 0
 ## Health shares given back by the second winds still unused.
@@ -47,6 +51,8 @@ func take(reward: BossRewardData) -> bool:
 			player.move_speed *= 1.0 + reward.amount
 		_:
 			return false
+	taken.append(reward)
+	changed.emit()
 	return true
 
 
@@ -85,4 +91,9 @@ func _catch_breath() -> void:
 	player.health.min_hp = 1 if not second_winds.is_empty() else 0
 	player.health.heal(roundi(player.health.max_hp * share))
 	player.health.make_invulnerable(second_wind_invulnerability)
+	for reward: BossRewardData in taken:
+		if reward.kind == BossRewardData.Kind.SECOND_WIND:
+			taken.erase(reward)
+			break
+	changed.emit()
 	saved_from_death.emit()
