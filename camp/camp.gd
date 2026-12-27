@@ -9,7 +9,9 @@ extends Node2D
 ## dresses skins; crates, benches, lanterns, banners and small things on the grass fill
 ## the clearing.
 ## The clearing is a hand-made map (camp/camp_map.txt) drawn by the real Level code
-## with the camp tiles. Letters in the map put things on cells.
+## with the camp tiles. Stage 63: the dragon's nest; an egg until the first boss has fallen,
+## then the player picks a dragon to take along (or goes alone).
+## Letters in the map put things on cells.
 
 ## The altar or the shelf was used (their screens listen).
 signal skills_requested
@@ -29,6 +31,7 @@ const MARK_START: String = "P"
 const MARK_RACK: String = "W"
 const MARK_POST: String = "D"
 const MARK_MIRROR: String = "M"
+const MARK_NEST: String = "N"
 ## Things for the look (several of each): crates, a bench, a lantern, a banner, a
 ## woodpile, a pot over embers, rocks (solid), and small decor on the grass (not solid).
 const DECOR_MARKS: Dictionary = {
@@ -70,8 +73,13 @@ const COVER_CHAR: String = "%"
 @export var skin_catalog: SkinCatalog = preload("res://progression/skins.tres")
 @export var dummy_scene: PackedScene = preload("res://actors/enemies/training_dummy.tscn")
 ## Frames of the strips of the things for the look (1 = a still picture).
-@export var decor_frames: Dictionary = {"lantern_post": 4, "banner_pole": 4, "cooking_pot": 4}
+@export var decor_frames: Dictionary = {"lantern_post": 4, "banner_pole": 4, "cooking_pot": 4, "dragon_nest_egg": 4}
 @export var small_decor_variants: int = 8
+## The egg in the nest: seconds it lies still, and seconds a frame of its rocking lasts.
+@export var egg_rest_time: float = 1.5
+@export var egg_frame_time: float = 0.12
+## The dragon's numbers and looks, for the nest.
+@export var dragon_config: DragonConfig = preload("res://combat/dragon/dragon_config.tres")
 
 ## The altar's and the shelf's screens, made in code.
 var skill_screen: SkillTreeScreen = null
@@ -87,10 +95,13 @@ var shelf: CampStation = null
 var rack: CampStation = null
 var post: CampStation = null
 var mirror: CampStation = null
+var nest: CampStation = null
+## The dragon that goes along, flying beside the hero.
+var dragon: Dragon = null
 var dummy: TrainingDummy = null
 ## The list the rack, the post and the mirror show.
 var choice_screen: CampChoiceScreen = null
-## What the list is choosing now: "weapon", "skill" or "skin".
+## What the list is choosing now: "weapon", "skill", "skin" or "dragon".
 var _choosing: String = ""
 
 
@@ -103,6 +114,7 @@ func _ready() -> void:
 	hud.bind_player(player)
 	hud.show_camp()
 	_place_things()
+	_update_dragon()
 	skill_screen = SkillTreeScreen.new()
 	skill_screen.name = "SkillTreeScreen"
 	add_child(skill_screen)
@@ -184,6 +196,8 @@ func _place_things() -> void:
 		_add_picture(_art("mirror_glint"), 4, marks[MARK_MIRROR], false)
 		mirror = _add_station(marks[MARK_MIRROR] + Vector2i.DOWN, "Look in the mirror")
 		mirror.used.connect(_on_mirror_used)
+	if marks.has(MARK_NEST):
+		_place_nest(marks[MARK_NEST])
 	for letter: String in decor_cells:
 		for cell: Vector2i in decor_cells[letter]:
 			if letter == SMALL_DECOR_MARK:
@@ -191,6 +205,51 @@ func _place_things() -> void:
 			else:
 				var art: String = DECOR_MARKS[letter]
 				_add_picture(_art(art), int(decor_frames.get(art, 1)), cell, true)
+
+
+## The nest: with the egg in it until the first boss has fallen, empty afterwards. A drawn
+## placeholder until the art is there.
+func _place_nest(cell: Vector2i) -> void:
+	var art: String = "dragon_nest_empty" if Progress.has_dragon() else "dragon_nest_egg"
+	var picture: Texture2D = _art(art)
+	if picture != null:
+		var sprite: StripSprite = _add_picture(picture, int(decor_frames.get(art, 1)), cell, true)
+		if sprite.hframes > 1:
+			_rock_egg(sprite)
+	else:
+		var drawn: DragonNest = DragonNest.new()
+		drawn.has_egg = not Progress.has_dragon()
+		drawn.position = level.to_local(level.cell_center(cell))
+		level.add_child(drawn)
+	nest = _add_station(cell + Vector2i.DOWN, "The dragon's nest")
+	nest.used.connect(_on_nest_used)
+
+
+## The egg lies still, rocks once, lies still again.
+func _rock_egg(egg: StripSprite) -> void:
+	egg.fps = 0.0
+	var rocking: Tween = egg.create_tween().set_loops()
+	rocking.tween_interval(egg_rest_time)
+	for i in range(1, egg.hframes + 1):
+		rocking.tween_callback(egg.set_frame.bind(i % egg.hframes))
+		rocking.tween_interval(egg_frame_time)
+
+
+## The dragon chosen at the nest flies beside the hero in the camp.
+func _update_dragon() -> void:
+	if dragon != null:
+		dragon.queue_free()
+		dragon = null
+	if not Progress.takes_dragon() or not GameManager.config.meta_progression:
+		return
+	var worn: DragonConfig = dragon_config.duplicate() as DragonConfig
+	worn.apply_look(Progress.dragon_look)
+	# In the camp it wears its own colours and does not breathe.
+	worn.start_fill = PackedFloat32Array()
+	dragon = Dragon.new()
+	dragon.name = "Dragon"
+	dragon.setup(player, worn)
+	add_child(dragon)
 
 
 ## A picture of the camp art by name, or null while it is not drawn yet.
@@ -235,9 +294,9 @@ func _add_dummy(cell: Vector2i) -> void:
 
 ## A picture standing on a cell (its bottom on the cell's bottom), animated if it is a
 ## strip; solid things get a small body at their foot.
-func _add_picture(picture: Texture2D, frames: int, cell: Vector2i, solid: bool) -> void:
+func _add_picture(picture: Texture2D, frames: int, cell: Vector2i, solid: bool) -> StripSprite:
 	if picture == null:
-		return
+		return null
 	var sprite: StripSprite = StripSprite.new()
 	sprite.texture = picture
 	sprite.hframes = maxi(frames, 1)
@@ -256,6 +315,7 @@ func _add_picture(picture: Texture2D, frames: int, cell: Vector2i, solid: bool) 
 		body.add_child(shape)
 		body.position = level.to_local(level.cell_center(cell)) + Vector2(0.0, 2.0)
 		level.add_child(body)
+	return sprite
 
 
 func _add_glow(cell: Vector2i, size: float = 1.0) -> void:
@@ -282,6 +342,7 @@ func _add_station(cell: Vector2i, hint: String) -> CampStation:
 
 func _on_entrance_used(_station: CampStation) -> void:
 	player.set_controls_enabled(false)
+	GameManager.set_dragon_companion(Progress.takes_dragon())
 	GameManager.start_run()
 	entered_ruins.emit()
 	if not change_scene_on_enter:
@@ -316,6 +377,26 @@ func _on_post_used(_station: CampStation) -> void:
 	choice_screen.open("The skill you trained", options)
 
 
+func _on_nest_used(_station: CampStation) -> void:
+	if not Progress.has_dragon():
+		hud.show_banner("The egg is warm. Beat a boss of the ruins")
+		return
+	_choosing = "dragon"
+	var options: Array[Dictionary] = [{"text": "Go alone: your own spells", "value": Progress.NO_DRAGON,
+			"pressed": not Progress.takes_dragon()}]
+	for i in dragon_config.looks.size():
+		options.append({"text": "%s dragon: it breathes the elements, no spells of your own" % dragon_config.look_names[i],
+				"icon": _dragon_icon(i), "value": i, "pressed": Progress.dragon_look == i})
+	choice_screen.keep_open = false
+	choice_screen.open("Who goes along", options)
+
+
+## A dragon's first frame seen from the front.
+func _dragon_icon(look: int) -> Texture2D:
+	var frames: SpriteFrames = dragon_config.looks[look]
+	return frames.get_frame_texture(Dragon.FLY_DOWN, 0) if frames != null and frames.has_animation(Dragon.FLY_DOWN) else null
+
+
 func _on_mirror_used(_station: CampStation) -> void:
 	_choosing = "skin"
 	choice_screen.keep_open = true
@@ -347,6 +428,9 @@ func _on_chosen(value: Variant) -> void:
 		"skill":
 			GameManager.starting_skill = value as SkillData
 			player.set_skill(GameManager.starting_skill)
+		"dragon":
+			Progress.choose_dragon(int(value))
+			_update_dragon()
 		"skin":
 			var skin: SkinData = value as SkinData
 			if not Progress.owns_skin(skin) and not Progress.buy_skin(skin):

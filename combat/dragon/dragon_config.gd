@@ -56,6 +56,10 @@ extends Resource
 @export var elite_multiplier: float = 2.0
 @export var boss_essence: float = 40.0
 @export var summon_essence: float = 0.0
+## Essence the dragon drinks from the glade's spring (one element of the player's choice,
+## once per glade) and from a merchant's vial (stage 63).
+@export var spring_essence: float = 60.0
+@export var vial_essence: float = 40.0
 ## The element of an enemy type; types not here take their floor style's element, and
 ## without floor styles default_element.
 @export var enemy_elements: Dictionary = {}
@@ -86,18 +90,48 @@ extends Resource
 		preload("res://assets/art/characters/dragon/dragon_teal_water_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_teal_air_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_teal_earth_frames.tres")]
+## The orbs of essence (same order as elements): strips of orb_frames frames played in a
+## loop; a missing one is drawn as a glowing circle (stage 63).
+@export var orb_textures: Array[Texture2D] = [preload("res://assets/art/pickups/essence_fire.png"),
+		preload("res://assets/art/pickups/essence_water.png"), preload("res://assets/art/pickups/essence_air.png"),
+		preload("res://assets/art/pickups/essence_earth.png")]
+@export var orb_frames: int = 4
+@export var orb_fps: float = 8.0
+## The flash behind the dragon when it changes to another element (same order), played
+## once and flying along with it.
+@export var switch_textures: Array[Texture2D] = [preload("res://assets/art/fx/dragon_switch_fire.png"),
+		preload("res://assets/art/fx/dragon_switch_water.png"), preload("res://assets/art/fx/dragon_switch_air.png"),
+		preload("res://assets/art/fx/dragon_switch_earth.png")]
+@export var switch_frames: int = 5
+@export var switch_fps: float = 14.0
 ## Flight shadow: a dark ellipse on the floor this far under the dragon's centre.
 @export var shadow_size: Vector2 = Vector2(14.0, 4.0)
 @export var shadow_color: Color = Color(0.059, 0.055, 0.078, 0.6)
 @export var shadow_drop: float = 22.0
-## During a fusion the sprite is tinted this much towards the two elements' colours in
-## turn (until the fusion aura art comes).
+## During a fusion the dragon grows up (stage 63): the grown look of the worn dragon for
+## the fused spell, an aura behind it, and a flash as it changes and changes back. Files
+## by name, loaded when a fusion first needs them: {look} = look_ids[look], {spell} = the
+## fused spell's id. A missing one falls back to the small dragon with fusion_tint.
+@export var look_ids: PackedStringArray = ["red", "teal"]
+@export var fusion_frames_path: String = "res://assets/art/characters/dragon/dragon_{look}_fusion_{spell}_frames.tres"
+@export var fusion_aura_path: String = "res://assets/art/fx/dragon_aura_{spell}.png"
+@export var fusion_flash_path: String = "res://assets/art/fx/fusion_flash_{spell}.png"
+@export var fusion_aura_frames: int = 8
+@export var fusion_aura_fps: float = 10.0
+@export var fusion_flash_frames: int = 5
+@export var fusion_flash_fps: float = 14.0
+## The look changes under the flash's second frame, this many seconds into it.
+@export var fusion_swap_delay: float = 0.07
+## Without the grown look the sprite is tinted this much towards the two elements' colours in
+## turn.
 @export var fusion_tint: float = 0.35
 ## Where the dragon flies relative to the hero (mirrored when the hero faces left), how
 ## fast it catches up (share of the gap a second), the placeholder's size; the orbs'
 ## size, the distance from the dragon at which they fly to it, their speed, and seconds
 ## they stay (0 = until the section ends).
 @export var follow_offset: Vector2 = Vector2(-18.0, -20.0)
+## The same for the grown dragon of a fusion (it is twice the hero's size).
+@export var grown_follow_offset: Vector2 = Vector2(-30.0, -22.0)
 @export var follow_rate: float = 6.0
 @export var dragon_size: float = 6.0
 @export var orb_radius: float = 3.0
@@ -114,6 +148,14 @@ func apply_look(index: int) -> void:
 	frames = looks[look]
 
 
+func orb_texture_of(index: int) -> Texture2D:
+	return orb_textures[index] if index >= 0 and index < orb_textures.size() else null
+
+
+func switch_texture_of(index: int) -> Texture2D:
+	return switch_textures[index] if index >= 0 and index < switch_textures.size() else null
+
+
 ## The flight loops for breathing this element (index): the worn look's set of that
 ## element, else the plain look (frames), e.g. before the dragon breathes any (-1).
 func frames_for(element_index: int) -> SpriteFrames:
@@ -121,6 +163,24 @@ func frames_for(element_index: int) -> SpriteFrames:
 	if element_index >= 0 and element_index < elements.size() and at < look_element_frames.size() and look_element_frames[at] != null:
 		return look_element_frames[at]
 	return frames
+
+
+## The grown dragon of a fused spell in the worn look, or null when there is no art.
+func fusion_frames_for(spell_id: StringName) -> SpriteFrames:
+	return _load_art(fusion_frames_path, spell_id) as SpriteFrames
+
+
+func fusion_aura_for(spell_id: StringName) -> Texture2D:
+	return _load_art(fusion_aura_path, spell_id) as Texture2D
+
+
+func fusion_flash_for(spell_id: StringName) -> Texture2D:
+	return _load_art(fusion_flash_path, spell_id) as Texture2D
+
+
+func _load_art(pattern: String, spell_id: StringName) -> Resource:
+	var path: String = pattern.format({"look": look_ids[look] if look < look_ids.size() else "", "spell": spell_id})
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 ## Index of an element id in elements, -1 if unknown.

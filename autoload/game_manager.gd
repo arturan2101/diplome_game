@@ -172,6 +172,17 @@ func load_config(name_or_path: String) -> ExperimentConfig:
 	return loaded
 
 
+## Takes the dragon companion along on the next runs, or leaves it (the camp's nest,
+## stage 63): switches ExperimentConfig.dragon_core on a copy of the config, the shared
+## resource stays as is. Only in series with the progress between runs, so the clean
+## series and the playtest can never get a dragon.
+func set_dragon_companion(taken: bool) -> void:
+	if not config.meta_progression or config.dragon_core == taken:
+		return
+	config = config.duplicate() as ExperimentConfig
+	config.dragon_core = taken
+
+
 ## Name of the director mode as written to the log: RANDOM, RULES or LEARNED.
 func get_mode_name() -> String:
 	return DirectorMode.keys()[director_mode]
@@ -246,8 +257,6 @@ func make_bot_rng() -> RandomNumberGenerator:
 	return bot_rng
 
 
-## Returns a new generator for the loot of one section (what chests hold).
-## Separate from the section generator, so loot does not change the tunnels.
 ## The floor styles of this config (stage 48): FLOOR_STYLES, without the newer styles
 ## (FloorStyleTable.extra_styles) when ExperimentConfig.extra_floor_styles is off.
 func floor_style_table() -> FloorStyleTable:
@@ -267,6 +276,8 @@ func make_hazard_rng(index: int) -> RandomNumberGenerator:
 	return hazard_rng
 
 
+## Returns a new generator for the loot of one section (what chests hold).
+## Separate from the section generator, so loot does not change the tunnels.
 func make_loot_rng(index: int) -> RandomNumberGenerator:
 	var loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	loot_rng.seed = hash([run_seed, "loot", index])

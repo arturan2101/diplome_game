@@ -67,6 +67,7 @@ extends CanvasLayer
 ## Tint of the weapon slot that is not in hand.
 ## Where the dragon's bars stand when the dragon is on (the spell slots stay hidden then).
 @export var dragon_panel_position: Vector2 = Vector2(104.0, 26.0)
+@export var dragon_switch_icon: Texture2D = preload("res://assets/art/ui/icon_dragon_switch.png")
 ## Alpha of the dragon's switch button while the switch is not possible.
 @export var dragon_button_idle_alpha: float = 0.3
 @export var inactive_slot_color: Color = Color(1.0, 1.0, 1.0, 0.35)
@@ -314,7 +315,7 @@ func bind_dragon(dragon: Dragon) -> void:
 		source.get_parent().add_child(dragon_button)
 		var icon: Sprite2D = dragon_button.get_node_or_null("Icon") as Sprite2D
 		if icon != null:
-			icon.texture = null
+			icon.texture = dragon_switch_icon
 		var shape: PlaceholderShape = dragon_button.get_node_or_null("PlaceholderShape") as PlaceholderShape
 		if shape != null:
 			_dragon_button_alpha = shape.color.a

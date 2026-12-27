@@ -9,7 +9,7 @@ enum Kind { HEAL, WEAPON, SPELL, SPELL_LEVEL, FUSION, GOODS }
 ## Titles of the goods (stage 42).
 const GOODS_TITLES: Dictionary = {&"whetstone": "Whetstone (weapon level up)", &"elixir": "Heart elixir (+%d max HP)",
 		&"charm": "Lucky charm (rarer chest weapons)", &"rune_key": "Rune key (opens the next hidden room)",
-		&"dice": "Dice (new goods)"}
+		&"dice": "Dice (new goods)", &"essence": "Essence vial (+%d for the dragon)"}
 
 const HEAL_ICON: Texture2D = preload("res://assets/sprites/shop_heal_icon.tres")
 
@@ -29,6 +29,8 @@ var replaces: bool = false
 var goods: StringName = &""
 var goods_icon: Texture2D = null
 var goods_amount: int = 0
+## The essence vial's element (stage 63), &"" for other goods.
+var goods_element: StringName = &""
 var goods_check: Callable = Callable()
 var sold: bool = false
 
@@ -43,7 +45,7 @@ func get_id() -> String:
 		Kind.FUSION:
 			return recipe.get_id()
 		Kind.GOODS:
-			return String(goods)
+			return "%s_%s" % [goods, goods_element] if goods_element != &"" else String(goods)
 	return "heal"
 
 
@@ -71,6 +73,8 @@ func get_title() -> String:
 		Kind.FUSION:
 			return "Merge into %s" % recipe.result.display_name
 		Kind.GOODS:
+			if goods_element != &"":
+				return "Vial of %s essence (+%d)" % [goods_element, goods_amount]
 			var title: String = GOODS_TITLES.get(goods, String(goods))
 			return title % goods_amount if title.contains("%d") else title
 	return "Healing (+%d HP)" % heal_amount

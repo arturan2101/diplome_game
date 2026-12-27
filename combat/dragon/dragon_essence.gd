@@ -73,6 +73,16 @@ func total() -> float:
 	return sum
 
 
+## The element (index) with the emptiest bar, the first in order on a tie; the fusing
+## bars do not count. What a merchant's vial holds (stage 63).
+func emptiest_index() -> int:
+	var best: int = -1
+	for i in fills.size():
+		if not _is_fusing_bar(i) and (best < 0 or fills[i] < fills[best] - EPSILON):
+			best = i
+	return best
+
+
 ## Adds essence to one bar. Over the capacity it takes from the other bars (not full,
 ## not the fusing pair) in proportion to their fill; a full bar takes nothing and gives
 ## nothing. Returns what was added.

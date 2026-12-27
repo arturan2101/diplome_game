@@ -33,6 +33,13 @@ var _age: float = 0.0
 var _switch_held: bool = false
 ## The flight loop (null without frames: the placeholder is drawn).
 var sprite: AnimatedSprite2D = null
+## The element breathed last frame (index), for the flash of a change; -1 = none yet.
+var _shown_element: int = -1
+## The fused spell whose grown look the dragon wears (null = the small dragon), the aura
+## behind it, and the seconds left of the flash before the look changes.
+var _grown_spell: SpellData = null
+var _aura: StripSprite = null
+var _swap_left: float = 0.0
 
 
 func _init() -> void:
@@ -89,7 +96,9 @@ func _physics_process(delta: float) -> void:
 	if player == null or not is_instance_valid(player) or essence == null:
 		return
 	global_position = global_position.lerp(_follow_point(), 1.0 - exp(-config.follow_rate * delta))
+	_update_growth(delta)
 	_update_sprite()
+	_flash_on_change()
 	essence.update(delta)
 	if player.health.is_dead() or GameManager.is_run_over:
 		return
@@ -114,18 +123,71 @@ func _read_switch() -> void:
 func _update_sprite() -> void:
 	if sprite == null:
 		return
-	var wanted: SpriteFrames = config.frames_for(essence.breath_index())
+	var grown: SpriteFrames = config.fusion_frames_for(_grown_spell.id) if _grown_spell != null else null
+	var wanted: SpriteFrames = grown if grown != null else config.frames_for(essence.breath_index())
 	if wanted != null and sprite.sprite_frames != wanted:
 		_swap_frames(wanted)
 	var animation: StringName = animation_for(player.facing)
 	if sprite.animation != animation and sprite.sprite_frames.has_animation(animation):
 		sprite.play(animation)
 	var tint: Color = Color.WHITE
-	if essence.is_fusing():
+	if essence.is_fusing() and grown == null:
 		var pair: Array[StringName] = essence.fusion_pair()
 		var turn: int = int(_age * 6.0) % 2
 		tint = Color.WHITE.lerp(config.color_of(config.index_of(pair[turn])), config.fusion_tint)
 	sprite.modulate = tint
+
+
+## A fusion begins or ends: a flash over the dragon, and under its second frame the
+## dragon grows up (its grown look and aura of the fused spell) or shrinks back.
+func _update_growth(delta: float) -> void:
+	var wanted: SpellData = essence.fusion_spell()
+	if wanted == _grown_spell:
+		_swap_left = 0.0
+		return
+	if _swap_left <= 0.0:
+		_swap_left = config.fusion_swap_delay
+		var colors: SpellData = wanted if wanted != null else _grown_spell
+		StripSprite.spawn(self, global_position, config.fusion_flash_for(colors.id), config.fusion_flash_frames, config.fusion_flash_fps)
+	_swap_left -= delta
+	if _swap_left > 0.0:
+		return
+	_grown_spell = wanted
+	if _aura != null:
+		_aura.queue_free()
+		_aura = null
+	var strip: Texture2D = config.fusion_aura_for(wanted.id) if wanted != null else null
+	if strip == null:
+		return
+	_aura = StripSprite.new()
+	_aura.name = "Aura"
+	_aura.texture = strip
+	_aura.hframes = maxi(config.fusion_aura_frames, 1)
+	_aura.fps = config.fusion_aura_fps
+	add_child(_aura)
+	# Behind the dragon, over its shadow.
+	move_child(_aura, 0)
+
+
+## True while the dragon wears the grown look of a fusion.
+func is_grown() -> bool:
+	return _grown_spell != null
+
+
+## A flash of the new element behind the dragon when it breathes another one (stage 63);
+## none for the first element of a run or while two fuse.
+func _flash_on_change() -> void:
+	var index: int = essence.breath_index()
+	if index == _shown_element or essence.is_fusing():
+		return
+	var first: bool = _shown_element < 0
+	_shown_element = index
+	if first or index < 0:
+		return
+	var flash: StripSprite = StripSprite.spawn(self, global_position, config.switch_texture_of(index),
+			config.switch_frames, config.switch_fps)
+	if flash != null:
+		flash.show_behind_parent = true
 
 
 ## Puts on another look and keeps the animation, frame and progress (the element
@@ -149,7 +211,7 @@ static func animation_for(facing: Vector2) -> StringName:
 
 
 func _follow_point() -> Vector2:
-	var offset: Vector2 = config.follow_offset
+	var offset: Vector2 = config.grown_follow_offset if is_grown() else config.follow_offset
 	# Behind the hero's back.
 	if player.facing.x < 0.0:
 		offset.x = -offset.x

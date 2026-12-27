@@ -14,6 +14,7 @@ signal progress_changed
 
 const SAVE_PATH: String = "user://progress.json"
 const SAVE_VERSION: int = 1
+const NO_DRAGON: int = -1
 
 ## Ruin shards owned.
 var shards: int = 0
@@ -27,6 +28,11 @@ var unlocked_spells: Array[StringName] = []
 ## hero's own look).
 var owned_skins: Array[StringName] = []
 var skin_id: StringName = &""
+## The dragon companion (stage 63): the egg in the camp has hatched (the first boss fell),
+## and the look of the dragon that goes along (an index of DragonConfig.looks,
+## NO_DRAGON = the hero goes alone, with spells of their own).
+var dragon_hatched: bool = false
+var dragon_look: int = NO_DRAGON
 ## Everything unlocked and bought, for testing; default: on in debug builds.
 var unlock_all: bool = OS.is_debug_build()
 ## Write changes to SAVE_PATH. Off in tests and simulations.
@@ -92,6 +98,33 @@ func wear_skin(id: StringName) -> void:
 	save_progress()
 
 
+## True once the camp's dragon can be taken along (hatched, or everything is unlocked).
+func has_dragon() -> bool:
+	return dragon_hatched or unlock_all
+
+
+## The egg in the camp hatches. False if it had already.
+func hatch_dragon() -> bool:
+	if dragon_hatched:
+		return false
+	dragon_hatched = true
+	progress_changed.emit()
+	save_progress()
+	return true
+
+
+## Which dragon goes along on the next runs (NO_DRAGON = none).
+func choose_dragon(look: int) -> void:
+	dragon_look = maxi(look, NO_DRAGON)
+	progress_changed.emit()
+	save_progress()
+
+
+## True when a dragon goes along on the next run.
+func takes_dragon() -> bool:
+	return has_dragon() and dragon_look > NO_DRAGON
+
+
 ## Level of a permanent skill; with unlock_all its top level (max_level).
 func perk_level(perk_id: StringName, max_level: int = 1) -> int:
 	if unlock_all:
@@ -113,6 +146,8 @@ func reset() -> void:
 	unlocked_spells = []
 	owned_skins = []
 	skin_id = &""
+	dragon_hatched = false
+	dragon_look = NO_DRAGON
 	shards_changed.emit(shards)
 	progress_changed.emit()
 	save_progress()
@@ -129,7 +164,8 @@ func to_dictionary() -> Dictionary:
 	for owned: StringName in owned_skins:
 		skins.append(String(owned))
 	return {"version": SAVE_VERSION, "shards": shards, "perks": perk_levels, "spells": spells,
-			"skins": skins, "skin": String(skin_id)}
+			"skins": skins, "skin": String(skin_id),
+			"dragon_hatched": dragon_hatched, "dragon_look": dragon_look}
 
 
 func from_dictionary(data: Dictionary) -> void:
@@ -151,6 +187,9 @@ func from_dictionary(data: Dictionary) -> void:
 		for owned: Variant in skins:
 			owned_skins.append(StringName(str(owned)))
 	skin_id = StringName(str(data.get("skin", "")))
+	# Stage 63 (older saves have none).
+	dragon_hatched = bool(data.get("dragon_hatched", false))
+	dragon_look = maxi(int(data.get("dragon_look", NO_DRAGON)), NO_DRAGON)
 
 
 func save_progress() -> void:

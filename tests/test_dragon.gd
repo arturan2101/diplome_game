@@ -33,6 +33,7 @@ func run() -> void:
 	await _test_breath()
 	await _test_orbs()
 	await _test_look()
+	await _test_growth()
 	await _test_game()
 
 
@@ -323,6 +324,34 @@ func _test_orbs() -> void:
 	check(not is_instance_valid(waiting) and is_equal_approx(dragon.essence.fill_of(&"fire"), 52.0),
 			"it is taken once the bar has room")
 	for node: Node in [dragon.player, dragon, far]:
+		node.queue_free()
+	await physics_frames(2)
+
+
+## Stage 63: during a fusion the dragon grows up (the grown look of the fused spell and
+## its aura), and shrinks back after it; every look and fused spell has its art.
+func _test_growth() -> void:
+	var all_art: bool = true
+	for look: int in 2:
+		var worn: DragonConfig = _empty_config()
+		worn.apply_look(look)
+		for recipe: FusionRecipe in worn.fusions.recipes:
+			var grown: SpriteFrames = worn.fusion_frames_for(recipe.result.id)
+			if grown == null or not grown.has_animation(Dragon.FLY_LEFT) or worn.fusion_aura_for(recipe.result.id) == null \
+					or worn.fusion_flash_for(recipe.result.id) == null:
+				all_art = false
+	check(all_art, "both dragons have a grown look, an aura and a flash for every fused spell")
+	var dragon: Dragon = await _add_hero(Vector2(3000.0, 3000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
+	dragon.essence.set_fill(&"fire", 100.0)
+	dragon.essence.set_fill(&"earth", 100.0)
+	await physics_frames(12)
+	check(dragon.is_grown() and dragon.sprite.sprite_frames == dragon.config.fusion_frames_for(&"lava")
+			and dragon.get_node_or_null("Aura") != null, "in a fusion the dragon wears the grown look and the aura of its spell")
+	dragon.essence.update(dragon.config.fusion_duration)
+	await physics_frames(12)
+	check(not dragon.is_grown() and dragon.sprite.sprite_frames != dragon.config.fusion_frames_for(&"lava")
+			and dragon.get_node_or_null("Aura") == null, "after the fusion it is small again")
+	for node: Node in [dragon.player, dragon]:
 		node.queue_free()
 	await physics_frames(2)
 

@@ -22,5 +22,8 @@ extends Resource
 ## a look, no collision; it draws nothing from the glade's random stream.
 @export var merchant_sign: Texture2D = preload("res://assets/art/props/merchant_sign.png")
 @export var merchant_sign_offset: Vector2i = Vector2i(-2, 0)
+## Where the spring of the elements stands, from the middle of the clearing (stage 63,
+## only with the dragon companion).
+@export var spring_offset: Vector2i = Vector2i(0, 3)
 ## Tile theme of the glade, a key of Level.region_themes.
 @export var theme: StringName = &"glade"

@@ -3,8 +3,8 @@ extends Node2D
 ## An orb of essence a fallen enemy drops (stage 60, the dragon companion): waits where
 ## it fell; when the dragon comes within orb_magnet_radius it flies to it and gives the
 ## dragon its essence. While the dragon has no room for it (its bar is full or fusing) it
-## stays on the floor, so essence is not wasted (stage 62). Cleared with the section like arrows (Arrow.GROUP). Placeholder
-## look: a glowing circle in the element's colour.
+## stays on the floor, so essence is not wasted (stage 62). Cleared with the section like arrows (Arrow.GROUP). Its
+## look is the element's strip (DragonConfig.orb_textures), without one a glowing circle.
 
 ## Distance at which the orb reaches the dragon, pixels.
 const REACH: float = 4.0
@@ -14,6 +14,7 @@ var amount: float = 0.0
 var config: DragonConfig = null
 var _age: float = 0.0
 var _flying: bool = false
+var _picture: StripSprite = null
 
 
 ## A new orb of this element and essence at a world position, added to parent.
@@ -25,6 +26,13 @@ static func spawn(parent: Node, at: Vector2, orb_element: StringName, orb_amount
 	orb.add_to_group(Arrow.GROUP)
 	parent.add_child(orb)
 	orb.global_position = at
+	var texture: Texture2D = dragon_config.orb_texture_of(dragon_config.index_of(orb_element))
+	if texture != null:
+		orb._picture = StripSprite.new()
+		orb._picture.texture = texture
+		orb._picture.hframes = maxi(dragon_config.orb_frames, 1)
+		orb._picture.fps = dragon_config.orb_fps
+		orb.add_child(orb._picture)
 	return orb
 
 
@@ -57,7 +65,7 @@ func is_flying() -> bool:
 
 
 func _draw() -> void:
-	if config == null:
+	if config == null or _picture != null:
 		return
 	var color: Color = config.color_of(config.index_of(element))
 	var pulse: float = 1.0 + 0.2 * sin(_age * 8.0)

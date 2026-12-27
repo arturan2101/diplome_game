@@ -5,7 +5,8 @@ extends Node
 ## Usage: godot --path . res://tests/manual/sandbox_preview.tscn -- <folder> [dragon] [teal]
 ## With "dragon" the setup has the dragon companion (stage 60), its bars set by hand;
 ## "teal" picks the second dragon look; "chain" runs one fusion first (fire + earth), so
-## the panel shows the remembered spell (stage 61).
+## the panel shows the remembered spell (stage 61); "fuse" starts a fusion, so the grown
+## dragon shows (stage 63).
 
 const SANDBOX_SCENE: PackedScene = preload("res://tools/sandbox/sandbox.tscn")
 
@@ -32,7 +33,10 @@ func _ready() -> void:
 		ground.dragon_panel.set_bar(&"fire", 100.0)
 		ground.dragon_panel.set_bar(&"earth", 100.0)
 		ground.dragon.essence.update(ground.dragon.config.fusion_duration + 0.1)
-	if ground.dragon_panel != null:
+	if ground.dragon_panel != null and args.has("fuse"):
+		ground.dragon_panel.set_bar(&"fire", 100.0)
+		ground.dragon_panel.set_bar(&"water", 100.0)
+	elif ground.dragon_panel != null:
 		ground.dragon_panel.set_bar(&"fire", 80.0)
 		ground.dragon_panel.set_bar(&"air", 50.0)
 	await _frames(roundi(2.0 * 60))

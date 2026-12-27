@@ -194,6 +194,9 @@ var _reward_weapon_damage: float = 0.0
 ## Servants the boss called that are still alive, including ones not yet added to the
 ## section (they are added deferred, so get_enemies() may not show them yet).
 var _servants: Array[Enemy] = []
+## The glade's spring for the dragon (stage 63) and the choice of its element.
+var essence_spring: EssenceSpring = null
+var _spring_choice: CampChoiceScreen = null
 ## Goods bought this run (stage 42): depths a chest's rarity is rolled ahead (lucky
 ## charms), and rune keys waiting for the next hidden room.
 var _bought_chest_luck: int = 0
@@ -451,6 +454,7 @@ func _start_glade() -> void:
 		prop.position = level.to_local(level.cell_center(entry["cell"]))
 		_contents.add_child(prop)
 	_place_merchant_sign()
+	_place_essence_spring()
 	player.teleport(level.cell_center(layout.entrance))
 	if dragon != null:
 		dragon.snap_to_player()
@@ -477,6 +481,63 @@ func _place_merchant_sign() -> void:
 		sign_post.position = level.to_local(level.cell_center(cell))
 		_contents.add_child(sign_post)
 		return
+
+
+## With the dragon: the spring of the elements on the glade (stage 63), on a free floor
+## cell on the other side of the middle from the merchant. Draws nothing from the glade's
+## random stream.
+func _place_essence_spring() -> void:
+	essence_spring = null
+	if dragon == null:
+		return
+	var middle: Vector2i = layout.room_rects[0].get_center()
+	var cells: Array[Vector2i] = level.free_floor_cells_near(level.cell_center(middle + glade_data.spring_offset), 1)
+	if cells.is_empty():
+		return
+	essence_spring = EssenceSpring.new()
+	essence_spring.name = "EssenceSpring"
+	essence_spring.config = dragon_config
+	essence_spring.position = level.to_local(level.cell_center(cells[0]))
+	essence_spring.choice_requested.connect(_on_spring_used)
+	_contents.add_child(essence_spring)
+	if _bot != null:
+		# Bots do not open screens: the dragon tops up the bar nearest to full.
+		drink_from_spring(dragon.essence.config.elements[_bot_spring_element()])
+
+
+## The element a bot takes at the spring: the fullest bar still short of full, so the
+## next fusion comes sooner.
+func _bot_spring_element() -> int:
+	var essence: DragonEssence = dragon.essence
+	var best: int = essence.emptiest_index()
+	for i in essence.element_count():
+		if essence.can_take(dragon_config.elements[i]) and essence.fills[i] > essence.fills[best]:
+			best = i
+	return best
+
+
+func _on_spring_used(_spring: EssenceSpring) -> void:
+	if _spring_choice == null:
+		_spring_choice = CampChoiceScreen.new()
+		_spring_choice.name = "SpringChoice"
+		add_child(_spring_choice)
+		_spring_choice.chosen.connect(func(element: Variant) -> void: drink_from_spring(StringName(element)))
+	var options: Array[Dictionary] = []
+	for i in dragon_config.elements.size():
+		var element: StringName = dragon_config.elements[i]
+		var spell_data: SpellData = dragon_config.spell_of(i)
+		options.append({"text": "%s  %d%%  (+%d)" % [String(element).capitalize(), roundi(dragon.essence.fills[i] / dragon_config.max_fill * 100.0),
+				roundi(dragon_config.spring_essence)], "icon": spell_data.icon if spell_data != null else null,
+				"value": element, "disabled": not dragon.essence.can_take(element)})
+	_spring_choice.open("The spring of the elements", options)
+
+
+## The dragon drinks this element's essence; the spring dries up.
+func drink_from_spring(element: StringName) -> void:
+	if dragon == null or essence_spring == null or essence_spring.is_dry or not dragon.essence.can_take(element):
+		return
+	essence_spring.dry_up()
+	dragon.collect(element, dragon_config.spring_essence)
 
 
 func _make_player_state() -> PlayerState:
@@ -527,6 +588,10 @@ func _clear_section() -> void:
 func _make_dragon() -> void:
 	if dragon_config == null:
 		dragon_config = DEFAULT_DRAGON_CONFIG
+		# The dragon chosen at the camp's nest (stage 63).
+		if GameManager.config.meta_progression and Progress.takes_dragon():
+			dragon_config = dragon_config.duplicate() as DragonConfig
+			dragon_config.apply_look(Progress.dragon_look)
 	dragon = Dragon.new()
 	dragon.name = "Dragon"
 	dragon.setup(player, dragon_config)
@@ -767,14 +832,22 @@ func get_shop_goods() -> Array[StringName]:
 	for good: StringName in shop_data.goods:
 		if good != &"whetstone" or GameManager.config.arsenal:
 			goods.append(good)
+	if dragon != null:
+		goods.append(&"essence")
 	return goods
 
 
-## The whetstone is off while the weapon in hand is at its top level.
+## The whetstone is off while the weapon in hand is at its top level. The essence vial
+## holds the element whose bar is the emptiest as the goods are laid out.
 func _check_goods(offers: Array[ShopOffer]) -> void:
 	for offer: ShopOffer in offers:
 		if offer.kind == ShopOffer.Kind.GOODS and offer.goods == &"whetstone":
 			offer.goods_check = func() -> bool: return player.weapon != null and not player.weapon.data.is_max_level()
+		elif offer.kind == ShopOffer.Kind.GOODS and offer.goods == &"essence":
+			var element: StringName = dragon_config.elements[maxi(dragon.essence.emptiest_index(), 0)]
+			offer.goods_element = element
+			offer.goods_amount = roundi(dragon_config.vial_essence)
+			offer.goods_check = func() -> bool: return dragon.essence.can_take(element)
 
 
 ## What a good does when bought.
@@ -789,6 +862,8 @@ func _use_goods(offer: ShopOffer) -> void:
 			_bought_chest_luck += 1
 		&"rune_key":
 			_rune_keys += 1
+		&"essence":
+			dragon.collect(offer.goods_element, offer.goods_amount)
 		&"dice":
 			# New goods from the same merchant, drawn from this section's loot stream.
 			var merchant: Merchant = shop_screen.merchant
@@ -1012,6 +1087,8 @@ func _boss_name(boss: Node) -> String:
 ## The servants crumble with the boss; the player may choose a spell as a reward.
 func _on_boss_defeated(boss: Node2D) -> void:
 	_bosses_defeated += 1
+	if GameManager.config.meta_progression and Progress.hatch_dragon():
+		hud.show_banner("Something hatched in the camp")
 	if GameManager.config.boss_chest:
 		spawn_boss_chest(boss.global_position)
 	for servant: Enemy in _servants:

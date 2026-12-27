@@ -31,7 +31,7 @@ extends Resource
 ## prices at the first depth. The dice (new goods) come as one more offer at the end.
 @export var goods_weight: float = 0.8
 @export var goods: Array[StringName] = [&"whetstone", &"elixir", &"charm", &"rune_key"]
-@export var goods_prices: Dictionary = {&"whetstone": 20, &"elixir": 16, &"charm": 14, &"rune_key": 12, &"dice": 6}
+@export var goods_prices: Dictionary = {&"whetstone": 20, &"elixir": 16, &"charm": 14, &"rune_key": 12, &"dice": 6, &"essence": 10}
 ## Max HP a heart elixir adds (and heals).
 @export var elixir_max_hp: int = 10
 ## Pictures of the goods: a strip of 16x16 icons in goods_icon_order.
@@ -51,8 +51,14 @@ extends Resource
 @export var price_multiplier: float = 1.0
 
 
+## Pictures of goods that are not in the strip: {good id: icon} (stage 63).
+@export var single_goods_icons: Dictionary = {&"essence": preload("res://assets/art/ui/icon_essence_vial.png")}
+
+
 ## The icon of a good, cut from goods_icons (null if it has none).
 func goods_icon(good: StringName) -> Texture2D:
+	if single_goods_icons.has(good):
+		return single_goods_icons[good]
 	var index: int = goods_icon_order.find(good)
 	if goods_icons == null or index < 0:
 		return null

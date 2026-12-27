@@ -1,20 +1,28 @@
 class_name DragonPanel
 extends Control
 ## The dragon's four essence bars in the HUD (stage 60, ExperimentConfig.dragon_core):
-## one upright bar per element in its colour, marks at the level thresholds, a frame
-## around the breathed element, the two fusing bars blinking, and two lines of text
-## under them: the fusion's time left or the switch cooldown, and the remembered spell
-## of the last fusion in its colour (stage 61, a chain waits for it). Drawn in code
-## (placeholder, no sprites); the Hud makes it in bind_dragon().
+## a ring with one arc per element (fire on top, water right, earth below, air left) that
+## fills up in its colour, marks at the level thresholds, a glowing frame around the
+## breathed element, the two fusing arcs blinking, the dragon's face in the middle, and
+## two lines of text beside it: the fusion's time left or the switch cooldown, and the remembered spell
+## of the last fusion in its colour (stage 61, a chain waits for it). The Hud makes it in bind_dragon().
 
-@export var bar_size: Vector2 = Vector2(6.0, 22.0)
-@export var bar_gap: float = 3.0
-@export var back_color: Color = Color(0.0, 0.0, 0.0, 0.55)
+const RING_SIZE: Vector2 = Vector2(44.0, 44.0)
+const PORTRAIT_SIZE: float = 24.0
+## Where each element's arc lies in the ring's picture, in the order of
+## DragonConfig.elements (the columns of ring_fill and ring_glow).
+const ARCS: Array[Rect2] = [Rect2(10.0, 3.0, 24.0, 6.0), Rect2(35.0, 10.0, 6.0, 24.0),
+		Rect2(3.0, 10.0, 6.0, 24.0), Rect2(10.0, 35.0, 24.0, 6.0)]
+
+@export var ring: Texture2D = preload("res://assets/art/ui/dragon_ring.png")
+@export var ring_fill: Texture2D = preload("res://assets/art/ui/dragon_ring_fill.png")
+@export var ring_glow: Texture2D = preload("res://assets/art/ui/dragon_ring_glow.png")
+## Faces: columns = elements, rows = DragonConfig.looks.
+@export var portraits: Texture2D = preload("res://assets/art/ui/dragon_portraits.png")
 @export var mark_color: Color = Color(1.0, 1.0, 1.0, 0.45)
-@export var selected_color: Color = Color(1.0, 1.0, 1.0, 1.0)
-## Blinks per second of the two fusing bars.
+## Blinks per second of the two fusing arcs.
 @export var blink_rate: float = 4.0
-## A bar under the first level is drawn this much darker (the dragon cannot breathe it).
+## An arc under the first level is drawn this much darker (the dragon cannot breathe it).
 @export var weak_darken: float = 0.45
 @export var text_color: Color = Color(1.0, 1.0, 1.0, 0.9)
 @export var text_size: int = 8
@@ -30,8 +38,7 @@ func _init() -> void:
 
 func bind(target: Dragon) -> void:
 	dragon = target
-	var count: int = target.config.elements.size()
-	custom_minimum_size = Vector2(count * bar_size.x + (count - 1) * bar_gap, bar_size.y + 2.0 * (text_gap + text_size))
+	custom_minimum_size = RING_SIZE
 	size = custom_minimum_size
 	queue_redraw()
 
@@ -69,31 +76,55 @@ func _draw() -> void:
 	var selected: int = essence.breath_index()
 	var pair: Array[StringName] = essence.fusion_pair()
 	var blink_on: bool = int(_age * blink_rate * 2.0) % 2 == 0
-	for i in config.elements.size():
-		var rect := Rect2(Vector2(i * (bar_size.x + bar_gap), 0.0), bar_size)
-		draw_rect(rect, back_color)
-		var fill: float = clampf(essence.fills[i] / config.max_fill, 0.0, 1.0)
-		var color: Color = config.color_of(i)
-		if essence.fills[i] < config.switch_threshold():
-			color = color.darkened(weak_darken)
-		var fusing: bool = pair.has(config.elements[i])
-		if fusing and not blink_on:
-			color = color.lightened(0.5)
-		var height: float = rect.size.y * fill
-		draw_rect(Rect2(rect.position.x, rect.end.y - height, rect.size.x, height), color)
+	draw_texture(ring, Vector2.ZERO)
+	_draw_portrait(selected, config.look)
+	for i in mini(config.elements.size(), ARCS.size()):
+		var share: float = clampf(essence.fills[i] / config.max_fill, 0.0, 1.0)
+		var tint: Color = Color.WHITE if essence.fills[i] >= config.switch_threshold() else Color.WHITE.darkened(weak_darken)
+		_draw_fill(i, share, tint)
 		for threshold: float in config.level_thresholds:
-			if threshold >= config.max_fill:
-				continue
-			var y: float = rect.end.y - rect.size.y * threshold / config.max_fill
-			draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), mark_color)
-		if i == selected or fusing:
-			draw_rect(rect.grow(1.0), selected_color, false, 1.0)
+			if threshold < config.max_fill:
+				_draw_mark(i, threshold / config.max_fill)
+		var fusing: bool = pair.has(config.elements[i])
+		if (fusing and blink_on) or (not essence.is_fusing() and i == selected):
+			draw_texture_rect_region(ring_glow, Rect2(Vector2.ZERO, RING_SIZE), Rect2(Vector2(i * RING_SIZE.x, 0.0), RING_SIZE))
 	var font: Font = get_theme_font(&"font", &"Label")
-	var line_y: float = bar_size.y + text_gap + text_size
+	var left: float = RING_SIZE.x + text_gap
 	var text: String = status_text()
 	if not text.is_empty():
-		draw_string(font, Vector2(0.0, line_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, text_color)
+		draw_string(font, Vector2(left, RING_SIZE.y * 0.5 - text_gap), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, text_color)
 	var memory: String = memory_text()
 	if not memory.is_empty():
-		draw_string(font, Vector2(0.0, line_y + text_gap + text_size), memory, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size,
+		draw_string(font, Vector2(left, RING_SIZE.y * 0.5 + text_size), memory, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size,
 				essence.fusion_memory().color)
+
+
+## The dragon's face in the middle, in the look of the breathed element (greyed while it
+## breathes none).
+func _draw_portrait(element: int, look: int) -> void:
+	var region: Rect2 = Rect2(Vector2(maxi(element, 0), look) * PORTRAIT_SIZE, Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE))
+	draw_texture_rect_region(portraits, Rect2((RING_SIZE - region.size) * 0.5, region.size), region,
+			Color.WHITE if element >= 0 else Color.WHITE.darkened(weak_darken))
+
+
+## An element's arc filled to a share: the top and bottom arcs from the left, the side
+## arcs from below.
+func _draw_fill(index: int, share: float, tint: Color) -> void:
+	var arc: Rect2 = ARCS[index]
+	if arc.size.x > arc.size.y:
+		arc.size.x = roundf(arc.size.x * share)
+	else:
+		var height: float = roundf(arc.size.y * share)
+		arc.position.y = arc.end.y - height
+		arc.size.y = height
+	if arc.has_area():
+		draw_texture_rect_region(ring_fill, arc, Rect2(arc.position + Vector2(index * RING_SIZE.x, 0.0), arc.size), tint)
+
+
+## A thin line across an arc where a level begins.
+func _draw_mark(index: int, share: float) -> void:
+	var arc: Rect2 = ARCS[index]
+	if arc.size.x > arc.size.y:
+		draw_rect(Rect2(arc.position.x + roundf(arc.size.x * share), arc.position.y, 1.0, arc.size.y), mark_color)
+	else:
+		draw_rect(Rect2(arc.position.x, arc.end.y - roundf(arc.size.y * share), arc.size.x, 1.0), mark_color)
