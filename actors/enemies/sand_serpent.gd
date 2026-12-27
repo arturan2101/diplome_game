@@ -27,7 +27,7 @@ func _ready() -> void:
 		_ripple.texture = _stats.ripple
 		_ripple.hframes = maxi(_stats.ripple_frames, 1)
 		_ripple.fps = _stats.ripple_fps
-		_ripple.z_index = -1
+		_ripple.show_behind_parent = true
 		_ripple.position = Vector2(0.0, feet_below_centre * data.body_radius / 6.0)
 		add_child(_ripple)
 	_hide_in_sand()

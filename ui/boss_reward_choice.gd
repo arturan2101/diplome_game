@@ -38,6 +38,9 @@ func open(rewards: Array[BossRewardData]) -> void:
 	for reward: BossRewardData in rewards:
 		var button: Button = Button.new()
 		button.text = reward.title
+		button.icon = reward.icon
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.custom_minimum_size = choice_size
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_on_chosen.bind(reward))

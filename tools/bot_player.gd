@@ -26,6 +26,8 @@ const PROGRESS_DISTANCE: float = 8.0
 const PROGRESS_TIME: float = 3.0
 const DETOUR_TIME: float = 0.8
 const DETOUR_DIRECTIONS: int = 8
+## Seconds the bot tries to reach one coin or chest before leaving it alone.
+const LOOT_TIME: float = 10.0
 ## Extra pixels of safe floor wanted beyond the end of a dodge.
 const DODGE_SAFETY_MARGIN: float = 8.0
 ## A dodge out of an area attack (the golem's slam) lasts until it lands plus this.
@@ -78,6 +80,11 @@ var _target: Enemy = null
 var _target_time: float = 0.0
 var _retarget_time_left: float = 0.0
 var _pack_goal: HealthPack = null
+## The coin or chest it walks to once nobody is left to fight, how long already, and the
+## ones it gave up on (stage 65; only in series with a merchant to spend coins at).
+var _loot_goal: Pickup = null
+var _loot_time: float = 0.0
+var _loot_given_up: Dictionary = {}
 ## Windups already decided on: enemy instance id -> true.
 var _seen_windups: Dictionary = {}
 ## Enemy instance id -> seconds since its windup was first seen.
@@ -333,6 +340,10 @@ func _choose_goal(player: Player, enemy: Enemy) -> Vector2:
 			return _pack_goal.global_position
 	if enemy != null:
 		return _approach_point(player, enemy)
+	if GameManager.config.merchant_glade and _target == null:
+		var loot: Pickup = _find_loot(player)
+		if loot != null:
+			return loot.global_position
 	return game.gate.global_position if game.gate != null else player.global_position
 
 
@@ -642,12 +653,12 @@ func _handle_interact(player: Player) -> void:
 	if Input.is_action_pressed(&"interact"):
 		Input.action_release(&"interact")
 	elif is_instance_valid(player.interaction_target) and player.interaction_target is WeaponPickup \
-			and _wants(player, (player.interaction_target as WeaponPickup).weapon_data):
+			and wants_weapon(player, (player.interaction_target as WeaponPickup).weapon_data):
 		Input.action_press(&"interact")
 
 
 ## The bot only takes weapons (no scrolls or shrines): a free slot, or a harder hitter.
-func _wants(player: Player, lying: WeaponData) -> bool:
+func wants_weapon(player: Player, lying: WeaponData) -> bool:
 	if lying == null:
 		return false
 	if player.get_weapon_slots().size() < Player.WEAPON_SLOT_COUNT:
@@ -696,6 +707,28 @@ func _nearest_reachable_health_pack(player: Player) -> HealthPack:
 			packs.append(pickup)
 	var current: HealthPack = _pack_goal if is_instance_valid(_pack_goal) else null
 	return _nearest_by_walk(player, packs, current) as HealthPack
+
+
+## The nearest coin or shut chest worth the walk, or null. One it cannot get within
+## LOOT_TIME is left alone. Called every physics frame while it is looting.
+func _find_loot(player: Player) -> Pickup:
+	if is_instance_valid(_loot_goal) and not _loot_goal.is_queued_for_deletion() and not _is_open_chest(_loot_goal):
+		_loot_time += get_physics_process_delta_time()
+		if _loot_time < LOOT_TIME:
+			return _loot_goal
+		_loot_given_up[_loot_goal.get_instance_id()] = true
+	_loot_goal = null
+	_loot_time = 0.0
+	var around: Array[Node2D] = []
+	for pickup: Pickup in game.get_pickups():
+		if (pickup is Coin or pickup is Chest) and not _is_open_chest(pickup) and not _loot_given_up.has(pickup.get_instance_id()):
+			around.append(pickup)
+	_loot_goal = _nearest_by_walk(player, around, null) as Pickup
+	return _loot_goal
+
+
+func _is_open_chest(pickup: Pickup) -> bool:
+	return pickup is Chest and (pickup as Chest).is_open
 
 
 ## The node the bot can reach by the shortest walk, or null if it can reach none.

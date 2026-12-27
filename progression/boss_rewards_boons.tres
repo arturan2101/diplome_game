@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="BossRewardPool" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://progression/boss_reward_pool.gd" id="1"]
+[ext_resource type="Script" path="res://progression/boss_reward_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/boon_icons.png" id="3"]
+
+[sub_resource type="Resource" id="spell_damage"]
+script = ExtResource("2")
+id = &"spell_damage"
+title = "+25% spell damage"
+kind = 0
+amount = 0.25
+
+[sub_resource type="Resource" id="weapon_damage"]
+script = ExtResource("2")
+id = &"weapon_damage"
+title = "+25% weapon damage"
+kind = 1
+amount = 0.25
+
+[sub_resource type="Resource" id="max_hp"]
+script = ExtResource("2")
+id = &"max_hp"
+title = "+25 max HP"
+kind = 2
+amount = 25.0
+
+[sub_resource type="AtlasTexture" id="icon_life_steal"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="Resource" id="life_steal"]
+script = ExtResource("2")
+id = &"life_steal"
+title = "Life steal: +2 HP per kill"
+kind = 3
+amount = 2.0
+icon = SubResource("icon_life_steal")
+
+[sub_resource type="AtlasTexture" id="icon_thorns"]
+atlas = ExtResource("3")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="Resource" id="thorns"]
+script = ExtResource("2")
+id = &"thorns"
+title = "Thorns: attackers take 12 damage"
+kind = 4
+amount = 12.0
+icon = SubResource("icon_thorns")
+
+[sub_resource type="AtlasTexture" id="icon_second_wind"]
+atlas = ExtResource("3")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="Resource" id="second_wind"]
+script = ExtResource("2")
+id = &"second_wind"
+title = "Second wind: survive one death"
+kind = 5
+amount = 0.4
+icon = SubResource("icon_second_wind")
+
+[sub_resource type="AtlasTexture" id="icon_haste"]
+atlas = ExtResource("3")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="Resource" id="haste"]
+script = ExtResource("2")
+id = &"haste"
+title = "Haste: skill recharges 25% faster"
+kind = 6
+amount = 0.25
+icon = SubResource("icon_haste")
+
+[sub_resource type="AtlasTexture" id="icon_swiftness"]
+atlas = ExtResource("3")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="Resource" id="swiftness"]
+script = ExtResource("2")
+id = &"swiftness"
+title = "Swiftness: +12% speed"
+kind = 7
+amount = 0.12
+icon = SubResource("icon_swiftness")
+
+[resource]
+script = ExtResource("1")
+rewards = Array[ExtResource("2")]([SubResource("spell_damage"), SubResource("weapon_damage"), SubResource("max_hp"), SubResource("life_steal"), SubResource("thorns"), SubResource("second_wind"), SubResource("haste"), SubResource("swiftness")])
+offer_count = 3

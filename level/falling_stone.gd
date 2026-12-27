@@ -54,4 +54,5 @@ func _on_landed(_dealt: int) -> void:
 	var rubble: EffectSprite = EffectSprite.spawn(get_parent(), global_position, data.frames, data.rubble_animation,
 			data.rubble_time)
 	rubble.fade_time = minf(1.0, data.rubble_time)
-	rubble.z_index = -1
+	# On the floor, under the actors.
+	ActorSpriteAnimator.lay_down(get_parent(), rubble)

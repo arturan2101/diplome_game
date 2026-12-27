@@ -382,9 +382,8 @@ func _leave_corpse() -> void:
 	corpse.sprite_frames = sprite_frames
 	corpse.offset = offset
 	corpse.scale = scale
-	corpse.z_index = -1
 	corpse.position = _body.position
-	holder.add_child.call_deferred(corpse)
+	ActorSpriteAnimator.lay_down.call_deferred(holder, corpse)
 	var bits: CPUParticles2D = CPUParticles2D.new()
 	bits.position = _body.position + offset
 	bits.one_shot = true
@@ -413,6 +412,18 @@ func _leave_corpse() -> void:
 			fade.tween_callback(puff.play_range.bind(0))
 		fade.tween_property(corpse, "modulate:a", 0.0, corpse_fade_time)
 		fade.tween_callback(corpse.queue_free))
+
+
+## Adds something that lies on the floor to the section's things, drawn before them all:
+## over the floor tiles, under the actors. A negative z_index would hide it under the
+## tiles (stage 66: that is how every corpse was invisible).
+static func lay_down(holder: Node, thing: Node2D) -> void:
+	if not is_instance_valid(holder) or holder.is_queued_for_deletion():
+		thing.queue_free()
+		return
+	if thing.get_parent() == null:
+		holder.add_child(thing)
+	holder.move_child(thing, 0)
 
 
 ## The puff a corpse goes up in: put over its middle, bigger over a big body, hidden

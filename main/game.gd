@@ -109,8 +109,12 @@ const DEBUG_ZOOM_SCRIPT: String = "res://tools/debug/debug_camera_zoom.gd"
 @export var shrine_offer_count: int = 3
 ## Screen for choosing spells. Empty = one is created from ui/spell_choice.tscn.
 @export var spell_choice: SpellChoice
+## The traits of elite enemies (stage 66, ExperimentConfig.elite_traits).
+@export var elite_trait_pool: EliteTraitPool = preload("res://actors/enemies/elite_traits/elite_traits.tres")
 ## The rewards offered after a boss (stage 55, step 3c, ExperimentConfig.boss_rewards).
 @export var boss_reward_pool: BossRewardPool = preload("res://progression/boss_rewards.tres")
+## The same and the run boons (stage 65, ExperimentConfig.run_boons).
+@export var boon_reward_pool: BossRewardPool = preload("res://progression/boss_rewards_boons.tres")
 ## What merchants sell and for how much. Empty = shop/shop.tres.
 @export var shop_data: ShopData
 ## The shop screen. Empty = one is created from ui/shop_screen.tscn.
@@ -188,6 +192,8 @@ var _swap_merchant: Merchant = null
 var _bot: BotPlayer = null
 ## The screen of a boss's rewards (made in code when first needed).
 var boss_reward_choice: BossRewardChoice = null
+## The boons taken this run (a child of the player), null without run_boons.
+var run_boons: RunBoons = null
 ## The dragon companion (stage 60, with ExperimentConfig.dragon_core), else null.
 var dragon: Dragon = null
 ## Boss rewards taken this run: shares of spell and of weapon damage (0.25 = +25%).
@@ -230,6 +236,12 @@ func _ready() -> void:
 	boss_reward_choice = BossRewardChoice.new()
 	add_child(boss_reward_choice)
 	boss_reward_choice.chosen.connect(apply_boss_reward)
+	if GameManager.config.run_boons:
+		run_boons = RunBoons.new()
+		run_boons.name = "RunBoons"
+		run_boons.setup(player)
+		run_boons.saved_from_death.connect(func() -> void: hud.show_banner("Second wind!"))
+		player.add_child(run_boons)
 	if shop_data == null:
 		shop_data = DEFAULT_SHOP
 	if GameManager.config.full_game_tuning:
@@ -463,6 +475,10 @@ func _start_glade() -> void:
 	if dragon != null:
 		dragon.snap_to_player()
 	Telemetry.begin_glade(GameManager.depth)
+	if _bot != null:
+		for child: Node in _contents.get_children():
+			if child is Merchant:
+				_trade_as_bot(child as Merchant)
 	hud.show_glade(GameManager.depth)
 	hud.show_banner("A quiet glade")
 	Sound.play_music(section_music())
@@ -887,7 +903,8 @@ func get_shop_fusions() -> FusionTable:
 	return null
 
 
-## Bots do not trade: the shop would pause their run.
+## A bot does not open the shop, which would pause its run: it buys as it arrives on the
+## glade (_trade_as_bot).
 func _on_shop_requested(merchant: Merchant) -> void:
 	if _bot != null or shop_screen.is_open():
 		return
@@ -907,6 +924,28 @@ func _on_shop_bought(offer: ShopOffer) -> void:
 		return
 	if not GameManager.spend_coins(offer.price):
 		return
+	_hand_over(offer, shop_screen.merchant)
+	Sound.play(&"shop_buy")
+	shop_screen.refresh(GameManager.coins)
+
+
+## The bot's shopping on the glade (stage 65): everything it wants and can pay for.
+func _trade_as_bot(merchant: Merchant) -> void:
+	for _i in merchant.offers.size():
+		var offer: ShopOffer = BotTrader.choose(merchant.offers, GameManager.coins, player, _bot)
+		if offer == null or not GameManager.spend_coins(offer.price):
+			return
+		if offer.kind == ShopOffer.Kind.WEAPON:
+			# Straight into its hands: it does not come back for what lies on the floor.
+			offer.sold = true
+			player.pick_up_weapon(offer.weapon)
+			Telemetry.record_purchase(offer.get_id(), offer.price)
+		else:
+			_hand_over(offer, merchant)
+
+
+## Gives what was paid for and logs it.
+func _hand_over(offer: ShopOffer, merchant: Merchant) -> void:
 	offer.sold = true
 	match offer.kind:
 		ShopOffer.Kind.HEAL:
@@ -914,7 +953,7 @@ func _on_shop_bought(offer: ShopOffer) -> void:
 		ShopOffer.Kind.WEAPON:
 			var weapon_pickup: WeaponPickup = WEAPON_PICKUP_SCENE.instantiate() as WeaponPickup
 			weapon_pickup.weapon_data = offer.weapon
-			var cell: Vector2i = _cell_away_from(shop_screen.merchant.global_position, BOUGHT_WEAPON_DISTANCE)
+			var cell: Vector2i = _cell_away_from(merchant.global_position, BOUGHT_WEAPON_DISTANCE)
 			weapon_pickup.position = level.to_local(level.cell_center(cell))
 			_contents.add_child(weapon_pickup)
 		ShopOffer.Kind.SPELL, ShopOffer.Kind.SPELL_LEVEL:
@@ -924,8 +963,6 @@ func _on_shop_bought(offer: ShopOffer) -> void:
 		ShopOffer.Kind.GOODS:
 			_use_goods(offer)
 	Telemetry.record_purchase(offer.get_id(), offer.price)
-	Sound.play(&"shop_buy")
-	shop_screen.refresh(GameManager.coins)
 
 
 ## A free floor cell near a spot but at least min_cells from it (a bought weapon lands
@@ -1003,6 +1040,8 @@ func _create_enemy(enemy_data: EnemyData, cell: Vector2i) -> Enemy:
 	enemy.damage_multiplier = _director.catalog.damage_multiplier(GameManager.depth, _director.settings.depth_pressure)
 	enemy.position = level.to_local(level.cell_center(cell))
 	enemy.set_meta(SPAWN_CELL_META, cell)
+	if enemy_data.is_elite and GameManager.config.elite_traits:
+		EliteTrait.give(enemy, elite_trait_pool.pick(GameManager.make_trait_rng(GameManager.section_index, cell)))
 	enemy.defeated.connect(_on_enemy_defeated)
 	_enemies_left += 1
 	return enemy
@@ -1010,6 +1049,8 @@ func _create_enemy(enemy_data: EnemyData, cell: Vector2i) -> Enemy:
 
 func _on_enemy_defeated(enemy: Enemy) -> void:
 	GameManager.add_kill()
+	if run_boons != null:
+		run_boons.on_enemy_killed()
 	_drop_shards(enemy)
 	_drop_essence(enemy)
 	if enemy.has_meta(SUMMONED_META):
@@ -1118,7 +1159,8 @@ func _on_boss_defeated(boss: Node2D) -> void:
 ## The boss's rewards (stage 55, step 3c): the player chooses one on the screen, a bot
 ## takes one by itself.
 func _offer_boss_rewards() -> void:
-	var offers: Array[BossRewardData] = boss_reward_pool.offer(GameManager.rng) if boss_reward_pool != null else []
+	var pool: BossRewardPool = boon_reward_pool if run_boons != null else boss_reward_pool
+	var offers: Array[BossRewardData] = pool.offer(GameManager.rng) if pool != null else []
 	if offers.is_empty():
 		return
 	if _bot != null:
@@ -1144,6 +1186,9 @@ func apply_boss_reward(reward: BossRewardData) -> void:
 		BossRewardData.Kind.MAX_HP:
 			player.health.max_hp += roundi(reward.amount)
 			player.health.heal(roundi(reward.amount))
+		_:
+			if run_boons != null:
+				run_boons.take(reward)
 	Telemetry.record_boss_reward(String(reward.id))
 	hud.show_banner(reward.title)
 

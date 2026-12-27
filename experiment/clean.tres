@@ -32,3 +32,5 @@ boss_rewards = false
 earned_spell_power = false
 intermediate_bosses = false
 arsenal_two = false
+run_boons = false
+elite_traits = false

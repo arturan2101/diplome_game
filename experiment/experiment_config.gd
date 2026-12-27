@@ -120,6 +120,13 @@ extends Resource
 ## Stage 64: the war hammer and the chakram in chests and shops, the shockwave as a basic
 ## skill (needs arsenal). Off in the clean series and the playtest.
 @export var arsenal_two: bool = true
+## Stage 65: a boss's rewards also hold boons (RunBoons: life steal, thorns, second wind,
+## haste, swiftness), three random ones are offered (needs boss_rewards). Off in the clean
+## series and the playtest.
+@export var run_boons: bool = true
+## Stage 66: every elite carries one trait (EliteTraitPool: swift, armoured, vampiric,
+## explosive; needs elite_enemies). Off in the clean series and the playtest.
+@export var elite_traits: bool = true
 
 
 ## The switches as plain data for the log.
@@ -138,6 +145,10 @@ func to_dictionary() -> Dictionary:
 	# Written only when on, so the log lines of every other run stay exactly as before.
 	if arsenal_two:
 		switches["arsenal_two"] = true
+	if run_boons:
+		switches["run_boons"] = true
+	if elite_traits:
+		switches["elite_traits"] = true
 	if dragon_core:
 		switches["dragon_core"] = true
 	return switches

@@ -81,6 +81,8 @@ func _test_rewards() -> void:
 
 func _test_screen() -> void:
 	var game: Game = await _start()
+	# The three plain rewards, always in the same order (the boons: test_run_boons).
+	game.boon_reward_pool = load(POOL) as BossRewardPool
 	var power: float = game.player.spell_power
 	game._offer_boss_rewards()
 	await get_tree().process_frame

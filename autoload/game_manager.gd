@@ -313,6 +313,14 @@ func make_shop_rng(index: int) -> RandomNumberGenerator:
 	return shop_rng
 
 
+## Returns a new generator for the trait of the elite of one spawn cell (stage 66): it does
+## not depend on the order in which the player wakes the rooms.
+func make_trait_rng(index: int, cell: Vector2i) -> RandomNumberGenerator:
+	var trait_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	trait_rng.seed = hash([run_seed, "trait", index, cell])
+	return trait_rng
+
+
 func add_kill() -> void:
 	kills += 1
 

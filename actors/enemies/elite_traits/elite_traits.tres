@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EliteTraitPool" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/elite_traits/elite_trait_pool.gd" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/elite_traits/elite_trait_data.gd" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/boss_patterns/boss_pattern.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/elite_traits.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/fire_burst_l1.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/elite_ring_swift.png" id="ring_swift"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/elite_ring_armoured.png" id="ring_armoured"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/elite_ring_vampiric.png" id="ring_vampiric"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/elite_ring_explosive.png" id="ring_explosive"]
+
+[sub_resource type="Resource" id="blast"]
+script = ExtResource("3")
+warn_time = 0.9
+damage = 14
+knockback = 160.0
+strike_sound = &"fireball_explode"
+warn_color = Color(1, 0.45, 0.2, 0.35)
+strike_texture = ExtResource("5")
+strike_frames = 12
+strike_fps = 24.0
+
+[sub_resource type="AtlasTexture" id="icon_swift"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="Resource" id="swift"]
+script = ExtResource("2")
+id = &"swift"
+icon = SubResource("icon_swift")
+ring = ExtResource("ring_swift")
+speed_multiplier = 1.35
+recovery_multiplier = 0.8
+
+[sub_resource type="AtlasTexture" id="icon_armoured"]
+atlas = ExtResource("4")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="Resource" id="armoured"]
+script = ExtResource("2")
+id = &"armoured"
+icon = SubResource("icon_armoured")
+ring = ExtResource("ring_armoured")
+damage_taken = 0.65
+
+[sub_resource type="AtlasTexture" id="icon_vampiric"]
+atlas = ExtResource("4")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="Resource" id="vampiric"]
+script = ExtResource("2")
+id = &"vampiric"
+icon = SubResource("icon_vampiric")
+ring = ExtResource("ring_vampiric")
+heal_share = 0.25
+
+[sub_resource type="AtlasTexture" id="icon_explosive"]
+atlas = ExtResource("4")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="Resource" id="explosive"]
+script = ExtResource("2")
+id = &"explosive"
+icon = SubResource("icon_explosive")
+ring = ExtResource("ring_explosive")
+ring_fps = 6.0
+blast_radius = 34.0
+blast = SubResource("blast")
+
+[resource]
+script = ExtResource("1")
+traits = Array[ExtResource("2")]([SubResource("swift"), SubResource("armoured"), SubResource("vampiric"), SubResource("explosive")])

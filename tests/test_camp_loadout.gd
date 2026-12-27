@@ -98,16 +98,13 @@ func _test_mirror() -> void:
 
 
 ## A character skin (its own SpriteFrames) must have every animation of the hero with
-## the same number of frames, so the player's animation code works in it unchanged. Only
-## the weapons' own attacks may be missing: the skin then plays its plain attack (stage 64).
+## the same number of frames, so the player's animation code works in it unchanged.
 func _check_characters(skins: Array[SkinData], sprite: AnimatedSprite2D, own_frames: SpriteFrames) -> void:
 	for skin: SkinData in skins:
 		if skin.sprite_frames == null:
 			continue
 		var missing: Array[String] = []
 		for animation: StringName in own_frames.get_animation_names():
-			if String(animation).get_slice("_", 0) in ["hammer", "chakram"] and not skin.sprite_frames.has_animation(animation):
-				continue
 			if not skin.sprite_frames.has_animation(animation) \
 					or skin.sprite_frames.get_frame_count(animation) != own_frames.get_frame_count(animation):
 				missing.append(String(animation))

@@ -166,7 +166,10 @@ func _test_animations() -> void:
 	player.weapon.release_attack(Vector2.RIGHT)
 	check(String(sprite.animation).begins_with("chakram_"), "the throw has its own animation")
 	await physics_frames(90)
-	sprite.sprite_frames = load("res://assets/art/characters/templar_frames.tres") as SpriteFrames
+	var plain: SpriteFrames = sprite.sprite_frames.duplicate() as SpriteFrames
+	for direction: String in ["down", "left", "right", "up"]:
+		plain.remove_animation(StringName("chakram_" + direction))
+	sprite.sprite_frames = plain
 	player.weapon.try_attack(Vector2.RIGHT)
 	player.weapon.release_attack(Vector2.RIGHT)
 	check(String(sprite.animation).begins_with("attack_"), "a skin without it plays its attack")
