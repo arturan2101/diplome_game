@@ -1187,4 +1187,18 @@ Drawn in code with the 32-colour palette: `python tools/art/make_batch18.py`. Th
 | N | Dragon HUD ring: sockets, fills, glows | assets/art/ui/dragon_ring.png, dragon_ring_fill.png, dragon_ring_glow.png | 44x44; 44x44 x4 each | columns fire, water, air, earth; fire on top, water right, earth at the bottom, air left; the fills are flat, so they can be cut by a clip or used as a radial progress texture; glow = full or active | generated |
 | N | Dragon portraits and switch button icon | assets/art/ui/dragon_portraits.png, icon_dragon_switch.png | 24x24, columns fire, water, air, earth, rows red, teal; 16x16 | the portrait goes into the middle of the ring | generated |
 
-Not made: a hammer attack animation of the hero (the usual "attack" animation is reused).
+The hero's hammer and chakram animations: Batch 19.
+
+## Batch 19 (spring of the elements, hammer and chakram animations, stun mark, elite traits)
+
+Drawn in code: `python tools/art/make_batch19.py` and `python tools/art/make_player_hammer_chakram.py`. The looks were picked without the author, who may still change them.
+
+| Prio | What | File | Size | Notes | Status |
+|---|---|---|---|---|---|
+| N | Spring of the elements on the merchant's glade: mossy stone basin with a spout, four glints (fire above, water right, earth in the water, air left) flare up in turn | assets/art/level/essence_spring.png, essence_spring_dry.png | 32x32 x4, about 6 fps, loop; 32x32 | feet on the bottom row (30-31), glade stone and greens | generated |
+| N | Player hammer attack: over the shoulder, overhead, hit, held low | assets/art/characters/player_hammer_{down,right,up,left}.png | 24x24 x4 (96x24) | body, feet and shadow like player_idle_<dir>; the hit is frame 2; clothing in the recolour shader's colours, so the hero skins work; add to player_frames.tres with `make_player_hammer_chakram.py --frames` after the import | generated |
+| N | Player chakram throw: drawn back, wind-up, released, arm down | assets/art/characters/player_chakram_{down,right,up,left}.png | 24x24 x4 (96x24) | as above; from frame 2 the hand is empty, so the projectile starts there | generated |
+| N | Stun mark: three stars circling over the head | assets/art/fx/stun_stars.png | 16x8 x4, about 8 fps, loop | centre it just above the enemy's head | generated |
+| N | Marks of elite enemies: swift (bolt), armoured (shield), vampiric (bat), explosive (bomb) | assets/art/ui/elite_traits.png | 16x16 x4 | in this order | generated |
+
+Not made: hammer and chakram animations of the templar and the ranger (their bodies differ).
