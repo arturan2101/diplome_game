@@ -10,7 +10,12 @@ signal closed
 
 @export var panel_texture: Texture2D = preload("res://assets/art/ui/skill_panel.png")
 @export var row_size: Vector2 = Vector2(320.0, 34.0)
+## Width of an option when they stand in columns.
+@export var column_width: float = 262.0
 
+## Options side by side in one row (stage 71: the nest's six dragons); an option with
+## "wide" keeps a row of its own.
+var columns: int = 1
 ## Stay open after a choice (the mirror: buy, then wear).
 var keep_open: bool = false
 
@@ -32,7 +37,7 @@ func is_open() -> bool:
 
 
 ## Shows the options: each a Dictionary {text, icon (optional), disabled (optional),
-## pressed (optional: the current one), value}.
+## pressed (optional: the current one), wide (optional), value}.
 func open(title: String, options: Array[Dictionary]) -> void:
 	get_tree().paused = true
 	_panel.visible = true
@@ -45,6 +50,7 @@ func show_options(title: String, options: Array[Dictionary]) -> void:
 		child.queue_free()
 	_buttons.clear()
 	_title.text = title
+	var line: HBoxContainer = null
 	for option: Dictionary in options:
 		var button: Button = Button.new()
 		button.text = String(option.get("text", ""))
@@ -56,8 +62,18 @@ func show_options(title: String, options: Array[Dictionary]) -> void:
 		button.toggle_mode = true
 		button.button_pressed = bool(option.get("pressed", false))
 		button.pressed.connect(_on_pressed.bind(option.get("value")))
-		_rows.add_child(button)
 		_buttons.append(button)
+		if columns <= 1 or bool(option.get("wide", false)):
+			_rows.add_child(button)
+			line = null
+			continue
+		if line == null or line.get_child_count() >= columns:
+			line = HBoxContainer.new()
+			line.add_theme_constant_override("separation", 6)
+			_rows.add_child(line)
+		button.custom_minimum_size.x = column_width
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(button)
 	var back: Button = Button.new()
 	back.text = "Back"
 	back.pressed.connect(close)

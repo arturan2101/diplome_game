@@ -92,6 +92,12 @@ func _test_nest() -> void:
 	Progress.add_shards(1)
 	camp.nest.interact(camp.player)
 	buttons = camp.choice_screen.get_buttons()
+	await get_tree().process_frame
+	var view: Rect2 = camp.get_viewport().get_visible_rect()
+	var fits: bool = true
+	for button: Button in buttons:
+		fits = fits and view.encloses(button.get_global_rect())
+	check(buttons.size() == 7 and fits, "going alone and all six dragons fit on the screen")
 	check(not buttons[RED + 1].disabled and not buttons[TEAL + 1].disabled, "with enough shards either can be bought, no boss needed")
 	var egg: Node2D = camp._nest_picture
 	buttons[TEAL + 1].pressed.emit()

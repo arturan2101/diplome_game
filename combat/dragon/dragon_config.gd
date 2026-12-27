@@ -67,31 +67,30 @@ extends Resource
 @export var default_element: StringName = &"earth"
 
 @export_group("Look")
-## The dragon's flight loops (fly_down, fly_right, fly_up, fly_left; 40x40 frames, the
+## The dragon's flight loops (fly_down, fly_right, fly_up, fly_left; any frame size, the
 ## body's centre in the middle; the left view is drawn, never a flipped right one).
 ## null = the placeholder diamond (dragon_size).
 @export var frames: SpriteFrames = preload("res://assets/art/characters/dragon/dragon_red_frames.tres")
 ## Every dragon there is and their names (bought one by one at the camp's nest, stage 69;
 ## the proving ground picks any). Saves keep the index: add new ones at the end.
 @export var looks: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_teal_frames.tres")]
-@export var look_names: PackedStringArray = ["Red", "Teal"]
+		preload("res://assets/art/characters/dragon/dragon_teal_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_wyvern_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_frill_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_beast_frames.tres"),
+		preload("res://assets/art/characters/dragon/dragon_serpent_frames.tres")]
+@export var look_names: PackedStringArray = ["Red dragon", "Teal dragon", "Ember wyvern", "Frilled dragon", "Maned beast",
+		"Sea serpent"]
 ## Ruin shards one dragon costs at the camp's nest.
 @export var price: int = 30
 ## The look this dragon wears (an index of looks); apply_look() sets it with frames.
 @export var look: int = 0
-## The element looks of every dragon, look by look, each in the order of elements (red
-## fire, red water, red air, red earth, teal fire, ...): the dragon wears the set of the
-## element it breathes (stage 61), its plain look (frames) before it breathes any. Same
-## animations and frame counts as the plain look, so a swap keeps the current frame.
-@export var look_element_frames: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_fire_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_red_water_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_red_air_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_red_earth_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_teal_fire_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_teal_water_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_teal_air_frames.tres"),
-		preload("res://assets/art/characters/dragon/dragon_teal_earth_frames.tres")]
+## The element looks of every dragon: the dragon wears the set of the element it breathes
+## (stage 61), its plain look (frames) before it breathes any. Same animations and frame
+## counts as the plain look, so a swap keeps the current frame. Files by name, loaded when
+## first needed (stage 71: six dragons are too many to keep loaded): {look} = look_ids[look],
+## {spell} = the element.
+@export var element_frames_path: String = "res://assets/art/characters/dragon/dragon_{look}_{spell}_frames.tres"
 ## The orbs of essence (same order as elements): strips of orb_frames frames played in a
 ## loop; a missing one is drawn as a glowing circle (stage 63).
 @export var orb_textures: Array[Texture2D] = [preload("res://assets/art/pickups/essence_fire.png"),
@@ -111,7 +110,7 @@ extends Resource
 ## the fused spell, an aura behind it, and a flash as it changes and changes back. Files
 ## by name, loaded when a fusion first needs them: {look} = look_ids[look], {spell} = the
 ## fused spell's id. A missing one falls back to the small dragon with fusion_tint.
-@export var look_ids: PackedStringArray = ["red", "teal"]
+@export var look_ids: PackedStringArray = ["red", "teal", "wyvern", "frill", "beast", "serpent"]
 @export var fusion_frames_path: String = "res://assets/art/characters/dragon/dragon_{look}_fusion_{spell}_frames.tres"
 @export var fusion_aura_path: String = "res://assets/art/fx/dragon_aura_{spell}.png"
 @export var fusion_flash_path: String = "res://assets/art/fx/fusion_flash_{spell}.png"
@@ -148,6 +147,9 @@ extends Resource
 @export var orb_speed: float = 160.0
 @export var orb_lifetime: float = 0.0
 
+## Pictures loaded by name so far: {path: Resource or null}.
+var _art: Dictionary = {}
+
 
 ## Wears look index (clamped): its plain flight loops and its element sets.
 func apply_look(index: int) -> void:
@@ -168,10 +170,10 @@ func switch_texture_of(index: int) -> Texture2D:
 ## The flight loops for breathing this element (index): the worn look's set of that
 ## element, else the plain look (frames), e.g. before the dragon breathes any (-1).
 func frames_for(element_index: int) -> SpriteFrames:
-	var at: int = look * elements.size() + element_index
-	if element_index >= 0 and element_index < elements.size() and at < look_element_frames.size() and look_element_frames[at] != null:
-		return look_element_frames[at]
-	return frames
+	if element_index < 0 or element_index >= elements.size():
+		return frames
+	var worn: SpriteFrames = _load_art(element_frames_path, elements[element_index]) as SpriteFrames
+	return worn if worn != null else frames
 
 
 ## The grown dragon of a fused spell in the worn look, or null when there is no art.
@@ -187,9 +189,12 @@ func fusion_flash_for(spell_id: StringName) -> Texture2D:
 	return _load_art(fusion_flash_path, spell_id) as Texture2D
 
 
+## The picture of a name pattern, kept once loaded (null when there is no such file).
 func _load_art(pattern: String, spell_id: StringName) -> Resource:
 	var path: String = pattern.format({"look": look_ids[look] if look < look_ids.size() else "", "spell": spell_id})
-	return load(path) if ResourceLoader.exists(path) else null
+	if not _art.has(path):
+		_art[path] = load(path) if ResourceLoader.exists(path) else null
+	return _art[path]
 
 
 ## Index of an element id in elements, -1 if unknown.

@@ -3,7 +3,7 @@ extends Node
 ## flight_small.png and flight_big.png: the path of ten seconds (first the hero stands,
 ## then walks right and back) with the hero's path in white, and big_0..3.png: the big
 ## dragon as it flies. Then quits. Not part of the test suite; the save is not touched.
-## Usage: godot --path . res://tests/manual/dragon_flight_preview.tscn -- <folder>
+## Usage: godot --path . res://tests/manual/dragon_flight_preview.tscn -- <folder> [look index]
 
 const CAMP_SCENE: PackedScene = preload("res://camp/camp.tscn")
 const STAND_FRAMES: int = 300
@@ -21,7 +21,7 @@ func _ready() -> void:
 	Telemetry.write_enabled = false
 	Progress.persist = false
 	Progress.unlock_all = true
-	Progress.dragon_look = 0
+	Progress.dragon_look = int(args[1]) if args.size() > 1 else 0
 	var camp: Camp = CAMP_SCENE.instantiate() as Camp
 	camp.change_scene_on_enter = false
 	add_child(camp)

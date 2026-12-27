@@ -332,7 +332,7 @@ func _test_orbs() -> void:
 ## its aura), and shrinks back after it; every look and fused spell has its art.
 func _test_growth() -> void:
 	var all_art: bool = true
-	for look: int in 2:
+	for look: int in _empty_config().looks.size():
 		var worn: DragonConfig = _empty_config()
 		worn.apply_look(look)
 		for recipe: FusionRecipe in worn.fusions.recipes:
@@ -340,7 +340,7 @@ func _test_growth() -> void:
 			if grown == null or not grown.has_animation(Dragon.FLY_LEFT) or worn.fusion_aura_for(recipe.result.id) == null \
 					or worn.fusion_flash_for(recipe.result.id) == null:
 				all_art = false
-	check(all_art, "both dragons have a grown look, an aura and a flash for every fused spell")
+	check(all_art, "every dragon has a grown look, an aura and a flash for every fused spell")
 	var dragon: Dragon = await _add_hero(Vector2(3000.0, 3000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
 	dragon.essence.set_fill(&"fire", 100.0)
 	dragon.essence.set_fill(&"earth", 100.0)
@@ -484,23 +484,25 @@ func _test_look() -> void:
 			and Dragon.animation_for(Vector2.UP) == Dragon.FLY_UP and Dragon.animation_for(Vector2(0.3, 0.9)) == Dragon.FLY_DOWN,
 			"the stronger axis of the facing picks one of the four views")
 	var config: DragonConfig = load(CONFIG) as DragonConfig
-	var frames_ok: bool = config.frames != null and config.looks.size() == config.look_names.size()
+	var frames_ok: bool = config.frames != null and config.looks.size() == config.look_names.size() and config.looks.size() == config.look_ids.size()
 	for look: SpriteFrames in config.looks:
 		for animation: StringName in [Dragon.FLY_DOWN, Dragon.FLY_RIGHT, Dragon.FLY_UP, Dragon.FLY_LEFT]:
 			frames_ok = frames_ok and look.has_animation(animation) and look.get_frame_count(animation) > 0
 	check(frames_ok, "every dragon look has the four flight loops")
-	var sets_ok: bool = config.look_element_frames.size() == config.looks.size() * config.elements.size()
-	for at in config.look_element_frames.size():
-		var plain: SpriteFrames = config.looks[at / config.elements.size()]
-		var element_set: SpriteFrames = config.look_element_frames[at]
+	var sets_ok: bool = true
+	for at in config.looks.size() * config.elements.size():
+		var worn: DragonConfig = config.duplicate() as DragonConfig
+		worn.apply_look(at / config.elements.size())
+		var element_set: SpriteFrames = worn.frames_for(at % config.elements.size())
+		sets_ok = sets_ok and element_set != worn.frames
 		for animation: StringName in [Dragon.FLY_DOWN, Dragon.FLY_RIGHT, Dragon.FLY_UP, Dragon.FLY_LEFT]:
-			sets_ok = (sets_ok and element_set != null and element_set.has_animation(animation)
-					and element_set.get_frame_count(animation) == plain.get_frame_count(animation))
+			sets_ok = (sets_ok and element_set.has_animation(animation)
+					and element_set.get_frame_count(animation) == worn.frames.get_frame_count(animation))
 	check(sets_ok, "every look has a set per element with the plain look's loops and frame counts")
 	var teal: DragonConfig = config.duplicate() as DragonConfig
 	teal.apply_look(1)
 	check(teal.frames == config.looks[1] and teal.frames_for(-1) == config.looks[1]
-			and teal.frames_for(2) == config.look_element_frames[config.elements.size() + 2],
+			and teal.frames_for(2) == load("res://assets/art/characters/dragon/dragon_teal_air_frames.tres"),
 			"a look: its plain loops before any breath, its element's set (teal air) when breathing")
 	var dragon: Dragon = await _add_hero(Vector2(4000.0, 2000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
 	dragon.flight.velocity = Vector2(-60.0, 0.0)

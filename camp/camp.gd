@@ -78,6 +78,9 @@ const COVER_CHAR: String = "%"
 ## The egg in the nest: seconds it lies still, and seconds a frame of its rocking lasts.
 @export var egg_rest_time: float = 1.5
 @export var egg_frame_time: float = 0.12
+## The nest's choice: dragons side by side, and the size of their pictures.
+@export var nest_columns: int = 2
+@export var nest_icon_size: Vector2 = Vector2(34.0, 30.0)
 ## The dragon's numbers and looks, for the nest.
 @export var dragon_config: DragonConfig = preload("res://combat/dragon/dragon_config.tres")
 
@@ -375,6 +378,7 @@ func _on_rack_used(_station: CampStation) -> void:
 		options.append({"text": weapon_data.display_name, "icon": weapon_data.icon, "value": weapon_data,
 				"pressed": weapon_data == GameManager.starting_weapon})
 	choice_screen.keep_open = false
+	choice_screen.columns = 1
 	choice_screen.open("The weapon you set out with", options)
 
 
@@ -385,21 +389,23 @@ func _on_post_used(_station: CampStation) -> void:
 		options.append({"text": skill_data.display_name, "icon": skill_data.icon, "value": skill_data,
 				"pressed": skill_data == GameManager.starting_skill})
 	choice_screen.keep_open = false
+	choice_screen.columns = 1
 	choice_screen.open("The skill you trained", options)
 
 
 func _on_nest_used(_station: CampStation) -> void:
 	_choosing = "dragon"
-	var options: Array[Dictionary] = [{"text": "Go alone: your own spells", "value": Progress.NO_DRAGON,
+	var options: Array[Dictionary] = [{"text": "Go alone: your own spells", "value": Progress.NO_DRAGON, "wide": true,
 			"pressed": not Progress.takes_dragon()}]
 	for i in dragon_config.looks.size():
 		var owned: bool = Progress.owns_dragon(i)
-		var state: String = "it breathes the elements, no spells of your own" if owned else "%d shards" % dragon_config.price
-		options.append({"text": "%s dragon  -  %s" % [dragon_config.look_names[i], state],
+		var state: String = "yours" if owned else "%d shards" % dragon_config.price
+		options.append({"text": "%s  -  %s" % [dragon_config.look_names[i], state],
 				"icon": _dragon_icon(i), "value": i, "pressed": owned and Progress.dragon_look == i,
 				"disabled": not owned and dragon_config.price > Progress.shards})
 	choice_screen.keep_open = false
-	choice_screen.open("Who goes along  -  ruin shards: %d" % Progress.shards, options)
+	choice_screen.columns = nest_columns
+	choice_screen.open("Who goes along  -  ruin shards: %d\nA dragon breathes the elements instead of your own spells" % Progress.shards, options)
 
 
 ## The nest's choice: going alone, an owned dragon, or one to buy, which comes along at
@@ -409,20 +415,30 @@ func _pick_dragon(look: int) -> void:
 		if not Progress.buy_dragon(look, dragon_config.price):
 			return
 		_show_nest(marks[MARK_NEST])
-		hud.show_banner("The %s dragon is yours" % dragon_config.look_names[look].to_lower())
+		hud.show_banner("The %s is yours" % dragon_config.look_names[look].to_lower())
 	Progress.choose_dragon(look)
 	_update_dragon()
 
 
-## A dragon's first frame seen from the front.
+## A dragon's first frame seen from the front, without the empty edges (the frames are of
+## different sizes, the bodies are not).
 func _dragon_icon(look: int) -> Texture2D:
 	var frames: SpriteFrames = dragon_config.looks[look]
-	return frames.get_frame_texture(Dragon.FLY_DOWN, 0) if frames != null and frames.has_animation(Dragon.FLY_DOWN) else null
+	if frames == null or not frames.has_animation(Dragon.FLY_DOWN):
+		return null
+	var frame: AtlasTexture = frames.get_frame_texture(Dragon.FLY_DOWN, 0) as AtlasTexture
+	if frame == null:
+		return frames.get_frame_texture(Dragon.FLY_DOWN, 0)
+	var icon: AtlasTexture = AtlasTexture.new()
+	icon.atlas = frame.atlas
+	icon.region = Rect2(frame.region.get_center() - nest_icon_size * 0.5, nest_icon_size)
+	return icon
 
 
 func _on_mirror_used(_station: CampStation) -> void:
 	_choosing = "skin"
 	choice_screen.keep_open = true
+	choice_screen.columns = 1
 	choice_screen.open(_mirror_title(), _skin_options())
 
 
