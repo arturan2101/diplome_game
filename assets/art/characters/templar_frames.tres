@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=232 format=3]
+[gd_resource type="SpriteFrames" load_steps=272 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/characters/templar_attack_down.png" id="attack_down"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/templar_attack_left.png" id="attack_left"]
@@ -47,6 +47,15 @@
 [ext_resource type="Texture2D" path="res://assets/art/characters/templar_parry_left.png" id="parry_left"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/templar_parry_right.png" id="parry_right"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/templar_parry_up.png" id="parry_up"]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_hammer_down.png" id="hammer_down"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_hammer_left.png" id="hammer_left"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_hammer_right.png" id="hammer_right"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_hammer_up.png" id="hammer_up"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_chakram_down.png" id="chakram_down"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_chakram_left.png" id="chakram_left"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_chakram_right.png" id="chakram_right"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/templar_chakram_up.png" id="chakram_up"]
 
 [sub_resource type="AtlasTexture" id="attack_down_0"]
 atlas = ExtResource("attack_down")
@@ -787,6 +796,134 @@ region = Rect2(24, 0, 24, 24)
 [sub_resource type="AtlasTexture" id="parry_up_2"]
 atlas = ExtResource("parry_up")
 region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_down_0"]
+atlas = ExtResource("hammer_down")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_down_1"]
+atlas = ExtResource("hammer_down")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_down_2"]
+atlas = ExtResource("hammer_down")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_down_3"]
+atlas = ExtResource("hammer_down")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_left_0"]
+atlas = ExtResource("hammer_left")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_left_1"]
+atlas = ExtResource("hammer_left")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_left_2"]
+atlas = ExtResource("hammer_left")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_left_3"]
+atlas = ExtResource("hammer_left")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_right_0"]
+atlas = ExtResource("hammer_right")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_right_1"]
+atlas = ExtResource("hammer_right")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_right_2"]
+atlas = ExtResource("hammer_right")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_right_3"]
+atlas = ExtResource("hammer_right")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_up_0"]
+atlas = ExtResource("hammer_up")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_up_1"]
+atlas = ExtResource("hammer_up")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_up_2"]
+atlas = ExtResource("hammer_up")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="hammer_up_3"]
+atlas = ExtResource("hammer_up")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_down_0"]
+atlas = ExtResource("chakram_down")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_down_1"]
+atlas = ExtResource("chakram_down")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_down_2"]
+atlas = ExtResource("chakram_down")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_down_3"]
+atlas = ExtResource("chakram_down")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_left_0"]
+atlas = ExtResource("chakram_left")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_left_1"]
+atlas = ExtResource("chakram_left")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_left_2"]
+atlas = ExtResource("chakram_left")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_left_3"]
+atlas = ExtResource("chakram_left")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_right_0"]
+atlas = ExtResource("chakram_right")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_right_1"]
+atlas = ExtResource("chakram_right")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_right_2"]
+atlas = ExtResource("chakram_right")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_right_3"]
+atlas = ExtResource("chakram_right")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_up_0"]
+atlas = ExtResource("chakram_up")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_up_1"]
+atlas = ExtResource("chakram_up")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_up_2"]
+atlas = ExtResource("chakram_up")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="chakram_up_3"]
+atlas = ExtResource("chakram_up")
+region = Rect2(72, 0, 24, 24)
 
 [resource]
 animations = [{
@@ -1573,5 +1710,141 @@ animations = [{
 }],
 "loop": false,
 "name": &"parry_up",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hammer_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_down_3")
+}],
+"loop": false,
+"name": &"hammer_down",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hammer_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_left_3")
+}],
+"loop": false,
+"name": &"hammer_left",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hammer_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_right_3")
+}],
+"loop": false,
+"name": &"hammer_right",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hammer_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer_up_3")
+}],
+"loop": false,
+"name": &"hammer_up",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("chakram_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_down_3")
+}],
+"loop": false,
+"name": &"chakram_down",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("chakram_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_left_3")
+}],
+"loop": false,
+"name": &"chakram_left",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("chakram_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_right_3")
+}],
+"loop": false,
+"name": &"chakram_right",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("chakram_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("chakram_up_3")
+}],
+"loop": false,
+"name": &"chakram_up",
 "speed": 12.0
 }]
