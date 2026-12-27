@@ -399,10 +399,10 @@ func _on_nest_used(_station: CampStation) -> void:
 			"pressed": not Progress.takes_dragon()}]
 	for i in dragon_config.looks.size():
 		var owned: bool = Progress.owns_dragon(i)
-		var state: String = "yours" if owned else "%d shards" % dragon_config.price
+		var state: String = "yours" if owned else "%d shards" % dragon_config.price_of(i)
 		options.append({"text": "%s  -  %s" % [dragon_config.look_names[i], state],
 				"icon": _dragon_icon(i), "value": i, "pressed": owned and Progress.dragon_look == i,
-				"disabled": not owned and dragon_config.price > Progress.shards})
+				"disabled": not owned and dragon_config.price_of(i) > Progress.shards})
 	choice_screen.keep_open = false
 	choice_screen.columns = nest_columns
 	choice_screen.open("Who goes along  -  ruin shards: %d\nA dragon breathes the elements instead of your own spells" % Progress.shards, options)
@@ -412,7 +412,7 @@ func _on_nest_used(_station: CampStation) -> void:
 ## once (the first one leaves the egg).
 func _pick_dragon(look: int) -> void:
 	if look > Progress.NO_DRAGON and not Progress.owns_dragon(look):
-		if not Progress.buy_dragon(look, dragon_config.price):
+		if not Progress.buy_dragon(look, dragon_config.price_of(look)):
 			return
 		_show_nest(marks[MARK_NEST])
 		hud.show_banner("The %s is yours" % dragon_config.look_names[look].to_lower())

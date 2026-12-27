@@ -79,10 +79,9 @@ extends Resource
 		preload("res://assets/art/characters/dragon/dragon_frill_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_beast_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_serpent_frames.tres")]
-@export var look_names: PackedStringArray = ["Red dragon", "Teal dragon", "Ember wyvern", "Frilled dragon", "Maned beast",
-		"Sea serpent"]
-## Ruin shards one dragon costs at the camp's nest.
-@export var price: int = 30
+@export var look_names: PackedStringArray = ["Red dragon", "Teal dragon", "Wyvern", "Flyer", "Beast", "Serpent"]
+## Ruin shards each dragon costs at the camp's nest (same order as looks).
+@export var prices: PackedInt32Array = [30, 30, 50, 50, 50, 50]
 ## The look this dragon wears (an index of looks); apply_look() sets it with frames.
 @export var look: int = 0
 ## The element looks of every dragon: the dragon wears the set of the element it breathes
@@ -157,6 +156,12 @@ func apply_look(index: int) -> void:
 		return
 	look = clampi(index, 0, looks.size() - 1)
 	frames = looks[look]
+
+
+## Ruin shards the dragon of this look costs; one without a price of its own costs as much
+## as the last in the list.
+func price_of(index: int) -> int:
+	return prices[clampi(index, 0, prices.size() - 1)] if not prices.is_empty() else 0
 
 
 func orb_texture_of(index: int) -> Texture2D:

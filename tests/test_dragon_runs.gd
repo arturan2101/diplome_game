@@ -10,7 +10,9 @@ const GAME_SCENE: String = "res://main/main.tscn"
 const RUN_SEED: int = 63
 const RED: int = 0
 const TEAL: int = 1
+const WYVERN: int = 2
 const PRICE: int = 30
+const NEW_PRICE: int = 50
 
 
 func run() -> void:
@@ -81,7 +83,10 @@ func _test_nest() -> void:
 	var camp: Camp = await _add_camp()
 	var reached: Dictionary = camp.level.grid.reachable_floor(camp.marks[Camp.MARK_START])
 	check(camp.nest != null and reached.has(camp.marks[Camp.MARK_NEST] + Vector2i.DOWN), "the nest stands in reach")
-	check(camp.dragon_config.price == PRICE, "a dragon costs %d shards" % camp.dragon_config.price)
+	var prices_ok: bool = camp.dragon_config.prices.size() == camp.dragon_config.looks.size()
+	for look in camp.dragon_config.looks.size():
+		prices_ok = prices_ok and camp.dragon_config.price_of(look) == (PRICE if look <= TEAL else NEW_PRICE)
+	check(prices_ok, "the first two dragons cost %d shards, the four others %d" % [PRICE, NEW_PRICE])
 	Progress.add_shards(PRICE - 1)
 	camp.nest.interact(camp.player)
 	var buttons: Array[Button] = camp.choice_screen.get_buttons()
@@ -98,6 +103,7 @@ func _test_nest() -> void:
 	for button: Button in buttons:
 		fits = fits and view.encloses(button.get_global_rect())
 	check(buttons.size() == 7 and fits, "going alone and all six dragons fit on the screen")
+	check(buttons[WYVERN + 1].disabled and buttons[WYVERN + 1].text.contains(str(NEW_PRICE)), "a dearer one shows its price and stays out of reach")
 	check(not buttons[RED + 1].disabled and not buttons[TEAL + 1].disabled, "with enough shards either can be bought, no boss needed")
 	var egg: Node2D = camp._nest_picture
 	buttons[TEAL + 1].pressed.emit()
@@ -114,6 +120,12 @@ func _test_nest() -> void:
 	camp._pick_dragon(TEAL)
 	await physics_frames(2)
 	check(camp.dragon != null and Progress.shards == 0, "an owned one comes along for free")
+	Progress.add_shards(NEW_PRICE + 1)
+	camp._pick_dragon(WYVERN)
+	await physics_frames(2)
+	check(Progress.owns_dragon(WYVERN) and Progress.shards == 1 and camp.dragon.config.look == WYVERN, "a dearer one takes its own price")
+	camp._pick_dragon(TEAL)
+	await physics_frames(2)
 	camp.entrance.interact(camp.player)
 	check(GameManager.config.dragon_core, "the run that starts here has it")
 	camp.queue_free()
