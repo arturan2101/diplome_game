@@ -96,6 +96,8 @@ var rack: CampStation = null
 var post: CampStation = null
 var mirror: CampStation = null
 var nest: CampStation = null
+## The nest's picture: the egg, or the empty nest once a dragon is bought.
+var _nest_picture: Node2D = null
 ## The dragon that goes along, flying beside the hero.
 var dragon: Dragon = null
 var dummy: TrainingDummy = null
@@ -207,22 +209,31 @@ func _place_things() -> void:
 				_add_picture(_art(art), int(decor_frames.get(art, 1)), cell, true)
 
 
-## The nest: with the egg in it until the first boss has fallen, empty afterwards. A drawn
-## placeholder until the art is there.
+## The nest, where dragons are bought and picked.
 func _place_nest(cell: Vector2i) -> void:
+	_show_nest(cell)
+	nest = _add_station(cell + Vector2i.DOWN, "The dragon's nest")
+	nest.used.connect(_on_nest_used)
+
+
+## The nest's picture: with the egg in it until the first dragon is bought, empty
+## afterwards. A drawn placeholder until the art is there.
+func _show_nest(cell: Vector2i) -> void:
+	if _nest_picture != null:
+		_nest_picture.queue_free()
 	var art: String = "dragon_nest_empty" if Progress.has_dragon() else "dragon_nest_egg"
 	var picture: Texture2D = _art(art)
 	if picture != null:
 		var sprite: StripSprite = _add_picture(picture, int(decor_frames.get(art, 1)), cell, true)
 		if sprite.hframes > 1:
 			_rock_egg(sprite)
+		_nest_picture = sprite
 	else:
 		var drawn: DragonNest = DragonNest.new()
 		drawn.has_egg = not Progress.has_dragon()
 		drawn.position = level.to_local(level.cell_center(cell))
 		level.add_child(drawn)
-	nest = _add_station(cell + Vector2i.DOWN, "The dragon's nest")
-	nest.used.connect(_on_nest_used)
+		_nest_picture = drawn
 
 
 ## The egg lies still, rocks once, lies still again.
@@ -378,17 +389,29 @@ func _on_post_used(_station: CampStation) -> void:
 
 
 func _on_nest_used(_station: CampStation) -> void:
-	if not Progress.has_dragon():
-		hud.show_banner("The egg is warm. Beat a boss of the ruins")
-		return
 	_choosing = "dragon"
 	var options: Array[Dictionary] = [{"text": "Go alone: your own spells", "value": Progress.NO_DRAGON,
 			"pressed": not Progress.takes_dragon()}]
 	for i in dragon_config.looks.size():
-		options.append({"text": "%s dragon: it breathes the elements, no spells of your own" % dragon_config.look_names[i],
-				"icon": _dragon_icon(i), "value": i, "pressed": Progress.dragon_look == i})
+		var owned: bool = Progress.owns_dragon(i)
+		var state: String = "it breathes the elements, no spells of your own" if owned else "%d shards" % dragon_config.price
+		options.append({"text": "%s dragon  -  %s" % [dragon_config.look_names[i], state],
+				"icon": _dragon_icon(i), "value": i, "pressed": owned and Progress.dragon_look == i,
+				"disabled": not owned and dragon_config.price > Progress.shards})
 	choice_screen.keep_open = false
-	choice_screen.open("Who goes along", options)
+	choice_screen.open("Who goes along  -  ruin shards: %d" % Progress.shards, options)
+
+
+## The nest's choice: going alone, an owned dragon, or one to buy, which comes along at
+## once (the first one leaves the egg).
+func _pick_dragon(look: int) -> void:
+	if look > Progress.NO_DRAGON and not Progress.owns_dragon(look):
+		if not Progress.buy_dragon(look, dragon_config.price):
+			return
+		_show_nest(marks[MARK_NEST])
+		hud.show_banner("The %s dragon is yours" % dragon_config.look_names[look].to_lower())
+	Progress.choose_dragon(look)
+	_update_dragon()
 
 
 ## A dragon's first frame seen from the front.
@@ -429,8 +452,7 @@ func _on_chosen(value: Variant) -> void:
 			GameManager.starting_skill = value as SkillData
 			player.set_skill(GameManager.starting_skill)
 		"dragon":
-			Progress.choose_dragon(int(value))
-			_update_dragon()
+			_pick_dragon(int(value))
 		"skin":
 			var skin: SkinData = value as SkinData
 			if not Progress.owns_skin(skin) and not Progress.buy_skin(skin):

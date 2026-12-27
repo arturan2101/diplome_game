@@ -1,14 +1,16 @@
 extends TestCase
-## Headless test of stage 63: the dragon in ordinary runs. The camp's nest holds an egg
-## until the first boss has fallen; then a dragon is picked there (or none), saved with
-## the progress, and the next run has it (dragon_core on a copy of the config, never in
+## Headless test of stage 63: the dragon in ordinary runs. Dragons are
+## bought at the camp's nest with ruin shards, each on its own (stage 69), and one (or
+## none) is picked there, saved with the progress, and the next run has it (dragon_core on a copy of the config, never in
 ## the clean series). The merchant sells essence vials and the glade has a spring where
 ## the dragon drinks one element.
 
 const CAMP_SCENE: String = "res://camp/camp.tscn"
 const GAME_SCENE: String = "res://main/main.tscn"
 const RUN_SEED: int = 63
+const RED: int = 0
 const TEAL: int = 1
+const PRICE: int = 30
 
 
 func run() -> void:
@@ -47,16 +49,23 @@ func _test_config() -> void:
 
 
 func _test_save() -> void:
-	check(not Progress.has_dragon() and not Progress.takes_dragon(), "a new save has only the egg")
+	check(not Progress.has_dragon() and not Progress.takes_dragon(), "a new save has no dragon")
 	Progress.choose_dragon(TEAL)
-	check(not Progress.takes_dragon(), "nothing goes along before the egg has hatched")
-	check(Progress.hatch_dragon() and not Progress.hatch_dragon() and Progress.takes_dragon(), "the egg hatches once")
+	check(not Progress.takes_dragon(), "a dragon that is not bought does not go along")
+	Progress.add_shards(PRICE + 1)
+	check(Progress.buy_dragon(TEAL, PRICE) and Progress.shards == 1 and Progress.takes_dragon(), "a dragon is bought with shards")
+	check(not Progress.buy_dragon(RED, PRICE) and Progress.shards == 1 and not Progress.owns_dragon(RED),
+			"the other one costs its own shards; with too few nothing is spent")
+	Progress.add_shards(PRICE)
+	check(not Progress.buy_dragon(TEAL, PRICE) and Progress.shards == PRICE + 1, "an owned dragon is not paid for twice")
 	var stored: Dictionary = JSON.parse_string(JSON.stringify(Progress.to_dictionary()))
 	Progress.reset()
 	Progress.from_dictionary(stored)
-	check(Progress.dragon_hatched and Progress.dragon_look == TEAL, "the dragon is saved with the progress")
+	check(Progress.owned_dragons == ([TEAL] as Array[int]) and Progress.dragon_look == TEAL, "the dragon is saved with the progress")
 	Progress.from_dictionary({"shards": 3})
 	check(not Progress.has_dragon() and Progress.dragon_look == Progress.NO_DRAGON, "an older save without a dragon loads")
+	Progress.from_dictionary({"dragon_hatched": true, "dragon_look": TEAL})
+	check(Progress.owns_dragon(RED) and Progress.owns_dragon(TEAL) and Progress.takes_dragon(), "a save with a hatched egg keeps both dragons")
 	Progress.reset()
 
 
@@ -72,19 +81,33 @@ func _test_nest() -> void:
 	var camp: Camp = await _add_camp()
 	var reached: Dictionary = camp.level.grid.reachable_floor(camp.marks[Camp.MARK_START])
 	check(camp.nest != null and reached.has(camp.marks[Camp.MARK_NEST] + Vector2i.DOWN), "the nest stands in reach")
-	camp.nest.interact(camp.player)
-	check(not camp.choice_screen.is_open() and camp.dragon == null, "with the egg there is nothing to choose yet")
-	camp.queue_free()
-	await physics_frames(2)
-	Progress.hatch_dragon()
-	camp = await _add_camp()
+	check(camp.dragon_config.price == PRICE, "a dragon costs %d shards" % camp.dragon_config.price)
+	Progress.add_shards(PRICE - 1)
 	camp.nest.interact(camp.player)
 	var buttons: Array[Button] = camp.choice_screen.get_buttons()
-	check(camp.choice_screen.is_open() and buttons.size() == camp.dragon_config.looks.size() + 1,
-			"after a boss the nest offers every dragon and going alone")
+	check(camp.choice_screen.is_open() and buttons.size() == camp.dragon_config.looks.size() + 1 and not buttons[0].disabled
+			and buttons[RED + 1].disabled and buttons[TEAL + 1].disabled,
+			"with too few shards the nest shows every dragon, but only going alone can be picked")
+	camp.choice_screen.close()
+	Progress.add_shards(1)
+	camp.nest.interact(camp.player)
+	buttons = camp.choice_screen.get_buttons()
+	check(not buttons[RED + 1].disabled and not buttons[TEAL + 1].disabled, "with enough shards either can be bought, no boss needed")
+	var egg: Node2D = camp._nest_picture
 	buttons[TEAL + 1].pressed.emit()
 	await physics_frames(2)
+	check(Progress.shards == 0 and Progress.owns_dragon(TEAL) and not Progress.owns_dragon(RED), "only the picked one is paid for")
+	check(not is_instance_valid(egg) and is_instance_valid(camp._nest_picture), "the egg is gone from the nest")
 	check(Progress.dragon_look == TEAL and camp.dragon != null and camp.dragon.config.look == TEAL, "the picked dragon flies beside the hero")
+	camp.nest.interact(camp.player)
+	buttons = camp.choice_screen.get_buttons()
+	check(buttons[RED + 1].disabled and not buttons[TEAL + 1].disabled and buttons[TEAL + 1].button_pressed, "the other one still has its price")
+	buttons[0].pressed.emit()
+	await physics_frames(2)
+	check(camp.dragon == null and Progress.owns_dragon(TEAL), "going alone keeps the dragon owned")
+	camp._pick_dragon(TEAL)
+	await physics_frames(2)
+	check(camp.dragon != null and Progress.shards == 0, "an owned one comes along for free")
 	camp.entrance.interact(camp.player)
 	check(GameManager.config.dragon_core, "the run that starts here has it")
 	camp.queue_free()

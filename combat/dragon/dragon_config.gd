@@ -71,11 +71,13 @@ extends Resource
 ## body's centre in the middle; the left view is drawn, never a flipped right one).
 ## null = the placeholder diamond (dragon_size).
 @export var frames: SpriteFrames = preload("res://assets/art/characters/dragon/dragon_red_frames.tres")
-## Every dragon the author keeps and their names (the proving ground picks one; how a
-## player gets one is not decided yet).
+## Every dragon there is and their names (bought one by one at the camp's nest, stage 69;
+## the proving ground picks any). Saves keep the index: add new ones at the end.
 @export var looks: Array[SpriteFrames] = [preload("res://assets/art/characters/dragon/dragon_red_frames.tres"),
 		preload("res://assets/art/characters/dragon/dragon_teal_frames.tres")]
 @export var look_names: PackedStringArray = ["Red", "Teal"]
+## Ruin shards one dragon costs at the camp's nest.
+@export var price: int = 30
 ## The look this dragon wears (an index of looks); apply_look() sets it with frames.
 @export var look: int = 0
 ## The element looks of every dragon, look by look, each in the order of elements (red

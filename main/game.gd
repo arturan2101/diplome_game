@@ -1133,8 +1133,6 @@ func _boss_name(boss: Node) -> String:
 ## The servants crumble with the boss; the player may choose a spell as a reward.
 func _on_boss_defeated(boss: Node2D) -> void:
 	_bosses_defeated += 1
-	if GameManager.config.meta_progression and Progress.hatch_dragon():
-		hud.show_banner("Something hatched in the camp")
 	if GameManager.config.boss_chest:
 		spawn_boss_chest(boss.global_position)
 	for servant: Enemy in _servants:

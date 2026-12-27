@@ -1,6 +1,6 @@
 extends Node
 ## Manual preview of stage 63: the camp with the egg in the nest (nest_egg.png), the
-## nest's choice (nest_choice.png), the picked dragon beside the hero (nest_dragon.png),
+## nest's choice without and with the shards (nest_poor.png, nest_choice.png), the bought dragon beside the hero (nest_dragon.png),
 ## and the glade's spring with its choice (spring.png, spring_choice.png), then quits.
 ## Not part of the test suite; the save is not touched.
 ## Usage: godot --path . res://tests/manual/dragon_nest_preview.tscn -- <folder>
@@ -23,9 +23,10 @@ func _ready() -> void:
 	Progress.reset()
 	var camp: Camp = await _camp()
 	await _save("nest_egg.png")
-	camp.queue_free()
-	Progress.hatch_dragon()
-	camp = await _camp()
+	camp.nest.interact(camp.player)
+	await _save("nest_poor.png")
+	camp.choice_screen.close()
+	Progress.add_shards(45)
 	camp.nest.interact(camp.player)
 	await _save("nest_choice.png")
 	camp.choice_screen.get_buttons()[2].pressed.emit()

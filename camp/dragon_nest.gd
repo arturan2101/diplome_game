@@ -1,7 +1,7 @@
 class_name DragonNest
 extends Node2D
 ## The drawn placeholder of the dragon's nest in the camp (stage 63) until its art comes:
-## a ring of twigs, with the egg in it while the dragon has not hatched.
+## a ring of twigs, with the egg in it until the first dragon is bought.
 
 @export var twig_color: Color = Color(0.42, 0.28, 0.16)
 @export var inside_color: Color = Color(0.25, 0.17, 0.1)
