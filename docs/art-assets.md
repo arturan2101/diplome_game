@@ -1201,4 +1201,13 @@ Drawn in code: `python tools/art/make_batch19.py` and `python tools/art/make_pla
 | N | Stun mark: three stars circling over the head | assets/art/fx/stun_stars.png | 16x8 x4, about 8 fps, loop | centre it just above the enemy's head | generated |
 | N | Marks of elite enemies: swift (bolt), armoured (shield), vampiric (bat), explosive (bomb) | assets/art/ui/elite_traits.png | 16x16 x4 | in this order | generated |
 
-Not made: hammer and chakram animations of the templar and the ranger (their bodies differ).
+The templar's and the ranger's hammer and chakram animations: Batch 20.
+
+## Batch 20 (hammer and chakram for the skins, elite rings)
+
+Drawn in code: `python tools/art/make_player_hammer_chakram.py` (bodies in `tools/art/skin_bodies.py`) and `python tools/art/make_elite_rings.py`. The looks were picked without the author, who may still change them.
+
+| Prio | What | File | Size | Notes | Status |
+|---|---|---|---|---|---|
+| N | Templar and ranger: hammer attack and chakram throw, the hero's poses with their own bodies | assets/art/characters/{templar,ranger}_{hammer,chakram}_{down,right,up,left}.png | 24x24 x4 (96x24) | hit / empty hand on frame 2; shadow row of their idle; add to templar_frames.tres and ranger_frames.tres with `--frames` after the import | generated |
+| N | Rings under elite enemies: swift (racing arcs), armoured (steel band with gold studs), vampiric (beating red ring drawing drops in), explosive (flashing dashes and embers) | assets/art/fx/elite_ring_{swift,armoured,vampiric,explosive}.png | 32x16 x4, loop; about 8 fps, explosive about 6 | centre = the enemy's feet; on the floor, under every character; no outline on purpose | generated |

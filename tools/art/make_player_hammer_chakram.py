@@ -7,9 +7,12 @@ Hammer: 0 over the shoulder, 1 overhead, 2 the hit, 3 held low.
 Chakram: 0 drawn back, 1 wind-up, 2 released (the projectile flies on its own), 3 the arm
 comes down empty.
 
-Output: assets/art/characters/player_{hammer,chakram}_{down,right,up,left}.png
-With --frames the eight animations are also added to player_frames.tres (12 fps, once),
-without touching the others; safe to run twice.
+The Templar and the Ranger take the same poses with their own bodies (skin_bodies.py).
+
+Output: assets/art/characters/{player,templar,ranger}_{hammer,chakram}_{down,right,up,left}.png
+With --frames the eight animations are also added to player_frames.tres, templar_frames.tres
+and ranger_frames.tres (12 fps, once), without touching the others; safe to run twice.
+Import the PNGs in Godot first.
 Run from the project root: python tools/art/make_player_hammer_chakram.py [--frames]
 """
 import math
@@ -21,6 +24,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_world_props import Grid  # noqa: E402
+from skin_bodies import RANGER, TEMPLAR  # noqa: E402
 
 FOLDER = "assets/art/characters"
 F = 24
@@ -112,6 +116,14 @@ BODY = {
 """,
 }
 
+# actor: (bodies, sleeve key, forearm key, hand key, shift in x per direction: the skins
+# stand a little to the left of the hero's anchor in the front view)
+ACTORS = {
+    "player": (BODY, "l", "c", "u", {}),
+    "templar": (TEMPLAR, "T", "S", "m", {"down": -1}),
+    "ranger": (RANGER, "N", "B", "u", {"down": -1}),
+}
+
 # Raised over the head: the arms go round the hood, the hammer is gripped near its head.
 OVERHEAD = {"down": [(7, 9), (17, 9)], "up": [(7, 9), (17, 9)]}
 
@@ -165,9 +177,13 @@ POSES = {
 }
 
 
-def body_grid(direction, lean):
+# The skins' cloaks are wider and their faces lower: other hands in three hammer frames.
+SKIN_HANDS = {("hammer", "down", 2): (12, 16), ("hammer", "up", 2): (16, 12), ("hammer", "up", 3): (16, 16)}
+
+
+def body_grid(body, direction, lean):
     """The body with everything above the belt moved by lean; the belt row stretches."""
-    rows = ["." * F] * 5 + BODY[direction].strip("\n").splitlines()
+    rows = ["." * F] * 5 + body[direction].strip("\n").splitlines()
     dx, dy = lean
     g = Grid(F, F)
     for y in range(WAIST, 23):
@@ -220,9 +236,12 @@ def chakram_part(g, hand, angle):
                 g.set(cx + dx, cy + dy, "S")
 
 
-def frame(weapon, direction, index):
+def frame(actor, weapon, direction, index):
+    bodies, sleeve, forearm, palm, shift = ACTORS[actor]
     lean, shoulders, hand, angle, behind = POSES[weapon][direction][index]
-    body = body_grid(direction, lean)
+    if actor != "player":
+        hand = SKIN_HANDS.get((weapon, direction, index), hand)
+    body = body_grid(bodies, direction, lean)
     tool, arms = Grid(F, F), Grid(F, F)
     overhead = weapon == "hammer" and index == 1 and direction in OVERHEAD
     if weapon == "hammer":
@@ -233,11 +252,11 @@ def frame(weapon, direction, index):
     for k, shoulder in enumerate(shoulders):
         if overhead:
             elbow = OVERHEAD[direction][k]
-            segment(arms, shoulder, elbow, lambda t: "l")
-            segment(arms, elbow, hand, lambda t: "c")
+            segment(arms, shoulder, elbow, lambda t: sleeve)
+            segment(arms, elbow, hand, lambda t: forearm)
         else:
-            segment(arms, shoulder, hand, lambda t: "l" if t < 0.45 else "c")
-    arms.set(hand[0], hand[1], "u")
+            segment(arms, shoulder, hand, lambda t: sleeve if t < 0.45 else forearm)
+    arms.set(hand[0], hand[1], palm)
     arms.outline()
     out = Image.new("RGBA", (F, F))
     if not behind:
@@ -247,22 +266,24 @@ def frame(weapon, direction, index):
     else:
         order = [arms, tool, body]
     for layer in order:
-        out.alpha_composite(layer.image())
-    idle = Image.open(f"{FOLDER}/player_idle_{direction}.png").convert("RGBA")
+        moved = Image.new("RGBA", (F, F))
+        moved.paste(layer.image(), (shift.get(direction, 0), 0))
+        out.alpha_composite(moved)
+    idle = Image.open(f"{FOLDER}/{actor}_idle_{direction}.png").convert("RGBA")
     for x in range(F):
         out.putpixel((x, F - 1), idle.getpixel((x, F - 1)))
     return out
 
 
-def add_to_frames():
-    path = f"{FOLDER}/player_frames.tres"
+def add_to_frames(actor):
+    path = f"{FOLDER}/{actor}_frames.tres"
     text = open(path, encoding="utf-8").read()
     names = [f"{weapon}_{d}" for weapon in POSES for d in sorted(DIRS)]
     names = [n for n in names if f'"name": &"{n}"' not in text]
     if not names:
-        print("player_frames.tres: already there")
+        print(f"{actor}_frames.tres: already there")
         return
-    ext = "".join(f'[ext_resource type="Texture2D" path="res://{FOLDER}/player_{n}.png" id="{n}"]\n' for n in names)
+    ext = "".join(f'[ext_resource type="Texture2D" path="res://{FOLDER}/{actor}_{n}.png" id="{n}"]\n' for n in names)
     subs = "".join(f'[sub_resource type="AtlasTexture" id="{n}_{i}"]\natlas = ExtResource("{n}")\n'
                    f"region = Rect2({i * F}, 0, {F}, {F})\n\n" for n in names for i in range(4))
     anims = ""
@@ -279,18 +300,19 @@ def add_to_frames():
     text = re.sub(r"load_steps=\d+", f"load_steps={steps + len(names) * 5}", text, count=1)
     with open(path, "w", encoding="utf-8", newline="\n") as file:
         file.write(text)
-    print("player_frames.tres: added", ", ".join(names))
+    print(f"{actor}_frames.tres: added", ", ".join(names))
 
 
 def main():
-    for weapon in POSES:
-        for direction in DIRS:
-            strip = Image.new("RGBA", (F * 4, F))
-            for i in range(4):
-                strip.paste(frame(weapon, direction, i), (i * F, 0))
-            strip.save(f"{FOLDER}/player_{weapon}_{direction}.png")
-    if "--frames" in sys.argv:
-        add_to_frames()
+    for actor in ACTORS:
+        for weapon in POSES:
+            for direction in DIRS:
+                strip = Image.new("RGBA", (F * 4, F))
+                for i in range(4):
+                    strip.paste(frame(actor, weapon, direction, i), (i * F, 0))
+                strip.save(f"{FOLDER}/{actor}_{weapon}_{direction}.png")
+        if "--frames" in sys.argv:
+            add_to_frames(actor)
 
 
 if __name__ == "__main__":
