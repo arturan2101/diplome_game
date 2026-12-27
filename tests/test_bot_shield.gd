@@ -1,7 +1,8 @@
 extends TestCase
-## Headless test for bots against the shield skeleton (stage 67): with a bow the bot holds
-## its fire in front of the shield and walks round it; the chakram, which comes back from
-## behind, is thrown anyway.
+## Headless test for bots against the shield skeleton (stage 67): with a crossbow the bot
+## holds its fire in front of the shield and walks round it; with a bow it draws fully,
+## which breaks the guard (stage 68); the chakram, which comes back from behind, is thrown
+## anyway.
 
 const GAME_SCENE: String = "res://main/main.tscn"
 
@@ -21,13 +22,18 @@ func run() -> void:
 			game.level.cell_at(player.global_position)) as ShieldSkeleton
 	game._contents.add_child(shielded)
 	shielded.global_position = player.global_position + Vector2(60.0, 0.0)
-	player.replace_weapons(load("res://combat/weapons/bow.tres") as WeaponData)
+	player.replace_weapons(load("res://combat/weapons/crossbow.tres") as WeaponData)
 	shielded.shield_direction = Vector2.LEFT
 	check(bot._shield_stops(player, shielded) and not bot._handle_attack(player, shielded, 0.02)
 			and not bot._approach_point(player, shielded).is_equal_approx(shielded.global_position),
-			"before the shield the archer bot does not shoot and heads for its side")
+			"before the shield the crossbow bot does not shoot and heads for its side")
 	shielded.shield_direction = Vector2.RIGHT
 	check(not bot._shield_stops(player, shielded), "from behind it shoots")
+	player.replace_weapons(load("res://combat/weapons/bow.tres") as WeaponData)
+	shielded.shield_direction = Vector2.LEFT
+	check(not bot._shield_stops(player, shielded) and bot._must_draw_fully(player, shielded), "with a bow it draws fully")
+	shielded.shield_direction = Vector2.RIGHT
+	check(not bot._must_draw_fully(player, shielded), "from behind any shot will do")
 	player.replace_weapons(load("res://combat/weapons/chakram.tres") as WeaponData)
 	shielded.shield_direction = Vector2.LEFT
 	check(not bot._shield_stops(player, shielded), "the chakram is thrown at the shield too")

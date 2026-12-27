@@ -218,6 +218,7 @@ func _test_shield() -> void:
 			"the combo's knockback hit breaks through and staggers it")
 	skeleton.queue_free()
 	await physics_frames(2)
+	await _test_bow_against_shield(data)
 	var player: Player = (load(PLAYER_SCENE) as PackedScene).instantiate() as Player
 	add_child(player)
 	player.global_position = Vector2(100.0, 200.0)
@@ -235,6 +236,44 @@ func _test_shield() -> void:
 			"the shield turns slowly: a moment after the player shows up behind, it still faces away")
 	for node: Node in [turner, player]:
 		node.queue_free()
+	await physics_frames(2)
+
+
+## Stage 68: a tap shot ends on the shield, a fully drawn arrow breaks the guard, does its
+## full damage and staggers the skeleton.
+func _test_bow_against_shield(data: ShieldSkeletonData) -> void:
+	var holder: Node2D = Node2D.new()
+	holder.position = Vector2(200.0, 200.0)
+	add_child(holder)
+	var stats: BowWeaponData = load("res://combat/weapons/bow.tres") as BowWeaponData
+	var bow: BowWeapon = stats.weapon_scene.instantiate() as BowWeapon
+	bow.setup(stats, holder)
+	bow.crit_chance = 0.0
+	holder.add_child(bow)
+	var skeleton: ShieldSkeleton = data.scene.instantiate() as ShieldSkeleton
+	skeleton.data = data
+	skeleton.position = Vector2(260.0, 200.0)
+	add_child(skeleton)
+	skeleton.shield_direction = Vector2.LEFT
+	await physics_frames(2)
+	var hp: int = skeleton.health.hp
+	bow.try_attack(Vector2.RIGHT)
+	await physics_frames(20)
+	bow.release_attack(Vector2.RIGHT)
+	await physics_frames(20)
+	check(skeleton.health.hp == hp, "a hasty arrow ends on the shield")
+	await physics_frames(30)
+	bow.try_attack(Vector2.RIGHT)
+	await physics_frames(70)
+	bow.release_attack(Vector2.RIGHT)
+	var staggered: bool = false
+	for i in 20:
+		await physics_frames(1)
+		staggered = staggered or skeleton.state == Enemy.State.STAGGER
+	check(skeleton.health.hp == hp - stats.max_damage and staggered and skeleton.global_position.x > 260.0,
+			"a fully drawn one breaks the guard: %d damage, pushed back and staggered" % (hp - skeleton.health.hp))
+	holder.queue_free()
+	skeleton.queue_free()
 	await physics_frames(2)
 
 

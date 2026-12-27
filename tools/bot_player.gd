@@ -238,11 +238,18 @@ func _is_before_shield(player: Player, shielded: ShieldSkeleton) -> bool:
 	return absf(shielded.shield_direction.angle_to(from_enemy)) <= deg_to_rad(SHIELD_FRONT_DEGREES)
 
 
+## Only a fully drawn arrow breaks the shield it is aimed at (stage 68).
+func _must_draw_fully(player: Player, enemy: Enemy) -> bool:
+	var bow: BowWeapon = player.weapon as BowWeapon
+	var shielded: ShieldSkeleton = enemy as ShieldSkeleton
+	return bow != null and shielded != null and _is_before_shield(player, shielded) and bow.get_draw_progress() < 1.0
+
+
 ## True if a shot from here would end on a shield. The chakram cuts from behind on its way
-## back, so nothing stops it.
+## back and a fully drawn bow breaks the guard, so nothing stops them.
 func _shield_stops(player: Player, enemy: Enemy) -> bool:
 	var shielded: ShieldSkeleton = enemy as ShieldSkeleton
-	return shielded != null and not player.weapon is ChakramWeapon and not shielded.is_stunned() \
+	return shielded != null and not player.weapon is ChakramWeapon and not player.weapon is BowWeapon and not shielded.is_stunned() \
 			and _is_before_shield(player, shielded)
 
 
@@ -497,7 +504,7 @@ func _handle_attack(player: Player, enemy: Enemy, delta: float) -> bool:
 			return false
 		if distance <= profile.bow_attack_distance and _can_see(player, enemy):
 			_attack_held_time += delta
-			if _is_attack_held and _attack_held_time >= profile.bow_hold_time:
+			if _is_attack_held and _attack_held_time >= profile.bow_hold_time and not _must_draw_fully(player, enemy):
 				_set_attack(false)
 			elif not _is_attack_held:
 				_set_attack(true)

@@ -2,7 +2,7 @@ class_name ShieldSkeleton
 extends Enemy
 ## Elite skeleton with a shield (numbers in ShieldSkeletonData). Hits that come from
 ## the shield's arc are blocked, unless they knock back: the last hit of a sword combo
-## breaks the guard and staggers it. The shield turns towards the player slowly and
+## breaks the guard and staggers it, and so does a fully drawn arrow (stage 68). The shield turns towards the player slowly and
 ## stays still while the skeleton swings and recovers, so the way in is from the side
 ## or from behind. The sprite shows the shield; a faint arc drawn in code shows the side
 ## it really blocks, and lights up when it stops a hit.
@@ -19,6 +19,8 @@ var shield_direction: Vector2 = Vector2.DOWN
 
 var _stats: ShieldSkeletonData = null
 var _flash_left: float = 0.0
+## The hit being taken broke the guard: it staggers the skeleton.
+var _guard_broken: bool = false
 
 
 func _ready() -> void:
@@ -44,9 +46,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## True if the shield stops this hit: it comes from the shield's arc and does not
-## knock back, and the skeleton is not staggered or frozen.
+## True if the shield stops this hit: it comes from the shield's arc, does not knock back
+## or break the guard, and the skeleton is not staggered or frozen.
 func blocks(info: DamageInfo) -> bool:
+	return _is_covered(info) and not info.breaks_guard
+
+
+func _is_covered(info: DamageInfo) -> bool:
 	if _stats == null or state == State.STAGGER or is_frozen() or not info.knockback.is_zero_approx():
 		return false
 	var incoming: Vector2 = -info.direction
@@ -59,10 +65,18 @@ func blocks(info: DamageInfo) -> bool:
 
 
 func _guard(info: DamageInfo) -> bool:
-	var stopped: bool = blocks(info)
-	if stopped:
-		_flash_left = block_flash_time
-	return stopped
+	if not _is_covered(info):
+		return false
+	_flash_left = block_flash_time
+	_guard_broken = info.breaks_guard
+	return not info.breaks_guard
+
+
+func _on_hit_received(info: DamageInfo) -> void:
+	super(info)
+	if _guard_broken:
+		_guard_broken = false
+		apply_knockback(info.direction * _stats.guard_break_push)
 
 
 func _draw() -> void:
