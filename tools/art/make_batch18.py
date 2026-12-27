@@ -17,7 +17,8 @@ make_world_props.py, make_combat_fx.py and make_ui_icons.py.
   haste, swiftness); shop icon assets/art/ui/icon_essence_vial.png (16x16).
 - HUD: assets/art/ui/dragon_ring.png (44x44, empty sockets), dragon_ring_fill.png and
   dragon_ring_glow.png (44x44 x4: fire, water, air, earth quarters), dragon_portraits.png
-  (24x24, columns fire, water, air, earth; rows red, teal), icon_dragon_switch.png (16x16).
+  (24x24, columns fire, water, air, earth; rows red, teal,
+  wyvern, frill, beast, serpent), icon_dragon_switch.png (16x16).
 Run from the project root: python tools/art/make_batch18.py
 """
 import math
@@ -518,12 +519,14 @@ def dragon_ring_fill(element, glow):
 
 
 # Head crop (x, y) of the first fly_down frame, 24x24, detail included.
-PORTRAIT_AT = {"red": (6, 1), "teal": (5, 2)}
+# Row order = the order of the dragons in the game; wyvern to serpent: make_dragon_new.py.
+PORTRAIT_AT = {"red": (6, 1), "teal": (5, 2), "wyvern": (14, 15), "frill": (16, 12), "beast": (13, 14),
+               "serpent": (15, 11)}
 
 
 def dragon_portraits():
-    sheet = Image.new("RGBA", (24 * 4, 24 * 2))
-    for row, look in enumerate(("red", "teal")):
+    sheet = Image.new("RGBA", (24 * 4, 24 * len(PORTRAIT_AT)))
+    for row, look in enumerate(PORTRAIT_AT):
         x0, y0 = PORTRAIT_AT[look]
         for col, element in enumerate(ELEMENTS):
             src = Image.open(f"{DRAGON}/dragon_{look}_{element}_fly_down.png").convert("RGBA")

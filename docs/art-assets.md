@@ -1159,13 +1159,24 @@ Element looks are built by `tools/art/make_dragon_elements.py` from the same hea
 
 ### Grown fusion dragon (2026-12-27)
 
-Both dragons one growth step older, worn while a fusion lasts. New PixelLab characters `ruins_dragon_red_grown` (concept 2 of 16) and `ruins_dragon_teal_grown` (concept 1 of 16), pixminimax flight, head locked. Built by `python tools/art/make_dragon_grown.py` from `tools/art/dragon_src/{red,teal}_grown/`; the colour ramps (body, wings, horns and belly) are the `LOOKS` table at its top. All concepts are kept in `tools/art/dragon_src/grown_variants/` (the author has not yet approved the chosen ones).
+Both dragons one growth step older, worn while a fusion lasts. New PixelLab characters `ruins_dragon_red_grown` (concept 2 of 16) and `ruins_dragon_teal_grown` (concept 1 of 16), pixminimax flight, head locked. Built by `python tools/art/make_dragon_grown.py` from `tools/art/dragon_src/{red,teal}_grown/`; the colour ramps (body, wings, horns and belly) are the `LOOKS` table at its top. All concepts are kept in `tools/art/dragon_src/grown_variants/` (kept by the author on 2026-12-27, together with their nine colourings).
 
 | Prio | What | File | Size | Notes | Status |
 |---|---|---|---|---|---|
 | C | Grown dragon, 9 fusion looks for each dragon: steam (mist, coral wings), plasma (violet, pink wings), lava (basalt, molten wings), lightning (blue, yellow wings), vines (green, blossom horns), sandstorm (sand, teal wings), volcanic_lightning (black-violet, red wings), storm_cloud (slate, indigo wings), meteor (night blue, burning wings) | assets/art/characters/dragon/dragon_{red,teal}_fusion_{spell id}.png, dragon_{red,teal}_fusion_{spell id}_frames.tres (fly_down / fly_right / fly_up / fly_left) | 640x320: 8 frames of 80x80 per row, rows down, right, up, left; 10 fps, loop | pivot = frame centre (40, 40); real left view, never flip | generated |
 | C | Fusion aura: puffs, sparks, embers, bolts, leaves, sand streaks or comets | assets/art/fx/dragon_aura_{spell id}.png | 80x80 x8, about 10 fps, loop | pivot = frame centre, on the dragon's pivot, drawn BEHIND the dragon and never over the hero | generated |
 | C | Transformation flash in the two elements of the fusion (chains: two fitting ones) | assets/art/fx/fusion_flash_{spell id}.png | 96x96 x5, about 14 fps, once | over the dragon, never over the hero; swap the look on frame 1 (the full disc); the same strip for the way back | generated |
+
+### Four more dragons (2026-12-27)
+
+Wyvern (red), frill (violet), beast (emerald cub with a mane) and serpent (teal), each with a baby form and a grown fusion form; the author chose the concepts of the grown forms and approved the views, the flight and the babies. Dragons are bought. Made with PixelLab (create_image_pro concepts, rotate_image, pixminimax flight; the heads are locked to frame 0), built by `python tools/art/make_dragon_new.py` from `tools/art/dragon_src/{wyvern,frill,beast,serpent}/` and `.../<id>_baby/`; the element colours are `ELEMENT_RAMPS` there, the fusion colours are the shared `LOOKS` of make_dragon_grown.py. All concepts and preview GIFs: `tools/art/dragon_src/grown_variants/` (round3*, babies_*, new_*).
+
+| Prio | What | File | Size | Notes | Status |
+|---|---|---|---|---|---|
+| C | Baby flight, plain colours | assets/art/characters/dragon/dragon_{wyvern,frill,beast,serpent}_fly_{down,right,up,left}.png, dragon_{id}_frames.tres (fly_down / fly_right / fly_up / fly_left) | 56x56 per frame, 8 frames per strip; 10 fps, loop | pivot = frame centre (28, 28); body about as big as the first two dragons; real left view, never flip | generated |
+| C | Baby in the four elements: recoloured, with a flame (wyvern, beast) or a crown of flames (frill, serpent), bubbles, feathers or a sprout on the head | dragon_{id}_{fire,water,air,earth}_fly_{down,right,up,left}.png, dragon_{id}_{element}_frames.tres | as the plain flight | same frames as the plain flight, so a look can be swapped on any frame | generated |
+| C | Grown dragon in the nine fusion looks | dragon_{id}_fusion_{spell id}.png, dragon_{id}_fusion_{spell id}_frames.tres | 768x384: 8 frames of 96x96 per row, rows down, right, up, left; 10 fps, loop | pivot = frame centre (48, 48); bigger than the first two (96 px frames against 80); the auras and flashes are the shared ones | generated |
+| C | Portraits for the HUD ring | assets/art/ui/dragon_portraits.png | 96x144: 24x24, columns fire, water, air, earth | rows red, teal (unchanged), wyvern, frill, beast, serpent: add the dragons to the game in this order | generated |
 
 ## Batch 18 (new weapons, shockwave, dragon nest, essence, boons, dragon HUD)
 
@@ -1185,7 +1196,7 @@ Drawn in code with the 32-colour palette: `python tools/art/make_batch18.py`. Th
 | N | Run boons: life steal, thorns, second wind, haste, swiftness | assets/art/ui/boon_icons.png | 16x16 x5 | | generated |
 | N | Essence vial (shop) | assets/art/ui/icon_essence_vial.png | 16x16 | | generated |
 | N | Dragon HUD ring: sockets, fills, glows | assets/art/ui/dragon_ring.png, dragon_ring_fill.png, dragon_ring_glow.png | 44x44; 44x44 x4 each | columns fire, water, air, earth; fire on top, water right, earth at the bottom, air left; the fills are flat, so they can be cut by a clip or used as a radial progress texture; glow = full or active | generated |
-| N | Dragon portraits and switch button icon | assets/art/ui/dragon_portraits.png, icon_dragon_switch.png | 24x24, columns fire, water, air, earth, rows red, teal; 16x16 | the portrait goes into the middle of the ring | generated |
+| N | Dragon portraits and switch button icon | assets/art/ui/dragon_portraits.png, icon_dragon_switch.png | 24x24, columns fire, water, air, earth, rows red, teal, wyvern, frill, beast, serpent; 16x16 | the portrait goes into the middle of the ring | generated |
 
 The hero's hammer and chakram animations: Batch 19.
 
