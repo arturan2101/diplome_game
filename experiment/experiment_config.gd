@@ -117,6 +117,9 @@ extends Resource
 ## combat/dragon/dragon_config.tres). Off by default in every series, also the full
 ## game; always off in the clean series of the thesis.
 @export var dragon_core: bool = false
+## Stage 64: the war hammer and the chakram in chests and shops, the shockwave as a basic
+## skill (needs arsenal). Off in the clean series and the playtest.
+@export var arsenal_two: bool = true
 
 
 ## The switches as plain data for the log.
@@ -133,6 +136,8 @@ func to_dictionary() -> Dictionary:
 			"earned_spell_power": earned_spell_power,
 			"intermediate_bosses": intermediate_bosses}
 	# Written only when on, so the log lines of every other run stay exactly as before.
+	if arsenal_two:
+		switches["arsenal_two"] = true
 	if dragon_core:
 		switches["dragon_core"] = true
 	return switches

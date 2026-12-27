@@ -2,7 +2,8 @@ class_name MeleeWeapon
 extends Weapon
 ## Melee weapon with a combo, such as the sword. Each step damages every Hurtbox inside
 ## an arc in front of the wielder: each target at most once per step, never through walls.
-## Steps come from MeleeWeaponData.combo; a step with knockback pushes targets away.
+## Steps come from MeleeWeaponData.combo; a step with knockback pushes targets away. A
+## heavy step (the war hammer, stage 64) winds up first and may stun whom it hits.
 
 ## Number of segments used to draw the placeholder arc.
 const ARC_SEGMENTS: int = 12
@@ -25,6 +26,8 @@ var _step: MeleeAttackStep = null
 var _step_index: int = 0
 var _next_step_index: int = 0
 var _swing_direction: Vector2 = Vector2.RIGHT
+## Seconds left of the current step's wind-up (0 for steps without one).
+var _windup_left: float = 0.0
 ## Seconds left in the current hit window.
 var _active_left: float = 0.0
 ## Seconds until a new step may start: hit window + recovery (+ pause after the last step).
@@ -59,6 +62,10 @@ func setup(weapon_data: WeaponData, weapon_wielder: Node2D, damage_source_id: St
 ## Damage already dealt stays, and the busy time keeps running, so swapping weapons
 ## back and forth cannot skip it.
 func cancel_attack() -> void:
+	if _windup_left > 0.0:
+		# The blow never fell: a swing with no hits.
+		_windup_left = 0.0
+		attack_performed.emit(_step_index, 0)
 	if _active_left > 0.0:
 		_active_left = 0.0
 		# Report the interrupted swing with the hits it managed to land.
@@ -67,6 +74,31 @@ func cancel_attack() -> void:
 		queue_redraw()
 	_has_buffered_press = false
 	_next_step_index = 0
+
+
+func get_move_speed_multiplier() -> float:
+	return _stats.windup_move_multiplier if _stats != null and _windup_left > 0.0 else 1.0
+
+
+func is_winding_up() -> bool:
+	return _windup_left > 0.0
+
+
+## How far the wind-up has gone (0..1; 0 when there is none).
+func get_windup_progress() -> float:
+	if _windup_left <= 0.0:
+		return 0.0
+	return clampf(1.0 - _windup_left * attack_speed_multiplier / _step.windup, 0.0, 1.0)
+
+
+## True if the current step is a heavy one with a wind-up.
+func has_windup() -> bool:
+	return _step != null and _step.windup > 0.0
+
+
+## True while the current step can hit.
+func is_striking() -> bool:
+	return _active_left > 0.0
 
 
 func _on_attack_pressed(direction: Vector2) -> void:
@@ -82,6 +114,10 @@ func _on_attack_pressed(direction: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _windup_left > 0.0:
+		_windup_left -= delta
+		if _windup_left <= 0.0:
+			_open_hit_window()
 	if _active_left > 0.0:
 		# Checked every frame of the hit window, so targets that walk into the arc are hit too.
 		_hit_targets_in_arc()
@@ -100,7 +136,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _active_left <= 0.0 or _step == null or _step.slash != null:
+	if _active_left <= 0.0 or _step == null or _step.slash != null or _step.ground_effect != null:
 		return
 	# A blow all round (the Mycelium Mother's spore burst) is a disc: the arc polygon
 	# would close on its own start and fail to triangulate.
@@ -124,16 +160,30 @@ func _start_step(direction: Vector2) -> void:
 	var is_last_step: bool = _step_index == _stats.combo.size() - 1
 	_next_step_index = 0 if is_last_step else _step_index + 1
 	_swing_direction = direction.normalized()
-	_active_left = _step.duration / attack_speed_multiplier
-	_busy_left = (_step.duration + _step.recovery) / attack_speed_multiplier
+	_windup_left = _step.windup / attack_speed_multiplier
+	_busy_left = (_step.windup + _step.duration + _step.recovery) / attack_speed_multiplier
 	if is_last_step:
 		_busy_left += _stats.combo_end_cooldown / attack_speed_multiplier
-	var sound: StringName = _stats.finisher_sound if is_last_step and _stats.finisher_sound != &"" else _stats.attack_sound
-	Sound.play_at(sound, global_position)
 	_idle_time = 0.0
 	_reach_shape.radius = _step.reach
 	_hit_this_step.clear()
 	_hits_landed = 0
+	if _windup_left <= 0.0:
+		_open_hit_window()
+
+
+## The blow falls: from now on the step hits (at once, or after its wind-up).
+func _open_hit_window() -> void:
+	_windup_left = 0.0
+	_active_left = _step.duration / attack_speed_multiplier
+	var is_last_step: bool = _step_index == _stats.combo.size() - 1
+	var sound: StringName = _stats.finisher_sound if is_last_step and _stats.finisher_sound != &"" else _stats.attack_sound
+	Sound.play_at(sound, global_position)
+	if _step.ground_effect != null:
+		var burst: StripSprite = StripSprite.spawn_on_floor(wielder.get_parent(), global_position, _step.ground_effect,
+				_step.ground_effect_frames, _step.ground_effect_fps)
+		if burst != null:
+			burst.scale = Vector2.ONE * (_step.reach / maxf(_step.ground_effect_reach, 1.0))
 	_update_slash()
 	queue_redraw()
 
@@ -184,11 +234,16 @@ func _hit_targets_in_arc() -> void:
 		# Only enemies count for accuracy: walls and obstacles are not targets.
 		if hurtbox.receive_hit(info) and hurtbox.collision_layer & breakable_mask == 0:
 			_hits_landed += 1
+			if _step.stun > 0.0:
+				var enemy: Enemy = hurtbox.get_parent() as Enemy
+				if enemy != null and not enemy.health.is_dead():
+					enemy.stun(_step.stun, push_direction * _step.knockback)
 
 
 func _is_in_arc(target_position: Vector2) -> bool:
 	var to_target: Vector2 = target_position - global_position
-	if to_target.is_zero_approx():
+	# A blow all round hits everyone: straight behind, angle_to() rounds to just over PI.
+	if to_target.is_zero_approx() or _step.arc_degrees >= 360.0:
 		return true
 	return absf(_swing_direction.angle_to(to_target)) <= deg_to_rad(_step.arc_degrees) * 0.5
 

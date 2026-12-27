@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ChakramWeaponData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/chakram_weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://combat/weapons/chakram_weapon.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/chakram_spin.png" id="spin"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/chakram_common.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/chakram_rare.png" id="icon_rare"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/chakram_legendary.png" id="icon_legendary"]
+
+[resource]
+script = ExtResource("1")
+attack_sound = &"dagger_stab"
+damage = 11
+throw_range = 116.0
+throw_speed = 280.0
+return_speed = 330.0
+catch_time = 0.12
+cut_radius = 8.0
+catch_radius = 8.0
+disc_texture = ExtResource("spin")
+disc_frames = 4
+disc_fps = 16.0
+id = &"chakram"
+attack_animation = &"chakram"
+display_name = "Chakram"
+icon = ExtResource("icon")
+rarity_icons = {
+&"legendary": ExtResource("icon_legendary"),
+&"rare": ExtResource("icon_rare")
+}
+auto_aim_radius = 120.0
+weapon_scene = ExtResource("2")
+crit_chance = 0.08

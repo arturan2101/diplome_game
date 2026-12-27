@@ -402,6 +402,9 @@ func _dodge(player: Player, enemy: Enemy) -> void:
 			_dodge_time_left = 0.0
 			return
 		uses_skill = false
+	if uses_skill and player.skill is ShockwaveSkill:
+		# Only an enemy inside the ring is pushed and stunned.
+		uses_skill = player.global_position.distance_to(enemy.global_position) <= (player.skill.data as ShockwaveSkillData).radius
 	var duration: float = profile.dodge_time
 	if is_area:
 		duration = maxf(duration, enemy.get_windup_time_left() + AREA_DODGE_MARGIN)

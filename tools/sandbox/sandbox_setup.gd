@@ -13,12 +13,15 @@ const WEAPONS: Array[WeaponData] = [
 	preload("res://combat/weapons/spear.tres"),
 	preload("res://combat/weapons/daggers.tres"),
 	preload("res://combat/weapons/crossbow.tres"),
+	preload("res://combat/weapons/hammer.tres"),
+	preload("res://combat/weapons/chakram.tres"),
 ]
 const SKILLS: Array[SkillData] = [
 	preload("res://combat/skills/dash.tres"),
 	preload("res://combat/skills/block.tres"),
 	preload("res://combat/skills/parry.tres"),
 	preload("res://combat/skills/teleport.tres"),
+	preload("res://combat/skills/shockwave.tres"),
 ]
 const RARITIES: RarityTable = preload("res://combat/weapons/rarity_table.tres")
 const SPELL_POOL: SpellPool = preload("res://combat/spells/spell_pool.tres")

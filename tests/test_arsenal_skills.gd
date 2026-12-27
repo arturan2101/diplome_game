@@ -124,7 +124,7 @@ func _test_menu() -> void:
 	var ids: Array[StringName] = []
 	for skill_data: SkillData in menu.get_offered_skills():
 		ids.append(skill_data.id)
-	check(ids == ([&"dash", &"block", &"parry", &"teleport"] as Array[StringName]), "the full game offers four skills: %s" % [ids])
+	check(ids == ([&"dash", &"block", &"parry", &"teleport", &"shockwave"] as Array[StringName]), "the full game offers five skills: %s" % [ids])
 	GameManager.config = load(CLEAN) as ExperimentConfig
 	menu._show_loadout(true)
 	check(menu.skill_row.get_children().filter(func(button: Node) -> bool: return not button.is_queued_for_deletion()).size() == 2,

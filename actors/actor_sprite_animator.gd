@@ -6,7 +6,9 @@ extends AnimatedSprite2D
 ## Health takes damage, and "death" when it dies. An enemy is freed when it dies, so its
 ## death plays on a copy left on the ground (a heap of bones for the skeleton), which
 ## goes up in a puff (corpse_effect) when its time is over.
-## A player's attack plays the weapon's own animation (WeaponData.attack_animation).
+## A player's attack plays the weapon's own animation (WeaponData.attack_animation), or
+## "attack" for a skin without it. The war hammer's first frames follow its wind-up and the
+## rest is the blow; the chakram plays its throw as the disc leaves the hand (stage 64).
 ## The player also shows lasting actions: "dash_<dir>" during a dash, "block_<dir>"
 ## while the shield is up (it rises and holds), and "bow_<dir>" while drawing the bow
 ## (frames 0-3 follow the draw, 4-5 play on release).
@@ -21,6 +23,10 @@ extends AnimatedSprite2D
 
 ## Frames of the bow strip: drawing (0 .. BOW_DRAW_FRAMES - 1), then the release.
 const BOW_DRAW_FRAMES: int = 4
+## Frame of the hammer strip with the blow (the ones before it are the wind-up), and of
+## the chakram strip with the hand empty.
+const HEAVY_STRIKE_FRAME: int = 2
+const THROW_FRAME: int = 2
 ## The corpse's puff is drawn once bigger per this many pixels of the corpse's frame
 ## width (1x up to a 48 px golem, 2x for the 64 px Warden, 3x for the 96 px bosses).
 const CORPSE_EFFECT_STEP: int = 32
@@ -63,6 +69,8 @@ var _was_winding_up: bool = false
 var _weapon: Weapon = null
 ## The bow was drawn last frame (its release plays when the drawing stops).
 var _bow_drawn: bool = false
+## The heavy weapon wound up last frame (its blow plays when the hit window opens).
+var _heavy_wound: bool = false
 ## The enemy's wind-up being shown (held before its strike frame), &"" when none.
 var _windup_animation: StringName = &""
 var _strike_frame: int = -1
@@ -144,6 +152,8 @@ func _show_player_pose(player: Player) -> bool:
 		if skill is BlockSkill:
 			_face(player.get_look_direction())
 			return _hold_pose("block")
+	if _show_heavy_attack(player):
+		return true
 	var bow: BowWeapon = player.weapon as BowWeapon
 	var progress: float = bow.get_draw_progress() if bow != null else 0.0
 	if progress > 0.0:
@@ -269,9 +279,53 @@ func _to_player() -> Vector2:
 func _on_weapon_changed() -> void:
 	if _weapon != null and is_instance_valid(_weapon) and _weapon.attack_performed.is_connected(_on_attack):
 		_weapon.attack_performed.disconnect(_on_attack)
+		if _weapon is ChakramWeapon:
+			(_weapon as ChakramWeapon).thrown.disconnect(_on_thrown)
 	_weapon = _body.get("weapon") as Weapon
 	if _weapon != null:
 		_weapon.attack_performed.connect(_on_attack)
+		if _weapon is ChakramWeapon:
+			(_weapon as ChakramWeapon).thrown.connect(_on_thrown)
+
+
+## The war hammer: raised with the wind-up, then the blow. True while it is raised.
+func _show_heavy_attack(player: Player) -> bool:
+	var heavy: MeleeWeapon = player.weapon as MeleeWeapon
+	if heavy != null and heavy.is_winding_up():
+		_face(player.get_look_direction())
+		_heavy_wound = true
+		var raised: int = mini(int(heavy.get_windup_progress() * HEAVY_STRIKE_FRAME), HEAVY_STRIKE_FRAME - 1)
+		return _hold_pose(_attack_action(heavy), raised)
+	if _heavy_wound:
+		_heavy_wound = false
+		# A blow cancelled in its wind-up is not shown.
+		if heavy != null and heavy.is_striking():
+			_play_from(_attack_action(heavy), HEAVY_STRIKE_FRAME)
+	return false
+
+
+## The weapon's own animation, or the plain attack when this skin has none.
+func _attack_action(weapon: Weapon) -> String:
+	var action: String = String(weapon.data.attack_animation)
+	return action if sprite_frames.has_animation(StringName(action + "_" + _direction)) else "attack"
+
+
+## Plays the rest of "<action>_<dir>" from a frame on, at its own speed.
+func _play_from(action: String, from: int) -> void:
+	var anim: StringName = StringName(action + "_" + _direction)
+	if not sprite_frames.has_animation(anim):
+		return
+	var frames: int = sprite_frames.get_frame_count(anim)
+	play(anim)
+	frame = mini(from, frames - 1)
+	_action_left = float(frames - frame) / maxf(sprite_frames.get_animation_speed(anim), 1.0)
+
+
+func _on_thrown() -> void:
+	var player: Player = _body as Player
+	if player != null:
+		_face(player.get_look_direction())
+		_play_from(_attack_action(_weapon), THROW_FRAME)
 
 
 func _on_attack(_step: int, _hits: int) -> void:
@@ -280,10 +334,13 @@ func _on_attack(_step: int, _hits: int) -> void:
 		# The bow has its own draw and release.
 		if _weapon is BowWeapon and sprite_frames.has_animation(StringName("bow_" + _direction)):
 			return
+		# The chakram showed its throw, the hammer its blow already.
+		if _weapon is ChakramWeapon or (_weapon is MeleeWeapon and (_weapon as MeleeWeapon).has_windup()):
+			return
 		_face(player.get_look_direction())
 		# Each weapon names its own attack (the spear thrusts, the daggers stab).
 		if _weapon != null and _weapon.data != null:
-			play_action(String(_weapon.data.attack_animation), attack_time)
+			play_action(_attack_action(_weapon), attack_time)
 			return
 	play_action("attack", attack_time)
 

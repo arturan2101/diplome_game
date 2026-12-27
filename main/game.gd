@@ -24,6 +24,8 @@ const DEFAULT_CHEST_WEAPONS: WeaponPool = preload("res://combat/weapons/chest_we
 ## With batch 8 (ExperimentConfig.arsenal) chests and the shop also hold the spear, the
 ## daggers and the crossbow.
 const ARSENAL_CHEST_WEAPONS: WeaponPool = preload("res://combat/weapons/chest_weapons_arsenal.tres")
+## Stage 64 (ExperimentConfig.arsenal_two): the war hammer and the chakram too.
+const ARSENAL_TWO_CHEST_WEAPONS: WeaponPool = preload("res://combat/weapons/chest_weapons_arsenal_two.tres")
 const DEFAULT_RARITY_TABLE: RarityTable = preload("res://combat/weapons/rarity_table.tres")
 const DEFAULT_BOSS_RARITY_TABLE: RarityTable = preload("res://combat/weapons/boss_rarity_table.tres")
 const DEFAULT_WEAPON_LEVEL_TABLE: WeaponLevelTable = preload("res://combat/weapons/level_table.tres")
@@ -209,7 +211,9 @@ var _early_rarity_table: RarityTable = null
 
 func _ready() -> void:
 	if chest_weapons == null:
-		chest_weapons = ARSENAL_CHEST_WEAPONS if GameManager.config.arsenal else DEFAULT_CHEST_WEAPONS
+		chest_weapons = DEFAULT_CHEST_WEAPONS
+		if GameManager.config.arsenal:
+			chest_weapons = ARSENAL_TWO_CHEST_WEAPONS if GameManager.config.arsenal_two else ARSENAL_CHEST_WEAPONS
 	if rarity_table == null:
 		rarity_table = DEFAULT_RARITY_TABLE
 	if boss_rarity_table == null:

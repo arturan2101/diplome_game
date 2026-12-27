@@ -38,6 +38,17 @@ static func spawn(parent: Node, at: Vector2, strip: Texture2D, frames: int, fram
 	return effect
 
 
+## The same on the level's floor-effects layer: over the floor, under everyone who walks
+## there (stage 64). Without a Level in the scene it is added to parent.
+static func spawn_on_floor(parent: Node, at: Vector2, strip: Texture2D, frames: int, frames_per_second: float = 16.0) -> StripSprite:
+	var host: Node = parent
+	if parent != null and parent.is_inside_tree():
+		var level: Level = parent.get_tree().get_first_node_in_group(Level.GROUP) as Level
+		if level != null and level.floor_effects != null:
+			host = level.floor_effects
+	return spawn(host, at, strip, frames, frames_per_second)
+
+
 func _ready() -> void:
 	if autoplay:
 		play_range(first_frame, last_frame, looping)

@@ -20,6 +20,8 @@ const SANDBOX_SCENE: String = "res://tools/sandbox/sandbox.tscn"
 @export var skills: Array[SkillData] = []
 ## Basic skills offered too when batch 8 is on (ExperimentConfig.arsenal): parry, teleport.
 @export var arsenal_skills: Array[SkillData] = []
+## And with ExperimentConfig.arsenal_two (stage 64): the shockwave.
+@export var arsenal_two_skills: Array[SkillData] = [preload("res://combat/skills/shockwave.tres")]
 @export var title_screen: Control
 @export var loadout_screen: Control
 @export var title_label: Control
@@ -171,6 +173,8 @@ func get_offered_skills() -> Array[SkillData]:
 	var offered: Array[SkillData] = skills.duplicate()
 	if GameManager.config.arsenal:
 		offered.append_array(arsenal_skills)
+		if GameManager.config.arsenal_two:
+			offered.append_array(arsenal_two_skills)
 	return offered
 
 

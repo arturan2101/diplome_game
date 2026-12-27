@@ -14,6 +14,9 @@ extends WeaponData
 ## this many seconds before the next step can start. Earlier presses are ignored.
 @export var buffer_window: float = 0.2
 
+## The wielder walks this many times as fast while a step winds up (stage 64).
+@export_range(0.0, 1.0) var windup_move_multiplier: float = 1.0
+
 
 func get_card_stats(damage_bonus: float = 1.0) -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
@@ -24,12 +27,15 @@ func get_card_stats(damage_bonus: float = 1.0) -> Array[Dictionary]:
 	var reach: float = 0.0
 	for step: MeleeAttackStep in combo:
 		total_damage += step.damage
-		total_time += step.duration + step.recovery
+		total_time += step.windup + step.duration + step.recovery
 		reach = maxf(reach, step.reach)
 	var damage: float = total_damage / combo.size() * get_damage_multiplier() * damage_bonus
 	var speed: float = combo.size() * get_attack_speed_multiplier() / maxf(total_time, 0.01)
 	stats.append(card_line("Damage", damage, _short(damage)))
 	stats.append(card_line("Hits/s", speed, _short(speed)))
 	stats.append(card_line("Reach", reach, str(roundi(reach))))
+	var stun: float = combo[combo.size() - 1].stun
+	if stun > 0.0:
+		stats.append(card_line("Stun", stun, "%s s" % _short(stun)))
 	stats.append_array(super(damage_bonus))
 	return stats

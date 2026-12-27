@@ -55,6 +55,12 @@ const OWNER_SEARCH_DEPTH: int = 4
 @export var status_frames: SpriteFrames = preload("res://assets/art/fx/element2_frames.tres")
 @export var wet_animation: StringName = &"wet_drops"
 @export var wet_mark_height: float = 14.0
+## Stars over a stunned enemy's head (stage 64): a looping strip, its frames, speed and
+## height above the centre of a body of radius 6 (bigger bodies: higher).
+@export var stun_mark: Texture2D = preload("res://assets/art/fx/stun_stars.png")
+@export var stun_mark_frames: int = 4
+@export var stun_mark_fps: float = 8.0
+@export var stun_mark_height: float = 15.0
 @export var frozen_mark: Texture2D = preload("res://assets/art/fx/frozen_mark.png")
 ## Tint of an enemy stunned by the player's parry.
 @export var stunned_color: Color = Color(1.0, 0.95, 0.6)
@@ -100,6 +106,7 @@ var _drift_left: float = 0.0
 ## Drops shown while wet and ice shown while frozen, created when first needed.
 var _wet_mark: AnimatedSprite2D = null
 var _ice_mark: Sprite2D = null
+var _stun_mark: StripSprite = null
 ## Under the floor (set_buried()), and the layers of its body and hurtbox kept meanwhile.
 var _buried: bool = false
 var _surface_layers: Vector3i = Vector3i.ZERO
@@ -261,6 +268,7 @@ func stun(seconds: float, push: Vector2 = Vector2.ZERO) -> void:
 		return
 	_stun_left = maxf(_stun_left, seconds)
 	visual.modulate = stunned_color
+	_show_stun(true)
 
 
 func is_stunned() -> bool:
@@ -369,9 +377,25 @@ func _update_statuses(delta: float) -> void:
 		_wet_left = maxf(_wet_left - delta, 0.0)
 		if _wet_left <= 0.0:
 			_show_wet(false)
+	if _stun_mark != null and _stun_mark.visible and not is_stunned():
+		_show_stun(false)
 	_root_left = maxf(_root_left - delta, 0.0)
 	_slow_left = maxf(_slow_left - delta, 0.0)
 	_drift_left = maxf(_drift_left - delta, 0.0)
+
+
+func _show_stun(stunned: bool) -> void:
+	if _stun_mark == null:
+		if not stunned or stun_mark == null:
+			return
+		_stun_mark = StripSprite.new()
+		_stun_mark.name = "StunStars"
+		_stun_mark.texture = stun_mark
+		_stun_mark.hframes = maxi(stun_mark_frames, 1)
+		_stun_mark.fps = stun_mark_fps
+		_stun_mark.position = Vector2(0.0, -stun_mark_height * data.body_radius / 6.0)
+		add_child(_stun_mark)
+	_stun_mark.visible = stunned
 
 
 func _show_wet(wet: bool) -> void:

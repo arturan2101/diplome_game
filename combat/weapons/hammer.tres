@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MeleeWeaponData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/melee_weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/weapons/melee_attack_step.gd" id="2"]
+[ext_resource type="PackedScene" path="res://combat/weapons/melee_weapon.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/hammer_common.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/hammer_rare.png" id="icon_rare"]
+[ext_resource type="Texture2D" path="res://assets/art/weapons/hammer_legendary.png" id="icon_legendary"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/hammer_swing.png" id="swing"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/hammer_slam.png" id="slam"]
+
+[sub_resource type="Resource" id="swing_step"]
+script = ExtResource("2")
+damage = 22
+reach = 28.0
+arc_degrees = 200.0
+duration = 0.16
+recovery = 0.3
+knockback = 140.0
+windup = 0.14
+slash = ExtResource("swing")
+slash_reach = 28.0
+
+[sub_resource type="Resource" id="slam_step"]
+script = ExtResource("2")
+damage = 34
+reach = 36.0
+arc_degrees = 360.0
+duration = 0.1
+recovery = 0.4
+knockback = 120.0
+windup = 0.28
+stun = 0.9
+ground_effect = ExtResource("slam")
+ground_effect_reach = 36.0
+
+[resource]
+script = ExtResource("1")
+attack_sound = &"heavy_slash"
+finisher_sound = &"golem_slam"
+combo = Array[ExtResource("2")]([SubResource("swing_step"), SubResource("slam_step")])
+combo_window = 0.6
+combo_end_cooldown = 0.35
+buffer_window = 0.3
+windup_move_multiplier = 0.6
+id = &"hammer"
+attack_animation = &"hammer"
+display_name = "War Hammer"
+icon = ExtResource("icon")
+rarity_icons = {
+&"legendary": ExtResource("icon_legendary"),
+&"rare": ExtResource("icon_rare")
+}
+auto_aim_radius = 48.0
+weapon_scene = ExtResource("3")
+crit_chance = 0.05

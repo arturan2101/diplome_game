@@ -31,4 +31,5 @@ falling_stones = false
 boss_rewards = false
 earned_spell_power = false
 intermediate_bosses = false
+arsenal_two = false
 soft_waves = true

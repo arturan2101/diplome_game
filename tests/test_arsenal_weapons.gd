@@ -96,8 +96,8 @@ func _test_crossbow() -> void:
 func _test_chest_pool() -> void:
 	var saved: ExperimentConfig = GameManager.config
 	var ids: Array[StringName] = await _chest_pool_ids()
-	check(ids.has(&"spear") and ids.has(&"daggers") and ids.has(&"crossbow") and ids.size() == 5,
-			"with batch 8 chests hold five kinds of weapons")
+	check(ids.has(&"spear") and ids.has(&"daggers") and ids.has(&"crossbow") and ids.size() == 7,
+			"the full game's chests hold seven kinds of weapons (stage 64 added two)")
 	GameManager.config = load(CLEAN) as ExperimentConfig
 	var clean_ids: Array[StringName] = await _chest_pool_ids()
 	check(clean_ids == ([&"sword", &"bow"] as Array[StringName]), "the clean series keeps the sword and the bow")
