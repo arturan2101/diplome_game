@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DragonFlightData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/dragon/dragon_flight_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+roam_offset = Vector2(0, -30)
+roam_radius = Vector2(52, 20)
+roam_speed = 0.6
+leash = 30.0
+catch_up_rate = 3.5
+steer_time = 0.55
+hurry_time = 0.35
+shadow_size = Vector2(30, 8)
+shadow_drop = 34.0

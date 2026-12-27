@@ -1,7 +1,8 @@
 class_name EssenceOrb
 extends Node2D
 ## An orb of essence a fallen enemy drops (stage 60, the dragon companion): waits where
-## it fell; when the dragon comes within orb_magnet_radius it flies to it and gives the
+## it fell; when the dragon or its hero (stage 70: the dragon
+## roams on its own) comes within orb_magnet_radius it flies to the dragon and gives the
 ## dragon its essence. While the dragon has no room for it (its bar is full or fusing) it
 ## stays on the floor, so essence is not wasted (stage 62). Cleared with the section like arrows (Arrow.GROUP). Its
 ## look is the element's strip (DragonConfig.orb_textures), without one a glowing circle.
@@ -49,7 +50,10 @@ func _physics_process(delta: float) -> void:
 		_flying = false
 		return
 	var distance: float = global_position.distance_to(dragon.global_position)
-	if distance <= config.orb_magnet_radius:
+	var nearest: float = distance
+	if dragon.player != null and is_instance_valid(dragon.player):
+		nearest = minf(distance, global_position.distance_to(dragon.player.global_position))
+	if nearest <= config.orb_magnet_radius:
 		_flying = true
 	if not _flying:
 		return

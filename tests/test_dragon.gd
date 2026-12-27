@@ -503,10 +503,11 @@ func _test_look() -> void:
 			and teal.frames_for(2) == config.look_element_frames[config.elements.size() + 2],
 			"a look: its plain loops before any breath, its element's set (teal air) when breathing")
 	var dragon: Dragon = await _add_hero(Vector2(4000.0, 2000.0), PackedFloat32Array([0.0, 0.0, 0.0, 0.0]))
-	dragon.player.facing = Vector2.LEFT
+	dragon.flight.velocity = Vector2(-60.0, 0.0)
+	dragon.flight.position.x += 60.0
 	await physics_frames(2)
 	check(dragon.sprite != null and dragon.sprite.animation == Dragon.FLY_LEFT and not dragon.sprite.flip_h and dragon.sprite.is_playing(),
-			"the hero facing left: the dragon plays its left view, not flipped")
+			"flying left, the dragon plays its left view, not flipped")
 	check(dragon.z_index < dragon.player.z_index, "the dragon is drawn under the hero")
 	check(dragon.sprite.sprite_frames == dragon.config.frames, "breathing nothing, the dragon wears its plain look")
 	await physics_frames(3)

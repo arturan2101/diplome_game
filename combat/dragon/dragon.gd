@@ -1,14 +1,14 @@
 class_name Dragon
 extends Node2D
-## The dragon companion (stage 60, ExperimentConfig.dragon_core): flies beside the hero,
-## cannot be hurt (no hurtbox), collects essence orbs (EssenceOrb) into its four bars
+## The dragon companion (stage 60, ExperimentConfig.dragon_core): roams about the hero on
+## arcs of its own (stage 70, DragonFlight), cannot be hurt (no hurtbox), collects essence orbs (EssenceOrb) into its four bars
 ## (DragonEssence) and breathes by itself at the nearest enemy: the spell of the element
 ## it holds, at its bar's level and power, or the fused spell during a fusion. The
 ## breaths are the game's own spells (Spell nodes, children of the dragon, cast with the
 ## hero as caster, so the hero's spell power and the damage reports work as for spells;
 ## they start from the dragon: Spell.origin_node). Numbers in DragonConfig.
-## Look: the flight loop of DragonConfig.frames in the hero's facing (4 directions, a
-## real left view), a flight shadow on the floor; without frames a placeholder diamond in
+## Look: the flight loop of DragonConfig.frames where it flies, or at the target right after
+## a breath (4 directions, a real left view), a flight shadow on the floor; without frames a placeholder diamond in
 ## the breathed element's colour.
 
 ## Every breath and the damage it does (the telemetry counts them as spell uses).
@@ -40,6 +40,14 @@ var _shown_element: int = -1
 var _grown_spell: SpellData = null
 var _aura: StripSprite = null
 var _swap_left: float = 0.0
+## Where it flies; the way it looks, the seconds until it may turn again, and the seconds
+## left of looking at the breath's target.
+var flight: DragonFlight = null
+var _view: Vector2 = Vector2.DOWN
+var _view_left: float = 0.0
+var _look_left: float = 0.0
+## A breath is ready, but the target is out of its sight or reach: it hurries to the hero.
+var _hurrying: bool = false
 
 
 func _init() -> void:
@@ -51,6 +59,7 @@ func setup(hero: Player, dragon_config: DragonConfig) -> void:
 	player = hero
 	config = dragon_config
 	essence = DragonEssence.new(config)
+	flight = DragonFlight.new(config.flight, config.grown_flight)
 	z_index = hero.draw_order - 1
 	if config.frames != null:
 		sprite = AnimatedSprite2D.new()
@@ -63,14 +72,20 @@ func setup(hero: Player, dragon_config: DragonConfig) -> void:
 
 func _ready() -> void:
 	if player != null:
-		global_position = _follow_point()
+		_snap()
 
 
 ## Puts the dragon next to the hero at once (a new section) and stops lasting breaths.
 func snap_to_player() -> void:
 	cancel()
 	if player != null and is_instance_valid(player):
-		global_position = _follow_point()
+		_snap()
+
+
+func _snap() -> void:
+	flight.snap_to(player.global_position)
+	global_position = flight.position
+	_hurrying = false
 
 
 ## Stops lasting breaths (a section ends, the hero falls).
@@ -95,15 +110,51 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if player == null or not is_instance_valid(player) or essence == null:
 		return
-	global_position = global_position.lerp(_follow_point(), 1.0 - exp(-config.follow_rate * delta))
 	_update_growth(delta)
+	_fly(delta)
 	_update_sprite()
 	_flash_on_change()
 	essence.update(delta)
 	if player.health.is_dead() or GameManager.is_run_over:
+		_hurrying = false
 		return
 	_read_switch()
 	_breathe()
+
+
+## One step of the flight, and the way the dragon looks: along its flight, but it turns
+## only for a clearly stronger axis and not again at once, so the views do not flicker on
+## the arcs.
+func _fly(delta: float) -> void:
+	flight.growth = move_toward(flight.growth, 1.0 if is_grown() else 0.0, delta / maxf(config.growth_time, delta))
+	flight.advance(player.global_position, delta, config.carry_roam_scale if _carries_effect() else 1.0, _hurrying)
+	global_position = flight.position
+	_look_left = maxf(_look_left - delta, 0.0)
+	_view_left = maxf(_view_left - delta, 0.0)
+	if _look_left > 0.0 or _view_left > 0.0 or flight.velocity.length() < config.turn_speed:
+		return
+	var wanted: Vector2 = turned_view(_view, flight.velocity, config.turn_ratio)
+	if wanted != _view:
+		_view = wanted
+		_view_left = config.view_time
+
+
+## The view (one of the four directions) for this velocity, coming from the current view:
+## the other axis takes over only when it is ratio times stronger.
+static func turned_view(current: Vector2, motion: Vector2, ratio: float) -> Vector2:
+	var across: float = absf(motion.x) * (ratio if current.x != 0.0 else 1.0)
+	var along: float = absf(motion.y) * (ratio if current.y != 0.0 else 1.0)
+	if across >= along:
+		return Vector2(signf(motion.x), 0.0) if motion.x != 0.0 else current
+	return Vector2(0.0, signf(motion.y))
+
+
+## True while a breath that moves with the dragon goes on (a ring of wind, a cloud).
+func _carries_effect() -> bool:
+	for spell: Spell in _spells.values():
+		if spell.is_active():
+			return true
+	return false
 
 
 ## The switch action (key Q, the HUD's button, the bot): one switch per press. Read as
@@ -118,7 +169,7 @@ func _read_switch() -> void:
 	_switch_held = held
 
 
-## The flight loop in the hero's facing, in the look of the breathed element; tinted in
+## The flight loop of the current view, in the look of the breathed element; tinted in
 ## turn towards the two fusing colours.
 func _update_sprite() -> void:
 	if sprite == null:
@@ -127,7 +178,7 @@ func _update_sprite() -> void:
 	var wanted: SpriteFrames = grown if grown != null else config.frames_for(essence.breath_index())
 	if wanted != null and sprite.sprite_frames != wanted:
 		_swap_frames(wanted)
-	var animation: StringName = animation_for(player.facing)
+	var animation: StringName = animation_for(_view)
 	if sprite.animation != animation and sprite.sprite_frames.has_animation(animation):
 		sprite.play(animation)
 	var tint: Color = Color.WHITE
@@ -210,16 +261,11 @@ static func animation_for(facing: Vector2) -> StringName:
 	return FLY_UP if facing.y < 0.0 else FLY_DOWN
 
 
-func _follow_point() -> Vector2:
-	var offset: Vector2 = config.grown_follow_offset if is_grown() else config.follow_offset
-	# Behind the hero's back.
-	if player.facing.x < 0.0:
-		offset.x = -offset.x
-	return player.global_position + offset
-
-
-## Breathes the current spell at the nearest visible enemy, if it is ready.
+## Breathes the current spell at the enemy nearest to the hero, if it is ready. The dragon
+## itself has to see the target and have it in reach; if not (it roams over walls), it
+## hurries to the hero, who does.
 func _breathe() -> void:
+	_hurrying = false
 	var breath: Dictionary = essence.breath()
 	if breath.is_empty():
 		return
@@ -233,10 +279,25 @@ func _breathe() -> void:
 	var target: Hurtbox = player.aim_target(reach)
 	if target == null:
 		return
+	if not _can_reach(target, reach):
+		_hurrying = true
+		return
 	var direction: Vector2 = global_position.direction_to(target.global_position)
 	if direction.is_zero_approx():
 		direction = player.facing
-	spell.try_cast(direction)
+	if spell.try_cast(direction):
+		_view = turned_view(_view, direction, 1.0)
+		_look_left = config.look_time
+
+
+## The target is within reach of the dragon with no wall between. The ray goes from the
+## target to the dragon: one that starts inside a wall would not notice that wall.
+func _can_reach(target: Hurtbox, reach: float) -> bool:
+	if global_position.distance_to(target.global_position) > reach:
+		return false
+	var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+			target.global_position, global_position, player.aim_wall_mask)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## The Spell node of this spell, made on its first breath.
@@ -281,8 +342,9 @@ func _draw() -> void:
 
 ## The flight shadow: a flat dark ellipse on the floor under the dragon.
 func _draw_shadow() -> void:
-	if config.shadow_size.x <= 0.0:
+	var size: Vector2 = flight.shadow_size()
+	if size.x <= 0.0:
 		return
-	draw_set_transform(Vector2(0.0, config.shadow_drop), 0.0, Vector2(1.0, config.shadow_size.y / config.shadow_size.x))
-	draw_circle(Vector2.ZERO, config.shadow_size.x * 0.5, config.shadow_color)
+	draw_set_transform(Vector2(0.0, flight.shadow_drop()), 0.0, Vector2(1.0, size.y / size.x))
+	draw_circle(Vector2.ZERO, size.x * 0.5, config.shadow_color)
 	draw_set_transform(Vector2.ZERO)

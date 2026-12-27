@@ -60,6 +60,11 @@ func get_cooldown_fraction() -> float:
 	return clampf(_cooldown_left / total, 0.0, 1.0)
 
 
+## True while a lasting effect goes on that moves with the caster (a ring of wind, a cloud).
+func is_active() -> bool:
+	return false
+
+
 ## Stops a lasting effect at once (the caster died, fell, or left the section).
 func cancel() -> void:
 	pass

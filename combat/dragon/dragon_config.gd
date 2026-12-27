@@ -106,10 +106,7 @@ extends Resource
 		preload("res://assets/art/fx/dragon_switch_earth.png")]
 @export var switch_frames: int = 5
 @export var switch_fps: float = 14.0
-## Flight shadow: a dark ellipse on the floor this far under the dragon's centre.
-@export var shadow_size: Vector2 = Vector2(14.0, 4.0)
 @export var shadow_color: Color = Color(0.059, 0.055, 0.078, 0.6)
-@export var shadow_drop: float = 22.0
 ## During a fusion the dragon grows up (stage 63): the grown look of the worn dragon for
 ## the fused spell, an aura behind it, and a flash as it changes and changes back. Files
 ## by name, loaded when a fusion first needs them: {look} = look_ids[look], {spell} = the
@@ -127,14 +124,24 @@ extends Resource
 ## Without the grown look the sprite is tinted this much towards the two elements' colours in
 ## turn.
 @export var fusion_tint: float = 0.35
-## Where the dragon flies relative to the hero (mirrored when the hero faces left), how
-## fast it catches up (share of the gap a second), the placeholder's size; the orbs'
-## size, the distance from the dragon at which they fly to it, their speed, and seconds
-## they stay (0 = until the section ends).
-@export var follow_offset: Vector2 = Vector2(-18.0, -20.0)
-## The same for the grown dragon of a fusion (it is twice the hero's size).
-@export var grown_follow_offset: Vector2 = Vector2(-30.0, -22.0)
-@export var follow_rate: float = 6.0
+## How it flies about the hero (stage 70): the small dragon and the big one of a fusion
+## (twice the hero's size), and the seconds of going over from one to the other.
+@export var flight: DragonFlightData = preload("res://combat/dragon/flight_small.tres")
+@export var grown_flight: DragonFlightData = preload("res://combat/dragon/flight_big.tres")
+@export var growth_time: float = 0.8
+## The dragon looks where it flies, above this speed (pixels per second); the other axis
+## has to be this many times stronger to turn it, and a view stays at least view_time.
+## After a breath it looks at the target for look_time.
+@export var turn_speed: float = 12.0
+@export var turn_ratio: float = 1.4
+@export var view_time: float = 0.3
+@export var look_time: float = 0.5
+## While it carries a ring of wind or a cloud it roams this share of its area, so the
+## effect stays about the hero.
+@export var carry_roam_scale: float = 0.4
+## The placeholder's size; the orbs' size, the distance from the dragon or the hero at
+## which they fly to the dragon, their speed, and seconds they stay (0 = until the
+## section ends).
 @export var dragon_size: float = 6.0
 @export var orb_radius: float = 3.0
 @export var orb_magnet_radius: float = 56.0
