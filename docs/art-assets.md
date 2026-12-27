@@ -1157,4 +1157,34 @@ Two baby dragons for the `dragon_core` mechanic (the author wants to keep both; 
 
 Element looks are built by `tools/art/make_dragon_elements.py` from the same head-locked cycles (`python tools/art/make_dragon_elements.py`); colours and detail pixels are tables at its top.
 
-Still to make for the dragon: element switch flash, the grown fusion dragon (6 pair looks + 3 chain looks, with a grow flash at the start and a shrink at the end), essence orbs, fusion aura, HUD portrait and ring.
+### Grown fusion dragon (2026-12-27)
+
+Both dragons one growth step older, worn while a fusion lasts. New PixelLab characters `ruins_dragon_red_grown` (concept 2 of 16) and `ruins_dragon_teal_grown` (concept 1 of 16), pixminimax flight, head locked. Built by `python tools/art/make_dragon_grown.py` from `tools/art/dragon_src/{red,teal}_grown/`; the colour ramps (body, wings, horns and belly) are the `LOOKS` table at its top. All concepts are kept in `tools/art/dragon_src/grown_variants/` (the author has not yet approved the chosen ones).
+
+| Prio | What | File | Size | Notes | Status |
+|---|---|---|---|---|---|
+| C | Grown dragon, 9 fusion looks for each dragon: steam (mist, coral wings), plasma (violet, pink wings), lava (basalt, molten wings), lightning (blue, yellow wings), vines (green, blossom horns), sandstorm (sand, teal wings), volcanic_lightning (black-violet, red wings), storm_cloud (slate, indigo wings), meteor (night blue, burning wings) | assets/art/characters/dragon/dragon_{red,teal}_fusion_{spell id}.png, dragon_{red,teal}_fusion_{spell id}_frames.tres (fly_down / fly_right / fly_up / fly_left) | 640x320: 8 frames of 80x80 per row, rows down, right, up, left; 10 fps, loop | pivot = frame centre (40, 40); real left view, never flip | generated |
+| C | Fusion aura: puffs, sparks, embers, bolts, leaves, sand streaks or comets | assets/art/fx/dragon_aura_{spell id}.png | 80x80 x8, about 10 fps, loop | pivot = frame centre, on the dragon's pivot, drawn BEHIND the dragon and never over the hero | generated |
+| C | Transformation flash in the two elements of the fusion (chains: two fitting ones) | assets/art/fx/fusion_flash_{spell id}.png | 96x96 x5, about 14 fps, once | over the dragon, never over the hero; swap the look on frame 1 (the full disc); the same strip for the way back | generated |
+
+## Batch 18 (new weapons, shockwave, dragon nest, essence, boons, dragon HUD)
+
+Drawn in code with the 32-colour palette: `python tools/art/make_batch18.py`. The looks were picked without the author, who may still change them.
+
+| Prio | What | File | Size | Notes | Status |
+|---|---|---|---|---|---|
+| N | War Hammer icons | assets/art/weapons/hammer_{common,rare,legendary}.png | 16x16 | rarity = the band on the head | generated |
+| N | War Hammer swing | assets/art/fx/hammer_swing.png | 64x64 x3 | faces right, reach 28 px, 200 degrees, pivot = centre | generated |
+| N | War Hammer slam: dust ring, stones, floor cracks | assets/art/fx/hammer_slam.png | 80x80 x6 | radius 36 px, on the floor, under the characters | generated |
+| N | Chakram icons | assets/art/weapons/chakram_{common,rare,legendary}.png | 16x16 | | generated |
+| N | Chakram in flight | assets/art/weapons/chakram_spin.png | 16x16 x4, about 16 fps, loop | disc 12 px, pivot = centre | generated |
+| N | Shockwave skill icon and ring | assets/art/ui/icon_shockwave.png, assets/art/fx/shockwave.png | 16x16; 112x112 x6 | radius 52 px; blue = the hero's (the golem's is grey); on the floor, under the characters | generated |
+| N | Dragon nest in the camp | assets/art/level/dragon_nest_egg.png, dragon_nest_empty.png | 32x32 x4 (the egg rocks), 32x32 (broken shell) | feet on the bottom row; hold frame 0 for 1-2 s between the rocking | generated |
+| N | Essence orbs | assets/art/pickups/essence_{fire,water,air,earth}.png | 12x12 x4, about 8 fps, loop | orb 8 px, two sparks circle it | generated |
+| N | Element switch flash | assets/art/fx/dragon_switch_{fire,water,air,earth}.png | 48x48 x5, about 14 fps, once | over the baby dragon, never over the hero; swap the look on frame 1 | generated |
+| N | Run boons: life steal, thorns, second wind, haste, swiftness | assets/art/ui/boon_icons.png | 16x16 x5 | | generated |
+| N | Essence vial (shop) | assets/art/ui/icon_essence_vial.png | 16x16 | | generated |
+| N | Dragon HUD ring: sockets, fills, glows | assets/art/ui/dragon_ring.png, dragon_ring_fill.png, dragon_ring_glow.png | 44x44; 44x44 x4 each | columns fire, water, air, earth; fire on top, water right, earth at the bottom, air left; the fills are flat, so they can be cut by a clip or used as a radial progress texture; glow = full or active | generated |
+| N | Dragon portraits and switch button icon | assets/art/ui/dragon_portraits.png, icon_dragon_switch.png | 24x24, columns fire, water, air, earth, rows red, teal; 16x16 | the portrait goes into the middle of the ring | generated |
+
+Not made: a hammer attack animation of the hero (the usual "attack" animation is reused).
