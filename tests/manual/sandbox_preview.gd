@@ -4,7 +4,7 @@ extends Node
 ## arena with the boss awake (sandbox_arena.png), then quits. Not part of the test suite.
 ## Usage: godot --path . res://tests/manual/sandbox_preview.tscn -- <folder> [dragon] [teal]
 ## With "dragon" the setup has the dragon companion (stage 60), its bars set by hand;
-## "teal" picks the second dragon look; "chain" runs one fusion first (fire + earth), so
+## "teal" picks the second dragon look, "beast" the one that walks (stage 72); "chain" runs one fusion first (fire + earth), so
 ## the panel shows the remembered spell (stage 61); "fuse" starts a fusion, so the grown
 ## dragon shows (stage 63).
 
@@ -27,7 +27,7 @@ func _ready() -> void:
 	setup.spells = [spells[0], spells[4], spells[spells.size() - 1]]
 	setup.wave_size = 8
 	setup.dragon = args.has("dragon")
-	setup.dragon_look = 1 if args.has("teal") else 0
+	setup.dragon_look = 4 if args.has("beast") else (1 if args.has("teal") else 0)
 	ground.start(setup)
 	if ground.dragon_panel != null and args.has("chain"):
 		ground.dragon_panel.set_bar(&"fire", 100.0)

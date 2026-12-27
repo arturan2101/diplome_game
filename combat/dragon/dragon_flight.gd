@@ -60,6 +60,27 @@ func advance(hero: Vector2, delta: float, roam_scale: float = 1.0, hurry: bool =
 	position += velocity * delta
 
 
+## False for a dragon on its paws (DragonWalk) unless it leaps.
+func is_flying() -> bool:
+	return true
+
+
+## For a walking one: on its way, not standing.
+func is_moving() -> bool:
+	return true
+
+
+## Its strolling speed, for the pace of the walk loop (0 = it has none).
+func walk_speed() -> float:
+	return 0.0
+
+
+## How far the picture's middle is above the dragon's place: a flying one's place is its
+## body, a walking one's is on the floor.
+func body_lift() -> float:
+	return 0.0
+
+
 func shadow_size() -> Vector2:
 	return small.shadow_size.lerp(big.shadow_size, growth)
 

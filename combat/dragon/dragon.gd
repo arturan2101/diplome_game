@@ -1,7 +1,8 @@
 class_name Dragon
 extends Node2D
 ## The dragon companion (stage 60, ExperimentConfig.dragon_core): roams about the hero on
-## arcs of its own (stage 70, DragonFlight), cannot be hurt (no hurtbox), collects essence orbs (EssenceOrb) into its four bars
+## arcs of its own (stage 70, DragonFlight), or walks if its look does (stage 72,
+## DragonWalk), cannot be hurt (no hurtbox), collects essence orbs (EssenceOrb) into its four bars
 ## (DragonEssence) and breathes by itself at the nearest enemy: the spell of the element
 ## it holds, at its bar's level and power, or the fused spell during a fusion. The
 ## breaths are the game's own spells (Spell nodes, children of the dragon, cast with the
@@ -22,6 +23,9 @@ const FLY_DOWN: StringName = &"fly_down"
 const FLY_RIGHT: StringName = &"fly_right"
 const FLY_UP: StringName = &"fly_up"
 const FLY_LEFT: StringName = &"fly_left"
+## The loops of a dragon on its paws, by the flight loop of the same view.
+const WALK_LOOPS: Dictionary = {FLY_DOWN: &"walk_down", FLY_RIGHT: &"walk_right", FLY_UP: &"walk_up", FLY_LEFT: &"walk_left"}
+const IDLE_LOOPS: Dictionary = {FLY_DOWN: &"idle_down", FLY_RIGHT: &"idle_right", FLY_UP: &"idle_up", FLY_LEFT: &"idle_left"}
 
 var config: DragonConfig = null
 var essence: DragonEssence = null
@@ -72,6 +76,8 @@ func setup(hero: Player, dragon_config: DragonConfig) -> void:
 
 func _ready() -> void:
 	if player != null:
+		if config.walks():
+			flight = DragonWalk.new(config.walk, config.grown_walk, get_tree().get_first_node_in_group(Level.GROUP) as Level)
 		_snap()
 
 
@@ -129,6 +135,11 @@ func _fly(delta: float) -> void:
 	flight.growth = move_toward(flight.growth, 1.0 if is_grown() else 0.0, delta / maxf(config.growth_time, delta))
 	flight.advance(player.global_position, delta, config.carry_roam_scale if _carries_effect() else 1.0, _hurrying)
 	global_position = flight.position
+	var lift: Vector2 = Vector2(0.0, -flight.body_lift())
+	if sprite != null:
+		sprite.position = lift
+	if _aura != null:
+		_aura.position = lift
 	_look_left = maxf(_look_left - delta, 0.0)
 	_view_left = maxf(_view_left - delta, 0.0)
 	if _look_left > 0.0 or _view_left > 0.0 or flight.velocity.length() < config.turn_speed:
@@ -178,7 +189,7 @@ func _update_sprite() -> void:
 	var wanted: SpriteFrames = grown if grown != null else config.frames_for(essence.breath_index())
 	if wanted != null and sprite.sprite_frames != wanted:
 		_swap_frames(wanted)
-	var animation: StringName = animation_for(_view)
+	var animation: StringName = _loop()
 	if sprite.animation != animation and sprite.sprite_frames.has_animation(animation):
 		sprite.play(animation)
 	var tint: Color = Color.WHITE
@@ -187,6 +198,19 @@ func _update_sprite() -> void:
 		var turn: int = int(_age * 6.0) % 2
 		tint = Color.WHITE.lerp(config.color_of(config.index_of(pair[turn])), config.fusion_tint)
 	sprite.modulate = tint
+	# On its paws it steps as fast as it goes.
+	var walking: bool = flight.walk_speed() > 0.0 and not flight.is_flying() and flight.is_moving()
+	sprite.speed_scale = clampf(flight.velocity.length() / flight.walk_speed(), 0.5, config.max_pace) if walking else 1.0
+
+
+## The loop of the current view: flying, or for one on its paws walking or standing (the
+## flight loop while the art has no other).
+func _loop() -> StringName:
+	var flying: StringName = animation_for(_view)
+	if flight.is_flying():
+		return flying
+	var grounded: StringName = WALK_LOOPS[flying] if flight.is_moving() else IDLE_LOOPS[flying]
+	return grounded if sprite.sprite_frames.has_animation(grounded) else flying
 
 
 ## A fusion begins or ends: a flash over the dragon, and under its second frame the
@@ -199,7 +223,7 @@ func _update_growth(delta: float) -> void:
 	if _swap_left <= 0.0:
 		_swap_left = config.fusion_swap_delay
 		var colors: SpellData = wanted if wanted != null else _grown_spell
-		StripSprite.spawn(self, global_position, config.fusion_flash_for(colors.id), config.fusion_flash_frames, config.fusion_flash_fps)
+		StripSprite.spawn(self, _body(), config.fusion_flash_for(colors.id), config.fusion_flash_frames, config.fusion_flash_fps)
 	_swap_left -= delta
 	if _swap_left > 0.0:
 		return
@@ -225,6 +249,11 @@ func is_grown() -> bool:
 	return _grown_spell != null
 
 
+## The middle of the picture, where the flashes play.
+func _body() -> Vector2:
+	return global_position + Vector2(0.0, -flight.body_lift())
+
+
 ## A flash of the new element behind the dragon when it breathes another one (stage 63);
 ## none for the first element of a run or while two fuse.
 func _flash_on_change() -> void:
@@ -235,7 +264,7 @@ func _flash_on_change() -> void:
 	_shown_element = index
 	if first or index < 0:
 		return
-	var flash: StripSprite = StripSprite.spawn(self, global_position, config.switch_texture_of(index),
+	var flash: StripSprite = StripSprite.spawn(self, _body(), config.switch_texture_of(index),
 			config.switch_frames, config.switch_fps)
 	if flash != null:
 		flash.show_behind_parent = true

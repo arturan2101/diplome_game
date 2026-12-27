@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DragonWalkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/dragon/dragon_walk_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+roam_offset = Vector2(0, -10)
+roam_radius = Vector2(56, 30)
+leash = 68.0
+shadow_size = Vector2(46, 11)
+shadow_drop = 5.0
+walk_speed = 32.0
+acceleration = 280.0
+rest_time = 2.2
+body_lift = 26.0

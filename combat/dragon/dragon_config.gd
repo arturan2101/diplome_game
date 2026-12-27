@@ -127,6 +127,13 @@ extends Resource
 @export var flight: DragonFlightData = preload("res://combat/dragon/flight_small.tres")
 @export var grown_flight: DragonFlightData = preload("res://combat/dragon/flight_big.tres")
 @export var growth_time: float = 0.8
+## The dragons that go on their paws instead (stage 72, by look_ids), and how: the small
+## one and the big one.
+@export var walking_looks: Array[StringName] = [&"beast"]
+@export var walk: DragonWalkData = preload("res://combat/dragon/walk_small.tres")
+@export var grown_walk: DragonWalkData = preload("res://combat/dragon/walk_big.tres")
+## The walk loop's pace follows the speed, at most this many times its own.
+@export var max_pace: float = 2.2
 ## The dragon looks where it flies, above this speed (pixels per second); the other axis
 ## has to be this many times stronger to turn it, and a view stays at least view_time.
 ## After a breath it looks at the target for look_time.
@@ -156,6 +163,11 @@ func apply_look(index: int) -> void:
 		return
 	look = clampi(index, 0, looks.size() - 1)
 	frames = looks[look]
+
+
+## True if the worn look goes on its paws.
+func walks() -> bool:
+	return look < look_ids.size() and walking_looks.has(StringName(look_ids[look]))
 
 
 ## Ruin shards the dragon of this look costs; one without a price of its own costs as much

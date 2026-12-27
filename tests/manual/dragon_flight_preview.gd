@@ -1,8 +1,8 @@
 extends Node
 ## Manual preview of stage 70: the dragon's flight about the hero in the camp. Saves
 ## flight_small.png and flight_big.png: the path of ten seconds (first the hero stands,
-## then walks right and back) with the hero's path in white, and big_0..3.png: the big
-## dragon as it flies. Then quits. Not part of the test suite; the save is not touched.
+## then walks right and back) with the hero's path in white, and small_*.png and big_*.png: the
+## small and the big dragon on their way (look 4, the beast, walks). Then quits. Not part of the test suite; the save is not touched.
 ## Usage: godot --path . res://tests/manual/dragon_flight_preview.tscn -- <folder> [look index]
 
 const CAMP_SCENE: PackedScene = preload("res://camp/camp.tscn")
@@ -28,7 +28,7 @@ func _ready() -> void:
 	await _frames(5)
 	camp.player.teleport(camp.level.cell_center(camp.marks[Camp.MARK_START]) + Vector2(0.0, -24.0))
 	camp.dragon.snap_to_player()
-	await _fly(camp, "flight_small.png", "")
+	await _fly(camp, "flight_small.png", "small_%d.png")
 	camp.dragon.essence.set_fill(&"fire", 100.0)
 	camp.dragon.essence.set_fill(&"earth", 100.0)
 	await _frames(60)
