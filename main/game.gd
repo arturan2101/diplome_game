@@ -1334,6 +1334,10 @@ func _find_boss() -> Guardian:
 
 ## Next wave, or, when all waves are dead, open the doors and the gate.
 func _advance_arena() -> void:
+	# A wave without enemies (fewer spawns than waves) is skipped: nobody in it could die
+	# and call this again, and the doors would never open.
+	while not _pending_waves.is_empty() and _pending_waves[0].is_empty():
+		_pending_waves.pop_front()
 	if not _pending_waves.is_empty():
 		var wave: Array = _pending_waves.pop_front()
 		hud.show_banner("Another wave!")

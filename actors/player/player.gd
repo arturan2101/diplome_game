@@ -113,6 +113,12 @@ var _drift_left: float = 0.0
 var _slow_mark: StripSprite = null
 ## The hero's own animations, kept when a skin dresses the sprite in others.
 var _own_frames: SpriteFrames = null
+## The attack and skill buttons were pressed and their release not passed on yet. A button
+## let go while the game is paused (the shop, the pause menu, a boss's reward) sends no
+## "just released" the player could see, so the release is noticed as "no longer held"
+## (stage 62: the crossbow went on shooting by itself after a pause).
+var _attack_down: bool = false
+var _skill_down: bool = false
 
 
 func _ready() -> void:
@@ -127,10 +133,10 @@ func _ready() -> void:
 	if health != null:
 		health.died.connect(_on_died)
 		health.damaged.connect(_on_hurt_sound)
-	if hurtbox != null:
-		hurtbox.hit_blocked.connect(_on_hit_blocked_sound)
 	else:
 		push_warning("Player has no Health assigned")
+	if hurtbox != null:
+		hurtbox.hit_blocked.connect(_on_hit_blocked_sound)
 	if hazards != null:
 		hazards.fall_started.connect(_on_fall_started)
 		hazards.fall_ended.connect(_on_fall_ended)
@@ -495,7 +501,9 @@ func _handle_skill_input() -> void:
 		skill.press(heading if not heading.is_zero_approx() else facing)
 		if skill.blocks_attacks() and weapon != null:
 			weapon.cancel_attack()
-	if Input.is_action_just_released("skill"):
+		_skill_down = true
+	if _skill_down and not Input.is_action_pressed("skill"):
+		_skill_down = false
 		skill.release()
 
 
@@ -504,7 +512,9 @@ func _handle_attack_input() -> void:
 		return
 	if Input.is_action_just_pressed("attack"):
 		weapon.try_attack(get_look_direction())
-	if Input.is_action_just_released("attack"):
+		_attack_down = true
+	if _attack_down and not Input.is_action_pressed("attack"):
+		_attack_down = false
 		weapon.release_attack(get_look_direction())
 
 

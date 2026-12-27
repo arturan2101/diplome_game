@@ -313,6 +313,15 @@ func _test_orbs() -> void:
 			"an orb near the dragon flies to it and fills its element's bar")
 	check(is_instance_valid(far) and not far.is_flying() and dragon.essence.fill_of(&"water") == 0.0,
 			"an orb far from the dragon waits")
+	# Stage 62: no room for it, so it waits instead of being wasted.
+	dragon.essence.set_fill(&"fire", dragon.config.max_fill)
+	var waiting: EssenceOrb = EssenceOrb.spawn(self, dragon.global_position + Vector2(20.0, 0.0), &"fire", 12.0, dragon.config)
+	await physics_frames(20)
+	check(is_instance_valid(waiting) and not waiting.is_flying(), "an orb of a full bar's element waits on the floor")
+	dragon.essence.set_fill(&"fire", 40.0)
+	await physics_frames(20)
+	check(not is_instance_valid(waiting) and is_equal_approx(dragon.essence.fill_of(&"fire"), 52.0),
+			"it is taken once the bar has room")
 	for node: Node in [dragon.player, dragon, far]:
 		node.queue_free()
 	await physics_frames(2)

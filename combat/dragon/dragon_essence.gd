@@ -107,6 +107,13 @@ func add_essence(element: StringName, amount: float) -> float:
 	return added
 
 
+## True when essence of this element would not be wasted now: its bar is neither full nor
+## fusing. Orbs wait on the floor until then (stage 62).
+func can_take(element: StringName) -> bool:
+	var index: int = config.index_of(element)
+	return index >= 0 and not _is_fusing_bar(index) and fills[index] < config.max_fill - EPSILON
+
+
 ## Sets a bar to a value (the proving ground's buttons), keeping the capacity by taking
 ## from the other bars like essence does.
 func set_fill(element: StringName, value: float) -> void:
